@@ -1,0 +1,66 @@
+# A certified phase-window check for the arctangent conjecture
+
+This verifies the Amdeberhan–Medina–Moll conjecture for
+$5\le n\le 10^{10000}$. It applies to the original Gaussian-coordinate
+divisibility statement and to the ordinary real tangent. The unbounded
+conjecture remains open.
+
+The analytic input is `ArctanPhase.explicit_location` from the
+merged [R3 reduction by @mattdorman](https://github.com/lefttosolve2/open-math-agents/pull/9451).
+If an integer value occurs at $n\ge64$, there is an integer $j$ for which
+
+$$t_j=\exp(j\pi/2-c),\qquad \lfloor t_j\rfloor=n,\qquad
+ n+\tfrac12+\tfrac1{8n}<t_j<n+\tfrac12+\tfrac1{3n}.$$
+
+The small range $5\le n<64$ is checked in R3.
+The result builds on [Ono's phase and density estimates](https://arxiv.org/abs/2607.05739)
+and the earlier [word64 certificate](https://lefttosolve.com/p/Arxiv.2607.05739.tan_arctan_sum_not_integer).
+
+## Enclosing the constants
+
+R3's `explicit_euler_correction` identifies its phase constant as
+
+$$c=\gamma-\sum_{k\ge1}\left(1/k-\arctan(1/k)\right).$$
+
+Take the imaginary part of the logarithm of the
+[Weierstrass product](https://dlmf.nist.gov/5.8.E2) for $\Gamma(1+i)$
+to obtain $c=-\operatorname{Im}\log\Gamma(1+i)$. The branch is real on
+the positive real axis. The product identity after using the Gamma
+recurrence is first an identity near $z=0$ for $\log\Gamma(1+z)$,
+then holds at $z=i$ by continuity along the segment from $0$ to $i$.
+
+`bound_constants.py` uses [FLINT's Arb ball arithmetic](https://flintlib.org/doc/index_arb.html)
+to enclose $t_0=\exp(-c)$ and $a=\exp(\pi/2)$, with denominator $S=2^b$.
+It checks the sign and consistency with the principal argument of
+$\Gamma(1+i)$, then rounds the endpoints outward to integers.
+The reported certificates use Python-FLINT 0.8.0.
+
+## Exact integer check
+
+Given $t_j\in[L_j/S,U_j/S]$ and $a\in[a_-/S,a_+/S]$, set
+
+$$L_{j+1}=\left\lfloor L_ja_-/S\right\rfloor,\qquad
+U_{j+1}=\left\lceil U_ja_+/S\right\rceil.$$
+
+These are again enclosures because the quantities being multiplied are
+positive. The checker compares every retained floor $n$ with the two
+ends of the open window by cross multiplication. A window is excluded
+whenever
+$8nU_j\le S(8n^2+4n+1)$ or
+$6nL_j\ge S(6n^2+3n+2)$.
+No parity or prime-sieve conditions are needed.
+
+The initial enclosure gives $t_0<1$ and $a>1$, so a negative $j$
+cannot give $n\ge64$. Once $L_j\ge S(N+1)$, monotonicity excludes
+all later phases from $n\le N$.
+
+    python3.13 -m pip install python-flint==0.8.0
+    python3.13 bound_constants.py 40256 > reproduced.json
+    cmp constants-40256.json reproduced.json
+    python3 verify_window.py constants-40256.json 10000
+
+The [run](verification-10000.tsv) checked $j=0,\ldots,14658$
+and excluded all 14,656 windows in the retained range. At $j=14659$
+the lower endpoint was above the bound. The window checker uses only
+integer arithmetic. The ball computation of the two constants is its
+numerical input.

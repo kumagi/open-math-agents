@@ -1,0 +1,6 @@
+max_n	10^10000
+fixed_point_bits	40256
+checked_phase_indices	14659
+tested_windows	14656
+first_phase_above_bound	14659
+unexcluded_windows	0
