@@ -4,8 +4,8 @@ import Mathlib
 /-!
 Finite exclusions for primes of the form `2 * 5^w - 1` dividing `1 + 5^e`.
 A proper divisor, a Fermat witness, or a failed necessary order test
-certifies each even width through 1200. The remaining question is a
-uniform upper bound for widths exceeding 1200.
+certifies each even width through 10000. The remaining question is a
+uniform upper bound for widths exceeding 10000.
 -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1_H2_R1_H2_R2_H1_R1_H2_R2
@@ -197,1089 +197,2225 @@ private theorem small_check {w f q j e : ℕ} (he : e%8=4)
     (removed_prime_test hp hq.1 hq.2.1 (by omega) hd
       (small_prime_not_dvd he avoid hq.1 hq.2.1 hq.2.2) fac))
 
-private def divisorRows : List (ℕ × ℕ) := [
-  (2, 7), (8, 7), (10, 17), (12, 113), (14, 7), (18, 127),
-  (20, 7), (22, 457), (26, 7), (28, 47), (32, 7), (38, 7),
-  (40, 89), (42, 17), (44, 7), (46, 977), (50, 7), (52, 2647),
-  (56, 7), (58, 17), (60, 127), (62, 7), (64, 23), (68, 7),
-  (72, 263), (74, 7), (80, 7), (84, 89), (86, 7), (88, 79),
-  (90, 17), (92, 7), (98, 7), (100, 5711), (102, 127), (104, 7),
-  (106, 17), (108, 23), (110, 7), (116, 7), (118, 463), (120, 47),
-  (122, 7), (124, 113), (126, 167), (128, 7), (130, 23), (134, 7),
-  (136, 73), (138, 17), (140, 7), (144, 127), (146, 7), (152, 7),
-  (154, 17), (158, 7), (160, 103), (164, 7), (166, 47), (170, 7),
-  (172, 89), (174, 23), (176, 7), (182, 7), (186, 17), (188, 7),
-  (192, 881), (194, 7), (196, 23), (200, 7), (202, 17), (204, 617),
-  (206, 7), (208, 73), (210, 223), (212, 7), (216, 89), (218, 7),
-  (222, 239), (224, 7), (226, 8999), (228, 127), (230, 7), (234, 17),
-  (236, 7), (238, 607), (240, 23), (242, 7), (244, 79), (246, 9463),
-  (248, 7), (250, 17), (252, 1327), (254, 7), (256, 5119), (258, 47),
-  (260, 7), (262, 23), (266, 7), (270, 127), (272, 7), (278, 7),
-  (280, 73), (282, 17), (284, 7), (286, 4289), (290, 7), (292, 167),
-  (296, 7), (298, 17), (300, 503), (302, 7), (304, 47), (306, 23),
-  (308, 7), (312, 127), (314, 7), (320, 7), (322, 79), (324, 2089),
-  (326, 7), (328, 23), (330, 17), (332, 7), (334, 263), (338, 7),
-  (342, 439), (344, 7), (346, 17), (348, 89), (350, 7), (352, 73),
-  (354, 127), (356, 7), (362, 7), (364, 103), (368, 7), (372, 23),
-  (374, 7), (378, 17), (380, 7), (386, 7), (388, 5689), (392, 7),
-  (394, 17), (396, 47), (398, 7), (400, 79), (404, 7), (410, 7),
-  (414, 7583), (416, 7), (422, 7), (424, 73), (426, 17), (428, 7),
-  (430, 4463), (432, 223), (434, 7), (436, 89), (438, 23), (440, 7),
-  (442, 17), (446, 7), (450, 9511), (452, 7), (456, 1913), (458, 7),
-  (460, 23), (464, 7), (466, 103), (468, 4457), (470, 7), (472, 233),
-  (474, 17), (476, 7), (478, 79), (480, 89), (482, 7), (486, 479),
-  (488, 7), (490, 17), (494, 7), (496, 73), (500, 7), (504, 23),
-  (506, 7), (510, 1399), (512, 7), (518, 7), (522, 17), (524, 7),
-  (526, 23), (528, 3823), (530, 7), (534, 47), (536, 7), (538, 17),
-  (540, 431), (542, 7), (546, 2383), (548, 7), (550, 1049), (554, 7),
-  (556, 79), (560, 7), (562, 137), (564, 127), (566, 7), (568, 73),
-  (570, 17), (572, 7), (578, 7), (580, 47), (584, 7), (586, 17),
-  (590, 7), (592, 23), (596, 7), (600, 1777), (602, 7), (604, 4391),
-  (606, 127), (608, 7), (610, 3761), (612, 89), (614, 7), (618, 17),
-  (620, 7), (624, 167), (626, 7), (628, 1249), (630, 383), (632, 7),
-  (634, 17), (636, 23), (638, 7), (640, 73), (644, 7), (646, 1423),
-  (648, 127), (650, 7), (654, 223), (656, 7), (658, 23), (662, 7),
-  (666, 17), (668, 7), (670, 103), (672, 47), (674, 7), (680, 7),
-  (682, 17), (684, 113), (686, 7), (688, 257), (690, 127), (692, 7),
-  (698, 7), (700, 89), (702, 23), (704, 7), (710, 7), (712, 73),
-  (714, 17), (716, 7), (718, 47), (720, 2113), (722, 7), (724, 23),
-  (726, 281), (728, 7), (730, 17), (732, 127), (734, 7), (738, 1831),
-  (740, 7), (744, 89), (746, 7), (748, 311), (750, 1999), (752, 7),
-  (754, 1201), (758, 7), (760, 3583), (762, 17), (764, 7), (768, 23),
-  (770, 7), (772, 103), (774, 127), (776, 7), (778, 17), (780, 439),
-  (782, 7), (784, 73), (786, 433), (788, 7), (790, 23), (794, 7),
-  (796, 113), (800, 7), (802, 503), (806, 7), (810, 17), (812, 7),
-  (816, 127), (818, 7), (820, 617), (824, 7), (826, 17), (828, 593),
-  (830, 7), (832, 89), (834, 23), (836, 7), (840, 2833), (842, 7),
-  (844, 607), (846, 3767), (848, 7), (854, 7), (856, 23), (858, 17),
-  (860, 7), (862, 359), (864, 4513), (866, 7), (868, 79), (872, 7),
-  (874, 17), (876, 89), (878, 7), (884, 7), (890, 7), (896, 7),
-  (898, 857), (900, 23), (902, 7), (906, 17), (908, 7), (912, 919),
-  (914, 7), (920, 7), (922, 17), (924, 2393), (926, 7), (928, 73),
-  (932, 7), (934, 457), (936, 233), (938, 7), (942, 127), (944, 7),
-  (946, 79), (948, 47), (950, 7), (954, 17), (956, 7), (960, 3343),
-  (962, 7), (964, 89), (966, 23), (968, 7), (970, 17), (974, 7),
-  (976, 103), (980, 7), (984, 127), (986, 7), (988, 23), (992, 7),
-  (994, 47), (998, 7), (1000, 73), (1002, 17), (1004, 7), (1006, 281),
-  (1008, 89), (1010, 7), (1012, 383), (1014, 2423), (1016, 7), (1018, 17),
-  (1020, 113), (1022, 7), (1024, 79), (1026, 127), (1028, 7), (1032, 23),
-  (1034, 7), (1038, 5953), (1040, 7), (1042, 463), (1044, 5081), (1046, 7),
-  (1050, 17), (1052, 7), (1054, 23), (1058, 7), (1062, 3271), (1064, 7),
-  (1066, 17), (1068, 127), (1070, 7), (1072, 73), (1074, 1049), (1076, 7),
-  (1078, 103), (1082, 7), (1086, 47), (1088, 7), (1094, 7), (1096, 89),
-  (1098, 17), (1100, 7), (1102, 79), (1106, 7), (1110, 127), (1112, 7),
-  (1114, 17), (1118, 7), (1120, 23), (1122, 167), (1124, 7), (1130, 7),
-  (1132, 47), (1134, 647), (1136, 7), (1140, 89), (1142, 7), (1144, 73),
-  (1146, 17), (1148, 7), (1152, 127), (1154, 7), (1160, 7), (1162, 17),
-  (1164, 23), (1166, 7), (1168, 233), (1172, 7), (1174, 239), (1178, 7),
-  (1180, 79), (1184, 7), (1186, 23), (1188, 8543), (1190, 7), (1194, 17),
-  (1196, 7), (1200, 257)
+/-- A recurring small prime divisor can be checked with modular powers at the
+divisor, without computing the residue of the full candidate. -/
+private theorem proper_from_modular {w d : ℕ} (hlo : 1 < d) (hhi : d < candidate w)
+    (size : w < 16^4) (residue : (2*modPower d 4 5 w)%d=1) : ¬ (candidate w).Prime := by
+  have factor : (2*5^w)%d = 1 := by
+    rw [modPower_eq _ _ _ _ size, Nat.mul_mod_mod] at residue
+    exact residue
+  have hwpos : 0 < (5:ℕ)^w := by positivity
+  have congruence : 1 ≡ 2*5^w [MOD d] := by
+    change 1%d = (2*5^w)%d
+    rw [Nat.mod_eq_of_lt hlo, factor]
+  exact divisor_check hlo hhi (Nat.mod_eq_zero_of_dvd
+    ((Nat.modEq_iff_dvd' (by omega : 1 ≤ 2*5^w)).mp congruence))
+
+/-- The row fields are width, certificate type, two auxiliary values, and
+depth. For a proper divisor the first auxiliary value is the divisor. -/
+private def checkRow (row : ℕ × ℕ × ℕ × ℕ × ℕ) : Bool :=
+  let (w, tag, z, j, f) := row
+  let r := candidate w
+  match tag with
+  | 0 => decide (1<z ∧ z<r ∧ w<16^4) && (2*modPower z 4 5 w)%z == 1
+  | 1 => decide (r-1<16^f) && modPower r f 5 (r-1) != 1
+  | 2 =>
+    let m := (r-1)/2^z
+    decide (r-1=2^z*m ∧ m%2=1 ∧ 4*m<16^f) && modPower r f 5 (4*m) != r-1
+  | 3 =>
+    let m := (r-1)/z^j
+    decide (z.Prime ∧ z≠2 ∧ z≤70 ∧ r-1=z^j*m ∧ m<16^f) && modPower r f 5 m != 1
+  | _ => false
+
+private theorem checked_width {row : ℕ × ℕ × ℕ × ℕ × ℕ} (ok : checkRow row = true)
+    {e : ℕ} (he : e%8=4) (avoid : ∀ d, 3 ≤ d → d ≤ 283 → d ≠ 4 → e%(2*d)≠d)
+    (hp : (candidate row.1).Prime) (hd : candidate row.1 ∣ 1+5^e) : False := by
+  obtain ⟨w,tag,z,j,f⟩ := row
+  cases tag with
+  | zero =>
+    simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at ok
+    exact proper_from_modular ok.1.1 ok.1.2.1 ok.1.2.2 ok.2 hp
+  | succ t =>
+    cases t with
+    | zero =>
+      simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne] at ok
+      exact fermat_check ok.1 ok.2 hp
+    | succ t =>
+      cases t with
+      | zero =>
+        simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne] at ok
+        exact odd_check (f:=f) (k:=z) he hp hd ⟨ok.1.1,ok.1.2.1,ok.1.2.2,ok.2⟩
+      | succ t =>
+        cases t with
+        | zero =>
+          simp only [checkRow, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne] at ok
+          exact small_check (f:=f) (q:=z) (j:=j) he avoid hp hd
+            ⟨ok.1.1,ok.1.2.1,ok.1.2.2.1⟩ ⟨ok.1.2.2.2.1,ok.1.2.2.2.2,ok.2⟩
+        | succ t => simp [checkRow] at ok
+
+private def widthRows1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2, 0, 7, 0, 0), (4, 2, 5, 0, 2), (6, 3, 7, 1, 4), (8, 0, 7, 0, 0),
+  (10, 0, 17, 0, 0), (12, 0, 113, 0, 0), (14, 0, 7, 0, 0), (16, 2, 7, 0, 9),
+  (18, 0, 127, 0, 0), (20, 0, 7, 0, 0), (22, 0, 457, 0, 0), (24, 2, 6, 0, 14),
+  (26, 0, 7, 0, 0), (28, 0, 47, 0, 0), (30, 2, 4, 0, 18), (32, 0, 7, 0, 0),
+  (34, 0, 168449, 0, 0), (36, 0, 80929, 0, 0), (38, 0, 7, 0, 0), (40, 0, 89, 0, 0),
+  (42, 0, 17, 0, 0), (44, 0, 7, 0, 0), (46, 0, 977, 0, 0), (48, 0, 39761, 0, 0),
+  (50, 0, 7, 0, 0), (52, 0, 2647, 0, 0), (54, 2, 4, 0, 32), (56, 0, 7, 0, 0),
+  (58, 0, 17, 0, 0), (60, 0, 127, 0, 0), (62, 0, 7, 0, 0), (64, 0, 23, 0, 0),
+  (66, 1, 0, 0, 39), (68, 0, 7, 0, 0), (70, 1, 0, 0, 41), (72, 0, 263, 0, 0),
+  (74, 0, 7, 0, 0), (76, 1, 0, 0, 45), (78, 1, 0, 0, 46), (80, 0, 7, 0, 0),
+  (82, 1, 0, 0, 48), (84, 0, 89, 0, 0), (86, 0, 7, 0, 0), (88, 0, 79, 0, 0),
+  (90, 0, 17, 0, 0), (92, 0, 7, 0, 0), (94, 0, 16057, 0, 0), (96, 2, 8, 0, 55),
+  (98, 0, 7, 0, 0), (100, 0, 5711, 0, 0), (102, 0, 127, 0, 0), (104, 0, 7, 0, 0),
+  (106, 0, 17, 0, 0), (108, 0, 23, 0, 0), (110, 0, 7, 0, 0), (112, 0, 20959, 0, 0),
+  (114, 0, 27583, 0, 0), (116, 0, 7, 0, 0), (118, 0, 463, 0, 0), (120, 0, 47, 0, 0),
+  (122, 0, 7, 0, 0), (124, 0, 113, 0, 0), (126, 0, 167, 0, 0), (128, 0, 7, 0, 0),
+  (130, 0, 23, 0, 0), (132, 1, 0, 0, 77), (134, 0, 7, 0, 0), (136, 0, 73, 0, 0),
+  (138, 0, 17, 0, 0), (140, 0, 7, 0, 0)
 ]
 
-
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 4000000 in
-private theorem divisor_checks : divisorRows.all (fun (w,d) =>
-    decide (1 < d ∧ d < candidate w ∧ candidate w % d = 0)) = true := by
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows1_ok : widthRows1.all checkRow = true := by
   decide +kernel
 
-private theorem divisor_row {w : ℕ} (h : w ∈ divisorRows.map Prod.fst) : ¬ (candidate w).Prime := by
-  obtain ⟨⟨x,d⟩, hm, e⟩ := List.mem_map.mp h
-  change x = w at e
-  subst x
-  have checked := of_decide_eq_true (List.all_eq_true.mp divisor_checks (w,d) hm)
-  exact divisor_check checked.1 checked.2.1 checked.2.2
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_34 : ¬ (candidate 34).Prime :=
-  fermat_check (f:=20) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_36 : ¬ (candidate 36).Prime :=
-  fermat_check (f:=22) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_48 : ¬ (candidate 48).Prime :=
-  fermat_check (f:=29) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_66 : ¬ (candidate 66).Prime :=
-  fermat_check (f:=39) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_70 : ¬ (candidate 70).Prime :=
-  fermat_check (f:=41) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_76 : ¬ (candidate 76).Prime :=
-  fermat_check (f:=45) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_78 : ¬ (candidate 78).Prime :=
-  fermat_check (f:=46) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_82 : ¬ (candidate 82).Prime :=
-  fermat_check (f:=48) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_94 : ¬ (candidate 94).Prime :=
-  fermat_check (f:=55) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_112 : ¬ (candidate 112).Prime :=
-  fermat_check (f:=66) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_114 : ¬ (candidate 114).Prime :=
-  fermat_check (f:=67) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_132 : ¬ (candidate 132).Prime :=
-  fermat_check (f:=77) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_142 : ¬ (candidate 142).Prime :=
-  fermat_check (f:=83) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_148 : ¬ (candidate 148).Prime :=
-  fermat_check (f:=87) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_150 : ¬ (candidate 150).Prime :=
-  fermat_check (f:=88) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_156 : ¬ (candidate 156).Prime :=
-  fermat_check (f:=91) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_162 : ¬ (candidate 162).Prime :=
-  fermat_check (f:=95) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_168 : ¬ (candidate 168).Prime :=
-  fermat_check (f:=98) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_180 : ¬ (candidate 180).Prime :=
-  fermat_check (f:=105) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_184 : ¬ (candidate 184).Prime :=
-  fermat_check (f:=108) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_190 : ¬ (candidate 190).Prime :=
-  fermat_check (f:=111) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_198 : ¬ (candidate 198).Prime :=
-  fermat_check (f:=116) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_214 : ¬ (candidate 214).Prime :=
-  fermat_check (f:=125) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_220 : ¬ (candidate 220).Prime :=
-  fermat_check (f:=128) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_232 : ¬ (candidate 232).Prime :=
-  fermat_check (f:=135) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_264 : ¬ (candidate 264).Prime :=
-  fermat_check (f:=154) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_268 : ¬ (candidate 268).Prime :=
-  fermat_check (f:=156) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_276 : ¬ (candidate 276).Prime :=
-  fermat_check (f:=161) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_288 : ¬ (candidate 288).Prime :=
-  fermat_check (f:=168) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_294 : ¬ (candidate 294).Prime :=
-  fermat_check (f:=171) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_310 : ¬ (candidate 310).Prime :=
-  fermat_check (f:=181) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_316 : ¬ (candidate 316).Prime :=
-  fermat_check (f:=184) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_318 : ¬ (candidate 318).Prime :=
-  fermat_check (f:=185) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_336 : ¬ (candidate 336).Prime :=
-  fermat_check (f:=196) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_340 : ¬ (candidate 340).Prime :=
-  fermat_check (f:=198) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_358 : ¬ (candidate 358).Prime :=
-  fermat_check (f:=209) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_360 : ¬ (candidate 360).Prime :=
-  fermat_check (f:=210) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_366 : ¬ (candidate 366).Prime :=
-  fermat_check (f:=213) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_370 : ¬ (candidate 370).Prime :=
-  fermat_check (f:=216) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_376 : ¬ (candidate 376).Prime :=
-  fermat_check (f:=219) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_382 : ¬ (candidate 382).Prime :=
-  fermat_check (f:=222) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_384 : ¬ (candidate 384).Prime :=
-  fermat_check (f:=224) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_390 : ¬ (candidate 390).Prime :=
-  fermat_check (f:=227) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_402 : ¬ (candidate 402).Prime :=
-  fermat_check (f:=234) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_406 : ¬ (candidate 406).Prime :=
-  fermat_check (f:=236) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_408 : ¬ (candidate 408).Prime :=
-  fermat_check (f:=238) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_412 : ¬ (candidate 412).Prime :=
-  fermat_check (f:=240) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_418 : ¬ (candidate 418).Prime :=
-  fermat_check (f:=243) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_420 : ¬ (candidate 420).Prime :=
-  fermat_check (f:=245) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_444 : ¬ (candidate 444).Prime :=
-  fermat_check (f:=258) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_448 : ¬ (candidate 448).Prime :=
-  fermat_check (f:=261) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_454 : ¬ (candidate 454).Prime :=
-  fermat_check (f:=264) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_462 : ¬ (candidate 462).Prime :=
-  fermat_check (f:=269) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_484 : ¬ (candidate 484).Prime :=
-  fermat_check (f:=282) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_492 : ¬ (candidate 492).Prime :=
-  fermat_check (f:=286) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_498 : ¬ (candidate 498).Prime :=
-  fermat_check (f:=290) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_502 : ¬ (candidate 502).Prime :=
-  fermat_check (f:=292) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_508 : ¬ (candidate 508).Prime :=
-  fermat_check (f:=296) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_514 : ¬ (candidate 514).Prime :=
-  fermat_check (f:=299) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_516 : ¬ (candidate 516).Prime :=
-  fermat_check (f:=300) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_520 : ¬ (candidate 520).Prime :=
-  fermat_check (f:=303) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_532 : ¬ (candidate 532).Prime :=
-  fermat_check (f:=310) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_544 : ¬ (candidate 544).Prime :=
-  fermat_check (f:=317) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_552 : ¬ (candidate 552).Prime :=
-  fermat_check (f:=321) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_558 : ¬ (candidate 558).Prime :=
-  fermat_check (f:=325) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_574 : ¬ (candidate 574).Prime :=
-  fermat_check (f:=334) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_576 : ¬ (candidate 576).Prime :=
-  fermat_check (f:=335) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_582 : ¬ (candidate 582).Prime :=
-  fermat_check (f:=339) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_588 : ¬ (candidate 588).Prime :=
-  fermat_check (f:=342) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_594 : ¬ (candidate 594).Prime :=
-  fermat_check (f:=346) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_598 : ¬ (candidate 598).Prime :=
-  fermat_check (f:=348) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_616 : ¬ (candidate 616).Prime :=
-  fermat_check (f:=358) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_622 : ¬ (candidate 622).Prime :=
-  fermat_check (f:=362) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_642 : ¬ (candidate 642).Prime :=
-  fermat_check (f:=373) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_652 : ¬ (candidate 652).Prime :=
-  fermat_check (f:=379) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_660 : ¬ (candidate 660).Prime :=
-  fermat_check (f:=384) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_664 : ¬ (candidate 664).Prime :=
-  fermat_check (f:=386) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_676 : ¬ (candidate 676).Prime :=
-  fermat_check (f:=393) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_678 : ¬ (candidate 678).Prime :=
-  fermat_check (f:=394) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_694 : ¬ (candidate 694).Prime :=
-  fermat_check (f:=404) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_696 : ¬ (candidate 696).Prime :=
-  fermat_check (f:=405) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_706 : ¬ (candidate 706).Prime :=
-  fermat_check (f:=411) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_708 : ¬ (candidate 708).Prime :=
-  fermat_check (f:=412) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_736 : ¬ (candidate 736).Prime :=
-  fermat_check (f:=428) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_742 : ¬ (candidate 742).Prime :=
-  fermat_check (f:=431) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_756 : ¬ (candidate 756).Prime :=
-  fermat_check (f:=440) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_766 : ¬ (candidate 766).Prime :=
-  fermat_check (f:=445) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_792 : ¬ (candidate 792).Prime :=
-  fermat_check (f:=460) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_798 : ¬ (candidate 798).Prime :=
-  fermat_check (f:=464) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_804 : ¬ (candidate 804).Prime :=
-  fermat_check (f:=467) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_808 : ¬ (candidate 808).Prime :=
-  fermat_check (f:=470) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_814 : ¬ (candidate 814).Prime :=
-  fermat_check (f:=473) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_822 : ¬ (candidate 822).Prime :=
-  fermat_check (f:=478) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_838 : ¬ (candidate 838).Prime :=
-  fermat_check (f:=487) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_850 : ¬ (candidate 850).Prime :=
-  fermat_check (f:=494) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_852 : ¬ (candidate 852).Prime :=
-  fermat_check (f:=495) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_870 : ¬ (candidate 870).Prime :=
-  fermat_check (f:=506) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_880 : ¬ (candidate 880).Prime :=
-  fermat_check (f:=512) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_882 : ¬ (candidate 882).Prime :=
-  fermat_check (f:=513) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_886 : ¬ (candidate 886).Prime :=
-  fermat_check (f:=515) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_888 : ¬ (candidate 888).Prime :=
-  fermat_check (f:=516) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_892 : ¬ (candidate 892).Prime :=
-  fermat_check (f:=519) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_894 : ¬ (candidate 894).Prime :=
-  fermat_check (f:=520) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_904 : ¬ (candidate 904).Prime :=
-  fermat_check (f:=526) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_910 : ¬ (candidate 910).Prime :=
-  fermat_check (f:=529) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_916 : ¬ (candidate 916).Prime :=
-  fermat_check (f:=532) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_918 : ¬ (candidate 918).Prime :=
-  fermat_check (f:=534) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_930 : ¬ (candidate 930).Prime :=
-  fermat_check (f:=541) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_940 : ¬ (candidate 940).Prime :=
-  fermat_check (f:=546) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_952 : ¬ (candidate 952).Prime :=
-  fermat_check (f:=553) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_958 : ¬ (candidate 958).Prime :=
-  fermat_check (f:=557) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_972 : ¬ (candidate 972).Prime :=
-  fermat_check (f:=565) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_978 : ¬ (candidate 978).Prime :=
-  fermat_check (f:=568) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_982 : ¬ (candidate 982).Prime :=
-  fermat_check (f:=571) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_990 : ¬ (candidate 990).Prime :=
-  fermat_check (f:=575) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_996 : ¬ (candidate 996).Prime :=
-  fermat_check (f:=579) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1030 : ¬ (candidate 1030).Prime :=
-  fermat_check (f:=599) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1036 : ¬ (candidate 1036).Prime :=
-  fermat_check (f:=602) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1048 : ¬ (candidate 1048).Prime :=
-  fermat_check (f:=609) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1056 : ¬ (candidate 1056).Prime :=
-  fermat_check (f:=614) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1060 : ¬ (candidate 1060).Prime :=
-  fermat_check (f:=616) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1080 : ¬ (candidate 1080).Prime :=
-  fermat_check (f:=628) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1084 : ¬ (candidate 1084).Prime :=
-  fermat_check (f:=630) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1090 : ¬ (candidate 1090).Prime :=
-  fermat_check (f:=633) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1092 : ¬ (candidate 1092).Prime :=
-  fermat_check (f:=635) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1104 : ¬ (candidate 1104).Prime :=
-  fermat_check (f:=642) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1108 : ¬ (candidate 1108).Prime :=
-  fermat_check (f:=644) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1116 : ¬ (candidate 1116).Prime :=
-  fermat_check (f:=649) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1126 : ¬ (candidate 1126).Prime :=
-  fermat_check (f:=654) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1128 : ¬ (candidate 1128).Prime :=
-  fermat_check (f:=656) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1138 : ¬ (candidate 1138).Prime :=
-  fermat_check (f:=661) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1150 : ¬ (candidate 1150).Prime :=
-  fermat_check (f:=668) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1156 : ¬ (candidate 1156).Prime :=
-  fermat_check (f:=672) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1158 : ¬ (candidate 1158).Prime :=
-  fermat_check (f:=673) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1170 : ¬ (candidate 1170).Prime :=
-  fermat_check (f:=680) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1176 : ¬ (candidate 1176).Prime :=
-  fermat_check (f:=683) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1182 : ¬ (candidate 1182).Prime :=
-  fermat_check (f:=687) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1192 : ¬ (candidate 1192).Prime :=
-  fermat_check (f:=693) (by decide +kernel) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem fermat_1198 : ¬ (candidate 1198).Prime :=
-  fermat_check (f:=696) (by decide +kernel) (by decide +kernel)
-
-private def fermatWidths0 : List ℕ := [
-  34, 36, 48, 66, 70, 76, 78, 82, 94, 112,
-  114, 132
+private def widthRows2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (142, 1, 0, 0, 83), (144, 0, 127, 0, 0), (146, 0, 7, 0, 0), (148, 1, 0, 0, 87),
+  (150, 1, 0, 0, 88), (152, 0, 7, 0, 0), (154, 0, 17, 0, 0), (156, 1, 0, 0, 91),
+  (158, 0, 7, 0, 0), (160, 0, 103, 0, 0), (162, 1, 0, 0, 95), (164, 0, 7, 0, 0),
+  (166, 0, 47, 0, 0), (168, 1, 0, 0, 98), (170, 0, 7, 0, 0), (172, 0, 89, 0, 0),
+  (174, 0, 23, 0, 0), (176, 0, 7, 0, 0), (178, 2, 4, 0, 104), (180, 1, 0, 0, 105),
+  (182, 0, 7, 0, 0), (184, 1, 0, 0, 108), (186, 0, 17, 0, 0), (188, 0, 7, 0, 0),
+  (190, 0, 86263, 0, 0), (192, 0, 881, 0, 0), (194, 0, 7, 0, 0), (196, 0, 23, 0, 0),
+  (198, 1, 0, 0, 116), (200, 0, 7, 0, 0), (202, 0, 17, 0, 0), (204, 0, 617, 0, 0),
+  (206, 0, 7, 0, 0), (208, 0, 73, 0, 0), (210, 0, 223, 0, 0), (212, 0, 7, 0, 0),
+  (214, 1, 0, 0, 125), (216, 0, 89, 0, 0), (218, 0, 7, 0, 0), (220, 1, 0, 0, 128),
+  (222, 0, 239, 0, 0), (224, 0, 7, 0, 0), (226, 0, 8999, 0, 0), (228, 0, 127, 0, 0),
+  (230, 0, 7, 0, 0), (232, 0, 31247, 0, 0), (234, 0, 17, 0, 0), (236, 0, 7, 0, 0),
+  (238, 0, 607, 0, 0), (240, 0, 23, 0, 0), (242, 0, 7, 0, 0), (244, 0, 79, 0, 0),
+  (246, 0, 9463, 0, 0), (248, 0, 7, 0, 0), (250, 0, 17, 0, 0), (252, 0, 1327, 0, 0),
+  (254, 0, 7, 0, 0), (256, 0, 5119, 0, 0), (258, 0, 47, 0, 0), (260, 0, 7, 0, 0),
+  (262, 0, 23, 0, 0), (264, 1, 0, 0, 154), (266, 0, 7, 0, 0), (268, 1, 0, 0, 156),
+  (270, 0, 127, 0, 0), (272, 0, 7, 0, 0), (274, 2, 4, 0, 159), (276, 1, 0, 0, 161),
+  (278, 0, 7, 0, 0), (280, 0, 73, 0, 0)
 ]
 
-private theorem fermat_chunk0 {w : ℕ} (h : w ∈ fermatWidths0) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths0,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_34
-  · exact fermat_36
-  · exact fermat_48
-  · exact fermat_66
-  · exact fermat_70
-  · exact fermat_76
-  · exact fermat_78
-  · exact fermat_82
-  · exact fermat_94
-  · exact fermat_112
-  · exact fermat_114
-  · exact fermat_132
-
-private def fermatWidths1 : List ℕ := [
-  142, 148, 150, 156, 162, 168, 180, 184, 190, 198,
-  214, 220
-]
-
-private theorem fermat_chunk1 {w : ℕ} (h : w ∈ fermatWidths1) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths1,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_142
-  · exact fermat_148
-  · exact fermat_150
-  · exact fermat_156
-  · exact fermat_162
-  · exact fermat_168
-  · exact fermat_180
-  · exact fermat_184
-  · exact fermat_190
-  · exact fermat_198
-  · exact fermat_214
-  · exact fermat_220
-
-private def fermatWidths2 : List ℕ := [
-  232, 264, 268, 276, 288, 294, 310, 316, 318, 336,
-  340, 358
-]
-
-private theorem fermat_chunk2 {w : ℕ} (h : w ∈ fermatWidths2) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths2,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_232
-  · exact fermat_264
-  · exact fermat_268
-  · exact fermat_276
-  · exact fermat_288
-  · exact fermat_294
-  · exact fermat_310
-  · exact fermat_316
-  · exact fermat_318
-  · exact fermat_336
-  · exact fermat_340
-  · exact fermat_358
-
-private def fermatWidths3 : List ℕ := [
-  360, 366, 370, 376, 382, 384, 390, 402, 406, 408,
-  412, 418
-]
-
-private theorem fermat_chunk3 {w : ℕ} (h : w ∈ fermatWidths3) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths3,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_360
-  · exact fermat_366
-  · exact fermat_370
-  · exact fermat_376
-  · exact fermat_382
-  · exact fermat_384
-  · exact fermat_390
-  · exact fermat_402
-  · exact fermat_406
-  · exact fermat_408
-  · exact fermat_412
-  · exact fermat_418
-
-private def fermatWidths4 : List ℕ := [
-  420, 444, 448, 454, 462, 484, 492, 498, 502, 508,
-  514, 516
-]
-
-private theorem fermat_chunk4 {w : ℕ} (h : w ∈ fermatWidths4) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths4,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_420
-  · exact fermat_444
-  · exact fermat_448
-  · exact fermat_454
-  · exact fermat_462
-  · exact fermat_484
-  · exact fermat_492
-  · exact fermat_498
-  · exact fermat_502
-  · exact fermat_508
-  · exact fermat_514
-  · exact fermat_516
-
-private def fermatWidths5 : List ℕ := [
-  520, 532, 544, 552, 558, 574, 576, 582, 588, 594,
-  598, 616
-]
-
-private theorem fermat_chunk5 {w : ℕ} (h : w ∈ fermatWidths5) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths5,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_520
-  · exact fermat_532
-  · exact fermat_544
-  · exact fermat_552
-  · exact fermat_558
-  · exact fermat_574
-  · exact fermat_576
-  · exact fermat_582
-  · exact fermat_588
-  · exact fermat_594
-  · exact fermat_598
-  · exact fermat_616
-
-private def fermatWidths6 : List ℕ := [
-  622, 642, 652, 660, 664, 676, 678, 694, 696, 706,
-  708, 736
-]
-
-private theorem fermat_chunk6 {w : ℕ} (h : w ∈ fermatWidths6) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths6,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_622
-  · exact fermat_642
-  · exact fermat_652
-  · exact fermat_660
-  · exact fermat_664
-  · exact fermat_676
-  · exact fermat_678
-  · exact fermat_694
-  · exact fermat_696
-  · exact fermat_706
-  · exact fermat_708
-  · exact fermat_736
-
-private def fermatWidths7 : List ℕ := [
-  742, 756, 766, 792, 798, 804, 808, 814, 822, 838,
-  850, 852
-]
-
-private theorem fermat_chunk7 {w : ℕ} (h : w ∈ fermatWidths7) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths7,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_742
-  · exact fermat_756
-  · exact fermat_766
-  · exact fermat_792
-  · exact fermat_798
-  · exact fermat_804
-  · exact fermat_808
-  · exact fermat_814
-  · exact fermat_822
-  · exact fermat_838
-  · exact fermat_850
-  · exact fermat_852
-
-private def fermatWidths8 : List ℕ := [
-  870, 880, 882, 886, 888, 892, 894, 904, 910, 916,
-  918, 930
-]
-
-private theorem fermat_chunk8 {w : ℕ} (h : w ∈ fermatWidths8) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths8,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_870
-  · exact fermat_880
-  · exact fermat_882
-  · exact fermat_886
-  · exact fermat_888
-  · exact fermat_892
-  · exact fermat_894
-  · exact fermat_904
-  · exact fermat_910
-  · exact fermat_916
-  · exact fermat_918
-  · exact fermat_930
-
-private def fermatWidths9 : List ℕ := [
-  940, 952, 958, 972, 978, 982, 990, 996, 1030, 1036,
-  1048, 1056
-]
-
-private theorem fermat_chunk9 {w : ℕ} (h : w ∈ fermatWidths9) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths9,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_940
-  · exact fermat_952
-  · exact fermat_958
-  · exact fermat_972
-  · exact fermat_978
-  · exact fermat_982
-  · exact fermat_990
-  · exact fermat_996
-  · exact fermat_1030
-  · exact fermat_1036
-  · exact fermat_1048
-  · exact fermat_1056
-
-private def fermatWidths10 : List ℕ := [
-  1060, 1080, 1084, 1090, 1092, 1104, 1108, 1116, 1126, 1128,
-  1138, 1150
-]
-
-private theorem fermat_chunk10 {w : ℕ} (h : w ∈ fermatWidths10) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths10,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_1060
-  · exact fermat_1080
-  · exact fermat_1084
-  · exact fermat_1090
-  · exact fermat_1092
-  · exact fermat_1104
-  · exact fermat_1108
-  · exact fermat_1116
-  · exact fermat_1126
-  · exact fermat_1128
-  · exact fermat_1138
-  · exact fermat_1150
-
-private def fermatWidths11 : List ℕ := [
-  1156, 1158, 1170, 1176, 1182, 1192, 1198
-]
-
-private theorem fermat_chunk11 {w : ℕ} (h : w ∈ fermatWidths11) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths11,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact fermat_1156
-  · exact fermat_1158
-  · exact fermat_1170
-  · exact fermat_1176
-  · exact fermat_1182
-  · exact fermat_1192
-  · exact fermat_1198
-
-private def fermatWidths : List ℕ := fermatWidths0 ++ (fermatWidths1 ++ (fermatWidths2 ++ (fermatWidths3 ++ (fermatWidths4 ++ (fermatWidths5 ++ (fermatWidths6 ++ (fermatWidths7 ++ (fermatWidths8 ++ (fermatWidths9 ++ (fermatWidths10 ++ (fermatWidths11)))))))))))
-
-private theorem fermat_row {w : ℕ} (h : w ∈ fermatWidths) : ¬ (candidate w).Prime := by
-  simp only [fermatWidths,List.mem_append] at h
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h
-  · exact fermat_chunk0 h
-  · exact fermat_chunk1 h
-  · exact fermat_chunk2 h
-  · exact fermat_chunk3 h
-  · exact fermat_chunk4 h
-  · exact fermat_chunk5 h
-  · exact fermat_chunk6 h
-  · exact fermat_chunk7 h
-  · exact fermat_chunk8 h
-  · exact fermat_chunk9 h
-  · exact fermat_chunk10 h
-  · exact fermat_chunk11 h
-
-private def orderWidths : List ℕ := [
-  4, 16, 24, 30, 54, 96, 178, 274, 6
-]
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem order_row {w e : ℕ} (h : w ∈ orderWidths) (he : e%8=4)
-    (avoid : ∀ d, 3 ≤ d → d ≤ 283 → d ≠ 4 → e%(2*d)≠d)
-    (hp : (candidate w).Prime) (hd : candidate w ∣ 1+5^e) : False := by
-  simp only [orderWidths,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact odd_check (f:=2) (k:=5) he hp hd (by decide +kernel)
-  · exact odd_check (f:=9) (k:=7) he hp hd (by decide +kernel)
-  · exact odd_check (f:=14) (k:=6) he hp hd (by decide +kernel)
-  · exact odd_check (f:=18) (k:=4) he hp hd (by decide +kernel)
-  · exact odd_check (f:=32) (k:=4) he hp hd (by decide +kernel)
-  · exact odd_check (f:=55) (k:=8) he hp hd (by decide +kernel)
-  · exact odd_check (f:=104) (k:=4) he hp hd (by decide +kernel)
-  · exact odd_check (f:=159) (k:=4) he hp hd (by decide +kernel)
-  · exact small_check (f:=4) (q:=7) (j:=1) he avoid hp hd (by decide) (by decide +kernel)
-
-set_option maxRecDepth 24000 in
-set_option maxHeartbeats 4000000 in
-private theorem coverage :
-    ((List.range 600).map (fun j => 2*(j+1))).all
-      (fun w => ((divisorRows.map Prod.fst ++ fermatWidths) ++ orderWidths).contains w) = true := by
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows2_ok : widthRows2.all checkRow = true := by
   decide +kernel
+
+private def widthRows3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (282, 0, 17, 0, 0), (284, 0, 7, 0, 0), (286, 0, 4289, 0, 0), (288, 1, 0, 0, 168),
+  (290, 0, 7, 0, 0), (292, 0, 167, 0, 0), (294, 1, 0, 0, 171), (296, 0, 7, 0, 0),
+  (298, 0, 17, 0, 0), (300, 0, 503, 0, 0), (302, 0, 7, 0, 0), (304, 0, 47, 0, 0),
+  (306, 0, 23, 0, 0), (308, 0, 7, 0, 0), (310, 1, 0, 0, 181), (312, 0, 127, 0, 0),
+  (314, 0, 7, 0, 0), (316, 1, 0, 0, 184), (318, 1, 0, 0, 185), (320, 0, 7, 0, 0),
+  (322, 0, 79, 0, 0), (324, 0, 2089, 0, 0), (326, 0, 7, 0, 0), (328, 0, 23, 0, 0),
+  (330, 0, 17, 0, 0), (332, 0, 7, 0, 0), (334, 0, 263, 0, 0), (336, 1, 0, 0, 196),
+  (338, 0, 7, 0, 0), (340, 1, 0, 0, 198), (342, 0, 439, 0, 0), (344, 0, 7, 0, 0),
+  (346, 0, 17, 0, 0), (348, 0, 89, 0, 0), (350, 0, 7, 0, 0), (352, 0, 73, 0, 0),
+  (354, 0, 127, 0, 0), (356, 0, 7, 0, 0), (358, 1, 0, 0, 209), (360, 1, 0, 0, 210),
+  (362, 0, 7, 0, 0), (364, 0, 103, 0, 0), (366, 0, 142873, 0, 0), (368, 0, 7, 0, 0),
+  (370, 1, 0, 0, 216), (372, 0, 23, 0, 0), (374, 0, 7, 0, 0), (376, 0, 17137, 0, 0),
+  (378, 0, 17, 0, 0), (380, 0, 7, 0, 0), (382, 1, 0, 0, 222), (384, 0, 49943, 0, 0),
+  (386, 0, 7, 0, 0), (388, 0, 5689, 0, 0), (390, 1, 0, 0, 227), (392, 0, 7, 0, 0),
+  (394, 0, 17, 0, 0), (396, 0, 47, 0, 0), (398, 0, 7, 0, 0), (400, 0, 79, 0, 0),
+  (402, 1, 0, 0, 234), (404, 0, 7, 0, 0), (406, 1, 0, 0, 236), (408, 1, 0, 0, 238),
+  (410, 0, 7, 0, 0), (412, 1, 0, 0, 240), (414, 0, 7583, 0, 0), (416, 0, 7, 0, 0),
+  (418, 1, 0, 0, 243), (420, 0, 52807, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows3_ok : widthRows3.all checkRow = true := by
+  decide +kernel
+
+private def widthRows4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (422, 0, 7, 0, 0), (424, 0, 73, 0, 0), (426, 0, 17, 0, 0), (428, 0, 7, 0, 0),
+  (430, 0, 4463, 0, 0), (432, 0, 223, 0, 0), (434, 0, 7, 0, 0), (436, 0, 89, 0, 0),
+  (438, 0, 23, 0, 0), (440, 0, 7, 0, 0), (442, 0, 17, 0, 0), (444, 0, 11471, 0, 0),
+  (446, 0, 7, 0, 0), (448, 1, 0, 0, 261), (450, 0, 9511, 0, 0), (452, 0, 7, 0, 0),
+  (454, 0, 42457, 0, 0), (456, 0, 1913, 0, 0), (458, 0, 7, 0, 0), (460, 0, 23, 0, 0),
+  (462, 0, 63241, 0, 0), (464, 0, 7, 0, 0), (466, 0, 103, 0, 0), (468, 0, 4457, 0, 0),
+  (470, 0, 7, 0, 0), (472, 0, 233, 0, 0), (474, 0, 17, 0, 0), (476, 0, 7, 0, 0),
+  (478, 0, 79, 0, 0), (480, 0, 89, 0, 0), (482, 0, 7, 0, 0), (484, 1, 0, 0, 282),
+  (486, 0, 479, 0, 0), (488, 0, 7, 0, 0), (490, 0, 17, 0, 0), (492, 0, 40639, 0, 0),
+  (494, 0, 7, 0, 0), (496, 0, 73, 0, 0), (498, 1, 0, 0, 290), (500, 0, 7, 0, 0),
+  (502, 1, 0, 0, 292), (504, 0, 23, 0, 0), (506, 0, 7, 0, 0), (508, 1, 0, 0, 296),
+  (510, 0, 1399, 0, 0), (512, 0, 7, 0, 0), (514, 0, 15959, 0, 0), (516, 1, 0, 0, 300),
+  (518, 0, 7, 0, 0), (520, 1, 0, 0, 303), (522, 0, 17, 0, 0), (524, 0, 7, 0, 0),
+  (526, 0, 23, 0, 0), (528, 0, 3823, 0, 0), (530, 0, 7, 0, 0), (532, 0, 20897, 0, 0),
+  (534, 0, 47, 0, 0), (536, 0, 7, 0, 0), (538, 0, 17, 0, 0), (540, 0, 431, 0, 0),
+  (542, 0, 7, 0, 0), (544, 0, 28111, 0, 0), (546, 0, 2383, 0, 0), (548, 0, 7, 0, 0),
+  (550, 0, 1049, 0, 0), (552, 1, 0, 0, 321), (554, 0, 7, 0, 0), (556, 0, 79, 0, 0),
+  (558, 1, 0, 0, 325), (560, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows4_ok : widthRows4.all checkRow = true := by
+  decide +kernel
+
+private def widthRows5 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (562, 0, 137, 0, 0), (564, 0, 127, 0, 0), (566, 0, 7, 0, 0), (568, 0, 73, 0, 0),
+  (570, 0, 17, 0, 0), (572, 0, 7, 0, 0), (574, 1, 0, 0, 334), (576, 0, 64271, 0, 0),
+  (578, 0, 7, 0, 0), (580, 0, 47, 0, 0), (582, 1, 0, 0, 339), (584, 0, 7, 0, 0),
+  (586, 0, 17, 0, 0), (588, 0, 27809, 0, 0), (590, 0, 7, 0, 0), (592, 0, 23, 0, 0),
+  (594, 1, 0, 0, 346), (596, 0, 7, 0, 0), (598, 0, 66569, 0, 0), (600, 0, 1777, 0, 0),
+  (602, 0, 7, 0, 0), (604, 0, 4391, 0, 0), (606, 0, 127, 0, 0), (608, 0, 7, 0, 0),
+  (610, 0, 3761, 0, 0), (612, 0, 89, 0, 0), (614, 0, 7, 0, 0), (616, 0, 21943, 0, 0),
+  (618, 0, 17, 0, 0), (620, 0, 7, 0, 0), (622, 1, 0, 0, 362), (624, 0, 167, 0, 0),
+  (626, 0, 7, 0, 0), (628, 0, 1249, 0, 0), (630, 0, 383, 0, 0), (632, 0, 7, 0, 0),
+  (634, 0, 17, 0, 0), (636, 0, 23, 0, 0), (638, 0, 7, 0, 0), (640, 0, 73, 0, 0),
+  (642, 1, 0, 0, 373), (644, 0, 7, 0, 0), (646, 0, 1423, 0, 0), (648, 0, 127, 0, 0),
+  (650, 0, 7, 0, 0), (652, 0, 132247, 0, 0), (654, 0, 223, 0, 0), (656, 0, 7, 0, 0),
+  (658, 0, 23, 0, 0), (660, 0, 136471, 0, 0), (662, 0, 7, 0, 0), (664, 0, 245863, 0, 0),
+  (666, 0, 17, 0, 0), (668, 0, 7, 0, 0), (670, 0, 103, 0, 0), (672, 0, 47, 0, 0),
+  (674, 0, 7, 0, 0), (676, 1, 0, 0, 393), (678, 0, 197089, 0, 0), (680, 0, 7, 0, 0),
+  (682, 0, 17, 0, 0), (684, 0, 113, 0, 0), (686, 0, 7, 0, 0), (688, 0, 257, 0, 0),
+  (690, 0, 127, 0, 0), (692, 0, 7, 0, 0), (694, 1, 0, 0, 404), (696, 0, 43711, 0, 0),
+  (698, 0, 7, 0, 0), (700, 0, 89, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows5_ok : widthRows5.all checkRow = true := by
+  decide +kernel
+
+private def widthRows6 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (702, 0, 23, 0, 0), (704, 0, 7, 0, 0), (706, 1, 0, 0, 411), (708, 1, 0, 0, 412),
+  (710, 0, 7, 0, 0), (712, 0, 73, 0, 0), (714, 0, 17, 0, 0), (716, 0, 7, 0, 0),
+  (718, 0, 47, 0, 0), (720, 0, 2113, 0, 0), (722, 0, 7, 0, 0), (724, 0, 23, 0, 0),
+  (726, 0, 281, 0, 0), (728, 0, 7, 0, 0), (730, 0, 17, 0, 0), (732, 0, 127, 0, 0),
+  (734, 0, 7, 0, 0), (736, 1, 0, 0, 428), (738, 0, 1831, 0, 0), (740, 0, 7, 0, 0),
+  (742, 1, 0, 0, 431), (744, 0, 89, 0, 0), (746, 0, 7, 0, 0), (748, 0, 311, 0, 0),
+  (750, 0, 1999, 0, 0), (752, 0, 7, 0, 0), (754, 0, 1201, 0, 0), (756, 1, 0, 0, 440),
+  (758, 0, 7, 0, 0), (760, 0, 3583, 0, 0), (762, 0, 17, 0, 0), (764, 0, 7, 0, 0),
+  (766, 0, 53593, 0, 0), (768, 0, 23, 0, 0), (770, 0, 7, 0, 0), (772, 0, 103, 0, 0),
+  (774, 0, 127, 0, 0), (776, 0, 7, 0, 0), (778, 0, 17, 0, 0), (780, 0, 439, 0, 0),
+  (782, 0, 7, 0, 0), (784, 0, 73, 0, 0), (786, 0, 433, 0, 0), (788, 0, 7, 0, 0),
+  (790, 0, 23, 0, 0), (792, 0, 26407, 0, 0), (794, 0, 7, 0, 0), (796, 0, 113, 0, 0),
+  (798, 1, 0, 0, 464), (800, 0, 7, 0, 0), (802, 0, 503, 0, 0), (804, 1, 0, 0, 467),
+  (806, 0, 7, 0, 0), (808, 1, 0, 0, 470), (810, 0, 17, 0, 0), (812, 0, 7, 0, 0),
+  (814, 0, 15287, 0, 0), (816, 0, 127, 0, 0), (818, 0, 7, 0, 0), (820, 0, 617, 0, 0),
+  (822, 0, 14321, 0, 0), (824, 0, 7, 0, 0), (826, 0, 17, 0, 0), (828, 0, 593, 0, 0),
+  (830, 0, 7, 0, 0), (832, 0, 89, 0, 0), (834, 0, 23, 0, 0), (836, 0, 7, 0, 0),
+  (838, 0, 92297, 0, 0), (840, 0, 2833, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows6_ok : widthRows6.all checkRow = true := by
+  decide +kernel
+
+private def widthRows7 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (842, 0, 7, 0, 0), (844, 0, 607, 0, 0), (846, 0, 3767, 0, 0), (848, 0, 7, 0, 0),
+  (850, 0, 24391, 0, 0), (852, 0, 76423, 0, 0), (854, 0, 7, 0, 0), (856, 0, 23, 0, 0),
+  (858, 0, 17, 0, 0), (860, 0, 7, 0, 0), (862, 0, 359, 0, 0), (864, 0, 4513, 0, 0),
+  (866, 0, 7, 0, 0), (868, 0, 79, 0, 0), (870, 1, 0, 0, 506), (872, 0, 7, 0, 0),
+  (874, 0, 17, 0, 0), (876, 0, 89, 0, 0), (878, 0, 7, 0, 0), (880, 0, 81001, 0, 0),
+  (882, 1, 0, 0, 513), (884, 0, 7, 0, 0), (886, 1, 0, 0, 515), (888, 1, 0, 0, 516),
+  (890, 0, 7, 0, 0), (892, 1, 0, 0, 519), (894, 0, 13697, 0, 0), (896, 0, 7, 0, 0),
+  (898, 0, 857, 0, 0), (900, 0, 23, 0, 0), (902, 0, 7, 0, 0), (904, 0, 18257, 0, 0),
+  (906, 0, 17, 0, 0), (908, 0, 7, 0, 0), (910, 1, 0, 0, 529), (912, 0, 919, 0, 0),
+  (914, 0, 7, 0, 0), (916, 1, 0, 0, 532), (918, 1, 0, 0, 534), (920, 0, 7, 0, 0),
+  (922, 0, 17, 0, 0), (924, 0, 2393, 0, 0), (926, 0, 7, 0, 0), (928, 0, 73, 0, 0),
+  (930, 0, 62423, 0, 0), (932, 0, 7, 0, 0), (934, 0, 457, 0, 0), (936, 0, 233, 0, 0),
+  (938, 0, 7, 0, 0), (940, 1, 0, 0, 546), (942, 0, 127, 0, 0), (944, 0, 7, 0, 0),
+  (946, 0, 79, 0, 0), (948, 0, 47, 0, 0), (950, 0, 7, 0, 0), (952, 1, 0, 0, 553),
+  (954, 0, 17, 0, 0), (956, 0, 7, 0, 0), (958, 1, 0, 0, 557), (960, 0, 3343, 0, 0),
+  (962, 0, 7, 0, 0), (964, 0, 89, 0, 0), (966, 0, 23, 0, 0), (968, 0, 7, 0, 0),
+  (970, 0, 17, 0, 0), (972, 1, 0, 0, 565), (974, 0, 7, 0, 0), (976, 0, 103, 0, 0),
+  (978, 1, 0, 0, 568), (980, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows7_ok : widthRows7.all checkRow = true := by
+  decide +kernel
+
+private def widthRows8 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (982, 1, 0, 0, 571), (984, 0, 127, 0, 0), (986, 0, 7, 0, 0), (988, 0, 23, 0, 0),
+  (990, 1, 0, 0, 575), (992, 0, 7, 0, 0), (994, 0, 47, 0, 0), (996, 1, 0, 0, 579),
+  (998, 0, 7, 0, 0), (1000, 0, 73, 0, 0), (1002, 0, 17, 0, 0), (1004, 0, 7, 0, 0),
+  (1006, 0, 281, 0, 0), (1008, 0, 89, 0, 0), (1010, 0, 7, 0, 0), (1012, 0, 383, 0, 0),
+  (1014, 0, 2423, 0, 0), (1016, 0, 7, 0, 0), (1018, 0, 17, 0, 0), (1020, 0, 113, 0, 0),
+  (1022, 0, 7, 0, 0), (1024, 0, 79, 0, 0), (1026, 0, 127, 0, 0), (1028, 0, 7, 0, 0),
+  (1030, 0, 174281, 0, 0), (1032, 0, 23, 0, 0), (1034, 0, 7, 0, 0), (1036, 0, 228913, 0, 0),
+  (1038, 0, 5953, 0, 0), (1040, 0, 7, 0, 0), (1042, 0, 463, 0, 0), (1044, 0, 5081, 0, 0),
+  (1046, 0, 7, 0, 0), (1048, 0, 235439, 0, 0), (1050, 0, 17, 0, 0), (1052, 0, 7, 0, 0),
+  (1054, 0, 23, 0, 0), (1056, 0, 67049, 0, 0), (1058, 0, 7, 0, 0), (1060, 1, 0, 0, 616),
+  (1062, 0, 3271, 0, 0), (1064, 0, 7, 0, 0), (1066, 0, 17, 0, 0), (1068, 0, 127, 0, 0),
+  (1070, 0, 7, 0, 0), (1072, 0, 73, 0, 0), (1074, 0, 1049, 0, 0), (1076, 0, 7, 0, 0),
+  (1078, 0, 103, 0, 0), (1080, 1, 0, 0, 628), (1082, 0, 7, 0, 0), (1084, 1, 0, 0, 630),
+  (1086, 0, 47, 0, 0), (1088, 0, 7, 0, 0), (1090, 1, 0, 0, 633), (1092, 1, 0, 0, 635),
+  (1094, 0, 7, 0, 0), (1096, 0, 89, 0, 0), (1098, 0, 17, 0, 0), (1100, 0, 7, 0, 0),
+  (1102, 0, 79, 0, 0), (1104, 1, 0, 0, 642), (1106, 0, 7, 0, 0), (1108, 0, 145417, 0, 0),
+  (1110, 0, 127, 0, 0), (1112, 0, 7, 0, 0), (1114, 0, 17, 0, 0), (1116, 1, 0, 0, 649),
+  (1118, 0, 7, 0, 0), (1120, 0, 23, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows8_ok : widthRows8.all checkRow = true := by
+  decide +kernel
+
+private def widthRows9 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (1122, 0, 167, 0, 0), (1124, 0, 7, 0, 0), (1126, 1, 0, 0, 654), (1128, 1, 0, 0, 656),
+  (1130, 0, 7, 0, 0), (1132, 0, 47, 0, 0), (1134, 0, 647, 0, 0), (1136, 0, 7, 0, 0),
+  (1138, 1, 0, 0, 661), (1140, 0, 89, 0, 0), (1142, 0, 7, 0, 0), (1144, 0, 73, 0, 0),
+  (1146, 0, 17, 0, 0), (1148, 0, 7, 0, 0), (1150, 0, 133153, 0, 0), (1152, 0, 127, 0, 0),
+  (1154, 0, 7, 0, 0), (1156, 1, 0, 0, 672), (1158, 0, 27103, 0, 0), (1160, 0, 7, 0, 0),
+  (1162, 0, 17, 0, 0), (1164, 0, 23, 0, 0), (1166, 0, 7, 0, 0), (1168, 0, 233, 0, 0),
+  (1170, 0, 21089, 0, 0), (1172, 0, 7, 0, 0), (1174, 0, 239, 0, 0), (1176, 1, 0, 0, 683),
+  (1178, 0, 7, 0, 0), (1180, 0, 79, 0, 0), (1182, 1, 0, 0, 687), (1184, 0, 7, 0, 0),
+  (1186, 0, 23, 0, 0), (1188, 0, 8543, 0, 0), (1190, 0, 7, 0, 0), (1192, 1, 0, 0, 693),
+  (1194, 0, 17, 0, 0), (1196, 0, 7, 0, 0), (1198, 1, 0, 0, 696), (1200, 0, 257, 0, 0),
+  (1202, 0, 7, 0, 0), (1204, 1, 0, 0, 700), (1206, 0, 28057, 0, 0), (1208, 0, 7, 0, 0),
+  (1210, 0, 17, 0, 0), (1212, 1, 0, 0, 704), (1214, 0, 7, 0, 0), (1216, 0, 73, 0, 0),
+  (1218, 0, 433, 0, 0), (1220, 0, 7, 0, 0), (1222, 1, 0, 0, 710), (1224, 0, 47, 0, 0),
+  (1226, 0, 7, 0, 0), (1228, 0, 89, 0, 0), (1230, 0, 23, 0, 0), (1232, 0, 7, 0, 0),
+  (1234, 1, 0, 0, 717), (1236, 0, 127, 0, 0), (1238, 0, 7, 0, 0), (1240, 0, 968113, 0, 0),
+  (1242, 0, 17, 0, 0), (1244, 0, 7, 0, 0), (1246, 1, 0, 0, 724), (1248, 0, 899903, 0, 0),
+  (1250, 0, 7, 0, 0), (1252, 0, 23, 0, 0), (1254, 0, 10193, 0, 0), (1256, 0, 7, 0, 0),
+  (1258, 0, 17, 0, 0), (1260, 1, 0, 0, 732)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows9_ok : widthRows9.all checkRow = true := by
+  decide +kernel
+
+private def widthRows10 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (1262, 0, 7, 0, 0), (1264, 1, 0, 0, 734), (1266, 0, 3449, 0, 0), (1268, 0, 7, 0, 0),
+  (1270, 0, 47, 0, 0), (1272, 0, 89, 0, 0), (1274, 0, 7, 0, 0), (1276, 0, 36209, 0, 0),
+  (1278, 0, 127, 0, 0), (1280, 0, 7, 0, 0), (1282, 0, 103, 0, 0), (1284, 0, 658649, 0, 0),
+  (1286, 0, 7, 0, 0), (1288, 0, 73, 0, 0), (1290, 0, 17, 0, 0), (1292, 0, 7, 0, 0),
+  (1294, 1, 0, 0, 752), (1296, 0, 23, 0, 0), (1298, 0, 7, 0, 0), (1300, 0, 1439, 0, 0),
+  (1302, 1, 0, 0, 757), (1304, 0, 7, 0, 0), (1306, 0, 17, 0, 0), (1308, 0, 13049, 0, 0),
+  (1310, 0, 7, 0, 0), (1312, 1, 0, 0, 762), (1314, 1, 0, 0, 764), (1316, 0, 7, 0, 0),
+  (1318, 0, 23, 0, 0), (1320, 0, 127, 0, 0), (1322, 0, 7, 0, 0), (1324, 1, 0, 0, 769),
+  (1326, 0, 102191, 0, 0), (1328, 0, 7, 0, 0), (1330, 0, 3049, 0, 0), (1332, 2, 5, 0, 773),
+  (1334, 0, 7, 0, 0), (1336, 0, 79, 0, 0), (1338, 0, 17, 0, 0), (1340, 0, 7, 0, 0),
+  (1342, 0, 7039, 0, 0), (1344, 1, 0, 0, 781), (1346, 0, 7, 0, 0), (1348, 0, 1831, 0, 0),
+  (1350, 1, 0, 0, 784), (1352, 0, 7, 0, 0), (1354, 0, 17, 0, 0), (1356, 0, 113, 0, 0),
+  (1358, 0, 7, 0, 0), (1360, 0, 73, 0, 0), (1362, 0, 23, 0, 0), (1364, 0, 7, 0, 0),
+  (1366, 1, 0, 0, 794), (1368, 0, 311, 0, 0), (1370, 0, 7, 0, 0), (1372, 1, 0, 0, 797),
+  (1374, 0, 600233, 0, 0), (1376, 0, 7, 0, 0), (1378, 0, 137, 0, 0), (1380, 0, 1063177, 0, 0),
+  (1382, 0, 7, 0, 0), (1384, 0, 23, 0, 0), (1386, 0, 17, 0, 0), (1388, 0, 7, 0, 0),
+  (1390, 0, 457, 0, 0), (1392, 0, 377561, 0, 0), (1394, 0, 7, 0, 0), (1396, 1, 0, 0, 811),
+  (1398, 1, 0, 0, 812), (1400, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows10_ok : widthRows10.all checkRow = true := by
+  decide +kernel
+
+private def widthRows11 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (1402, 0, 17, 0, 0), (1404, 0, 89, 0, 0), (1406, 0, 7, 0, 0), (1408, 0, 47, 0, 0),
+  (1410, 1, 0, 0, 819), (1412, 0, 7, 0, 0), (1414, 0, 79, 0, 0), (1416, 0, 1433, 0, 0),
+  (1418, 0, 7, 0, 0), (1420, 0, 353, 0, 0), (1422, 0, 52711, 0, 0), (1424, 0, 7, 0, 0),
+  (1426, 0, 281, 0, 0), (1428, 0, 23, 0, 0), (1430, 0, 7, 0, 0), (1432, 0, 73, 0, 0),
+  (1434, 0, 17, 0, 0), (1436, 0, 7, 0, 0), (1438, 0, 6689, 0, 0), (1440, 1, 0, 0, 837),
+  (1442, 0, 7, 0, 0), (1444, 0, 8537, 0, 0), (1446, 0, 127, 0, 0), (1448, 0, 7, 0, 0),
+  (1450, 0, 17, 0, 0), (1452, 1, 0, 0, 844), (1454, 0, 7, 0, 0), (1456, 0, 257, 0, 0),
+  (1458, 1, 0, 0, 847), (1460, 0, 7, 0, 0), (1462, 0, 3617, 0, 0), (1464, 0, 4567, 0, 0),
+  (1466, 0, 7, 0, 0), (1468, 0, 113, 0, 0), (1470, 0, 57679, 0, 0), (1472, 0, 7, 0, 0),
+  (1474, 1, 0, 0, 856), (1476, 1, 0, 0, 858), (1478, 0, 7, 0, 0), (1480, 0, 32353, 0, 0),
+  (1482, 0, 17, 0, 0), (1484, 0, 7, 0, 0), (1486, 0, 103, 0, 0), (1488, 0, 127, 0, 0),
+  (1490, 0, 7, 0, 0), (1492, 0, 79, 0, 0), (1494, 0, 23, 0, 0), (1496, 0, 7, 0, 0),
+  (1498, 0, 17, 0, 0), (1500, 0, 47, 0, 0), (1502, 0, 7, 0, 0), (1504, 0, 73, 0, 0),
+  (1506, 1, 0, 0, 875), (1508, 0, 7, 0, 0), (1510, 0, 104009, 0, 0), (1512, 0, 881, 0, 0),
+  (1514, 0, 7, 0, 0), (1516, 0, 23, 0, 0), (1518, 0, 434209, 0, 0), (1520, 0, 7, 0, 0),
+  (1522, 0, 208729, 0, 0), (1524, 1, 0, 0, 885), (1526, 0, 7, 0, 0), (1528, 0, 743, 0, 0),
+  (1530, 0, 17, 0, 0), (1532, 0, 7, 0, 0), (1534, 0, 831631, 0, 0), (1536, 0, 89, 0, 0),
+  (1538, 0, 7, 0, 0), (1540, 1, 0, 0, 895)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows11_ok : widthRows11.all checkRow = true := by
+  decide +kernel
+
+private def widthRows12 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (1542, 0, 223, 0, 0), (1544, 0, 7, 0, 0), (1546, 0, 17, 0, 0), (1548, 0, 1801, 0, 0),
+  (1550, 0, 7, 0, 0), (1552, 1, 0, 0, 902), (1554, 0, 111521, 0, 0), (1556, 0, 7, 0, 0),
+  (1558, 0, 967, 0, 0), (1560, 0, 23, 0, 0), (1562, 0, 7, 0, 0), (1564, 0, 205441, 0, 0),
+  (1566, 0, 281, 0, 0), (1568, 0, 7, 0, 0), (1570, 0, 79, 0, 0), (1572, 0, 127, 0, 0),
+  (1574, 0, 7, 0, 0), (1576, 0, 73, 0, 0), (1578, 0, 17, 0, 0), (1580, 0, 7, 0, 0),
+  (1582, 0, 23, 0, 0), (1584, 0, 323207, 0, 0), (1586, 0, 7, 0, 0), (1588, 0, 103, 0, 0),
+  (1590, 0, 34537, 0, 0), (1592, 0, 7, 0, 0), (1594, 0, 17, 0, 0), (1596, 1, 0, 0, 927),
+  (1598, 0, 7, 0, 0), (1600, 0, 665953, 0, 0), (1602, 0, 719, 0, 0), (1604, 0, 7, 0, 0),
+  (1606, 1, 0, 0, 933), (1608, 0, 1471, 0, 0), (1610, 0, 7, 0, 0), (1612, 0, 12473, 0, 0),
+  (1614, 0, 127, 0, 0), (1616, 0, 7, 0, 0), (1618, 0, 47623, 0, 0), (1620, 0, 167, 0, 0),
+  (1622, 0, 7, 0, 0), (1624, 0, 89, 0, 0), (1626, 0, 17, 0, 0), (1628, 0, 7, 0, 0),
+  (1630, 0, 3352199, 0, 0), (1632, 0, 233, 0, 0), (1634, 0, 7, 0, 0), (1636, 1, 0, 0, 950),
+  (1638, 0, 47, 0, 0), (1640, 0, 7, 0, 0), (1642, 0, 17, 0, 0), (1644, 0, 263, 0, 0),
+  (1646, 0, 7, 0, 0), (1648, 0, 23, 0, 0), (1650, 0, 137, 0, 0), (1652, 0, 7, 0, 0),
+  (1654, 0, 1721, 0, 0), (1656, 0, 127, 0, 0), (1658, 0, 7, 0, 0), (1660, 0, 195127, 0, 0),
+  (1662, 0, 14153, 0, 0), (1664, 0, 7, 0, 0), (1666, 1, 0, 0, 968), (1668, 0, 89, 0, 0),
+  (1670, 0, 7, 0, 0), (1672, 0, 4993, 0, 0), (1674, 0, 17, 0, 0), (1676, 0, 7, 0, 0),
+  (1678, 0, 311, 0, 0), (1680, 0, 11113, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows12_ok : widthRows12.all checkRow = true := by
+  decide +kernel
+
+private def widthRows13 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (1682, 0, 7, 0, 0), (1684, 0, 47, 0, 0), (1686, 0, 7927, 0, 0), (1688, 0, 7, 0, 0),
+  (1690, 0, 17, 0, 0), (1692, 0, 23, 0, 0), (1694, 0, 7, 0, 0), (1696, 1, 0, 0, 985),
+  (1698, 0, 127, 0, 0), (1700, 0, 7, 0, 0), (1702, 0, 2551, 0, 0), (1704, 1, 0, 0, 990),
+  (1706, 0, 7, 0, 0), (1708, 1, 0, 0, 992), (1710, 0, 911, 0, 0), (1712, 0, 7, 0, 0),
+  (1714, 0, 23, 0, 0), (1716, 0, 14593, 0, 0), (1718, 0, 7, 0, 0), (1720, 0, 73, 0, 0),
+  (1722, 0, 17, 0, 0), (1724, 0, 7, 0, 0), (1726, 0, 79, 0, 0), (1728, 1, 0, 0, 1004),
+  (1730, 0, 7, 0, 0), (1732, 0, 65447, 0, 0), (1734, 1, 0, 0, 1007), (1736, 0, 7, 0, 0),
+  (1738, 0, 17, 0, 0), (1740, 0, 127, 0, 0), (1742, 0, 7, 0, 0), (1744, 0, 751, 0, 0),
+  (1746, 0, 4759, 0, 0), (1748, 0, 7, 0, 0), (1750, 0, 1879, 0, 0), (1752, 0, 266953, 0, 0),
+  (1754, 0, 7, 0, 0), (1756, 0, 89, 0, 0), (1758, 0, 23, 0, 0), (1760, 0, 7, 0, 0),
+  (1762, 1, 0, 0, 1024), (1764, 0, 223, 0, 0), (1766, 0, 7, 0, 0), (1768, 0, 2687, 0, 0),
+  (1770, 0, 17, 0, 0), (1772, 0, 7, 0, 0), (1774, 1, 0, 0, 1031), (1776, 0, 47, 0, 0),
+  (1778, 0, 7, 0, 0), (1780, 0, 23, 0, 0), (1782, 0, 127, 0, 0), (1784, 0, 7, 0, 0),
+  (1786, 0, 17, 0, 0), (1788, 0, 19577, 0, 0), (1790, 0, 7, 0, 0), (1792, 0, 73, 0, 0),
+  (1794, 1, 0, 0, 1042), (1796, 0, 7, 0, 0), (1798, 1, 0, 0, 1044), (1800, 0, 89, 0, 0),
+  (1802, 0, 7, 0, 0), (1804, 0, 79, 0, 0), (1806, 0, 503, 0, 0), (1808, 0, 7, 0, 0),
+  (1810, 1, 0, 0, 1051), (1812, 0, 10039, 0, 0), (1814, 0, 7, 0, 0), (1816, 1, 0, 0, 1055),
+  (1818, 0, 17, 0, 0), (1820, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows13_ok : widthRows13.all checkRow = true := by
+  decide +kernel
+
+private def widthRows14 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (1822, 0, 47, 0, 0), (1824, 0, 23, 0, 0), (1826, 0, 7, 0, 0), (1828, 0, 1289, 0, 0),
+  (1830, 0, 431, 0, 0), (1832, 0, 7, 0, 0), (1834, 0, 17, 0, 0), (1836, 0, 3991199, 0, 0),
+  (1838, 0, 7, 0, 0), (1840, 1, 0, 0, 1069), (1842, 1, 0, 0, 1070), (1844, 0, 7, 0, 0),
+  (1846, 0, 23, 0, 0), (1848, 1, 0, 0, 1073), (1850, 0, 7, 0, 0), (1852, 0, 2441, 0, 0),
+  (1854, 1, 0, 0, 1077), (1856, 0, 7, 0, 0), (1858, 0, 3697, 0, 0), (1860, 0, 1223447, 0, 0),
+  (1862, 0, 7, 0, 0), (1864, 0, 73, 0, 0), (1866, 0, 17, 0, 0), (1868, 0, 7, 0, 0),
+  (1870, 0, 147671, 0, 0), (1872, 1, 0, 0, 1087), (1874, 0, 7, 0, 0), (1876, 0, 1249, 0, 0),
+  (1878, 0, 599, 0, 0), (1880, 0, 7, 0, 0), (1882, 0, 17, 0, 0), (1884, 0, 1151, 0, 0),
+  (1886, 0, 7, 0, 0), (1888, 0, 89, 0, 0), (1890, 0, 23, 0, 0), (1892, 0, 7, 0, 0),
+  (1894, 0, 103, 0, 0), (1896, 0, 8761, 0, 0), (1898, 0, 7, 0, 0), (1900, 0, 10711, 0, 0),
+  (1902, 0, 826583, 0, 0), (1904, 0, 7, 0, 0), (1906, 0, 263, 0, 0), (1908, 0, 127, 0, 0),
+  (1910, 0, 7, 0, 0), (1912, 0, 23, 0, 0), (1914, 0, 17, 0, 0), (1916, 0, 7, 0, 0),
+  (1918, 1, 0, 0, 1114), (1920, 0, 479, 0, 0), (1922, 0, 7, 0, 0), (1924, 0, 30431, 0, 0),
+  (1926, 0, 293071, 0, 0), (1928, 0, 7, 0, 0), (1930, 0, 17, 0, 0), (1932, 0, 89, 0, 0),
+  (1934, 0, 7, 0, 0), (1936, 0, 73, 0, 0), (1938, 0, 230767, 0, 0), (1940, 0, 7, 0, 0),
+  (1942, 1, 0, 0, 1128), (1944, 0, 319439, 0, 0), (1946, 0, 7, 0, 0), (1948, 1, 0, 0, 1132),
+  (1950, 0, 127, 0, 0), (1952, 0, 7, 0, 0), (1954, 0, 1201, 0, 0), (1956, 0, 23, 0, 0),
+  (1958, 0, 7, 0, 0), (1960, 0, 47, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows14_ok : widthRows14.all checkRow = true := by
+  decide +kernel
+
+private def widthRows15 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (1962, 0, 17, 0, 0), (1964, 0, 7, 0, 0), (1966, 0, 463, 0, 0), (1968, 0, 257, 0, 0),
+  (1970, 0, 7, 0, 0), (1972, 1, 0, 0, 1145), (1974, 0, 3804433, 0, 0), (1976, 0, 7, 0, 0),
+  (1978, 0, 17, 0, 0), (1980, 0, 1223, 0, 0), (1982, 0, 7, 0, 0), (1984, 0, 14519, 0, 0),
+  (1986, 0, 223, 0, 0), (1988, 0, 7, 0, 0), (1990, 0, 27751, 0, 0), (1992, 0, 127, 0, 0),
+  (1994, 0, 7, 0, 0), (1996, 0, 103, 0, 0), (1998, 0, 457, 0, 0), (2000, 0, 7, 0, 0),
+  (2002, 1, 0, 0, 1163), (2004, 0, 1753, 0, 0), (2006, 0, 7, 0, 0), (2008, 0, 73, 0, 0),
+  (2010, 0, 17, 0, 0), (2012, 0, 7, 0, 0), (2014, 0, 1103, 0, 0), (2016, 1, 0, 0, 1171),
+  (2018, 0, 7, 0, 0), (2020, 0, 89, 0, 0), (2022, 0, 23, 0, 0), (2024, 0, 7, 0, 0),
+  (2026, 0, 17, 0, 0), (2028, 0, 113, 0, 0), (2030, 0, 7, 0, 0), (2032, 0, 2663, 0, 0),
+  (2034, 0, 127, 0, 0), (2036, 0, 7, 0, 0), (2038, 0, 79, 0, 0), (2040, 1, 0, 0, 1185),
+  (2042, 0, 7, 0, 0), (2044, 0, 23, 0, 0), (2046, 1, 0, 0, 1188), (2048, 0, 7, 0, 0),
+  (2050, 1, 0, 0, 1191), (2052, 0, 47, 0, 0), (2054, 0, 7, 0, 0), (2056, 0, 607, 0, 0),
+  (2058, 0, 17, 0, 0), (2060, 0, 7, 0, 0), (2062, 0, 2503, 0, 0), (2064, 0, 89, 0, 0),
+  (2066, 0, 7, 0, 0), (2068, 0, 1423, 0, 0), (2070, 0, 131617, 0, 0), (2072, 0, 7, 0, 0),
+  (2074, 0, 17, 0, 0), (2076, 0, 127, 0, 0), (2078, 0, 7, 0, 0), (2080, 0, 73, 0, 0),
+  (2082, 0, 433, 0, 0), (2084, 0, 7, 0, 0), (2086, 1, 0, 0, 1212), (2088, 0, 23, 0, 0),
+  (2090, 0, 7, 0, 0), (2092, 0, 580633, 0, 0), (2094, 0, 439, 0, 0), (2096, 0, 7, 0, 0),
+  (2098, 0, 47, 0, 0), (2100, 1, 0, 0, 1220)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows15_ok : widthRows15.all checkRow = true := by
+  decide +kernel
+
+private def widthRows16 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2102, 0, 7, 0, 0), (2104, 0, 34841, 0, 0), (2106, 0, 17, 0, 0), (2108, 0, 7, 0, 0),
+  (2110, 0, 23, 0, 0), (2112, 0, 1511, 0, 0), (2114, 0, 7, 0, 0), (2116, 0, 79, 0, 0),
+  (2118, 0, 127, 0, 0), (2120, 0, 7, 0, 0), (2122, 0, 17, 0, 0), (2124, 0, 353, 0, 0),
+  (2126, 0, 7, 0, 0), (2128, 0, 3449, 0, 0), (2130, 0, 1657, 0, 0), (2132, 0, 7, 0, 0),
+  (2134, 0, 2207, 0, 0), (2136, 0, 3671, 0, 0), (2138, 0, 7, 0, 0), (2140, 0, 113, 0, 0),
+  (2142, 1, 0, 0, 1244), (2144, 0, 7, 0, 0), (2146, 0, 3191, 0, 0), (2148, 0, 152777, 0, 0),
+  (2150, 0, 7, 0, 0), (2152, 0, 73, 0, 0), (2154, 0, 17, 0, 0), (2156, 0, 7, 0, 0),
+  (2158, 0, 383, 0, 0), (2160, 0, 127, 0, 0), (2162, 0, 7, 0, 0), (2164, 1, 0, 0, 1257),
+  (2166, 1, 0, 0, 1258), (2168, 0, 7, 0, 0), (2170, 0, 17, 0, 0), (2172, 1, 0, 0, 1262),
+  (2174, 0, 7, 0, 0), (2176, 0, 23, 0, 0), (2178, 1, 0, 0, 1265), (2180, 0, 7, 0, 0),
+  (2182, 1, 0, 0, 1267), (2184, 1, 0, 0, 1269), (2186, 0, 7, 0, 0), (2188, 1, 0, 0, 1271),
+  (2190, 0, 47, 0, 0), (2192, 0, 7, 0, 0), (2194, 0, 79, 0, 0), (2196, 0, 89, 0, 0),
+  (2198, 0, 7, 0, 0), (2200, 0, 103, 0, 0), (2202, 0, 17, 0, 0), (2204, 0, 7, 0, 0),
+  (2206, 1, 0, 0, 1281), (2208, 0, 223, 0, 0), (2210, 0, 7, 0, 0), (2212, 0, 1080943, 0, 0),
+  (2214, 0, 6473, 0, 0), (2216, 0, 7, 0, 0), (2218, 0, 17, 0, 0), (2220, 0, 23, 0, 0),
+  (2222, 0, 7, 0, 0), (2224, 0, 73, 0, 0), (2226, 1, 0, 0, 1293), (2228, 0, 7, 0, 0),
+  (2230, 1, 0, 0, 1295), (2232, 0, 26249, 0, 0), (2234, 0, 7, 0, 0), (2236, 0, 47, 0, 0),
+  (2238, 1, 0, 0, 1300), (2240, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows16_ok : widthRows16.all checkRow = true := by
+  decide +kernel
+
+private def widthRows17 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2242, 0, 23, 0, 0), (2244, 0, 127, 0, 0), (2246, 0, 7, 0, 0), (2248, 1, 0, 0, 1306),
+  (2250, 0, 17, 0, 0), (2252, 0, 7, 0, 0), (2254, 1, 0, 0, 1309), (2256, 0, 697583, 0, 0),
+  (2258, 0, 7, 0, 0), (2260, 0, 431, 0, 0), (2262, 1, 0, 0, 1314), (2264, 0, 7, 0, 0),
+  (2266, 0, 17, 0, 0), (2268, 0, 127703, 0, 0), (2270, 0, 7, 0, 0), (2272, 0, 79, 0, 0),
+  (2274, 1, 0, 0, 1321), (2276, 0, 7, 0, 0), (2278, 0, 10151, 0, 0), (2280, 0, 20183, 0, 0),
+  (2282, 0, 7, 0, 0), (2284, 0, 89, 0, 0), (2286, 0, 23, 0, 0), (2288, 0, 7, 0, 0),
+  (2290, 1, 0, 0, 1330), (2292, 0, 28447, 0, 0), (2294, 0, 7, 0, 0), (2296, 0, 73, 0, 0),
+  (2298, 0, 17, 0, 0), (2300, 0, 7, 0, 0), (2302, 0, 103, 0, 0), (2304, 1, 0, 0, 1338),
+  (2306, 0, 7, 0, 0), (2308, 0, 23, 0, 0), (2310, 1, 0, 0, 1342), (2312, 0, 7, 0, 0),
+  (2314, 0, 17, 0, 0), (2316, 1, 0, 0, 1345), (2318, 0, 7, 0, 0), (2320, 0, 719, 0, 0),
+  (2322, 0, 12543473, 0, 0), (2324, 0, 7, 0, 0), (2326, 1, 0, 0, 1351), (2328, 0, 47, 0, 0),
+  (2330, 0, 7, 0, 0), (2332, 0, 1193, 0, 0), (2334, 1, 0, 0, 1356), (2336, 0, 7, 0, 0),
+  (2338, 0, 297049, 0, 0), (2340, 1, 0, 0, 1359), (2342, 0, 7, 0, 0), (2344, 1, 0, 0, 1361),
+  (2346, 0, 17, 0, 0), (2348, 0, 7, 0, 0), (2350, 0, 79, 0, 0), (2352, 0, 23, 0, 0),
+  (2354, 0, 7, 0, 0), (2356, 1, 0, 0, 1368), (2358, 0, 2225407, 0, 0), (2360, 0, 7, 0, 0),
+  (2362, 0, 17, 0, 0), (2364, 0, 113, 0, 0), (2366, 0, 7, 0, 0), (2368, 0, 73, 0, 0),
+  (2370, 0, 127, 0, 0), (2372, 0, 7, 0, 0), (2374, 0, 23, 0, 0), (2376, 0, 1777, 0, 0),
+  (2378, 0, 7, 0, 0), (2380, 1, 0, 0, 1382)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows17_ok : widthRows17.all checkRow = true := by
+  decide +kernel
+
+private def widthRows18 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2382, 0, 31039, 0, 0), (2384, 0, 7, 0, 0), (2386, 0, 270073, 0, 0), (2388, 1, 0, 0, 1387),
+  (2390, 0, 7, 0, 0), (2392, 0, 881, 0, 0), (2394, 0, 17, 0, 0), (2396, 0, 7, 0, 0),
+  (2398, 0, 479, 0, 0), (2400, 0, 92639, 0, 0), (2402, 0, 7, 0, 0), (2404, 0, 103, 0, 0),
+  (2406, 0, 281, 0, 0), (2408, 0, 7, 0, 0), (2410, 0, 17, 0, 0), (2412, 0, 127, 0, 0),
+  (2414, 0, 7, 0, 0), (2416, 0, 89, 0, 0), (2418, 0, 23, 0, 0), (2420, 0, 7, 0, 0),
+  (2422, 1, 0, 0, 1407), (2424, 0, 16927, 0, 0), (2426, 0, 7, 0, 0), (2428, 0, 79, 0, 0),
+  (2430, 0, 223, 0, 0), (2432, 0, 7, 0, 0), (2434, 0, 9788959, 0, 0), (2436, 0, 39359, 0, 0),
+  (2438, 0, 7, 0, 0), (2440, 0, 23, 0, 0), (2442, 0, 17, 0, 0), (2444, 0, 7, 0, 0),
+  (2446, 1, 0, 0, 1421), (2448, 0, 1801, 0, 0), (2450, 0, 7, 0, 0), (2452, 0, 72313, 0, 0),
+  (2454, 0, 127, 0, 0), (2456, 0, 7, 0, 0), (2458, 0, 17, 0, 0), (2460, 0, 89, 0, 0),
+  (2462, 0, 7, 0, 0), (2464, 1, 0, 0, 1431), (2466, 0, 47, 0, 0), (2468, 0, 7, 0, 0),
+  (2470, 1, 0, 0, 1435), (2472, 0, 1289, 0, 0), (2474, 0, 7, 0, 0), (2476, 0, 113, 0, 0),
+  (2478, 1, 0, 0, 1439), (2480, 0, 7, 0, 0), (2482, 0, 9479, 0, 0), (2484, 0, 23, 0, 0),
+  (2486, 0, 7, 0, 0), (2488, 1, 0, 0, 1445), (2490, 0, 17, 0, 0), (2492, 0, 7, 0, 0),
+  (2494, 0, 751, 0, 0), (2496, 0, 127, 0, 0), (2498, 0, 7, 0, 0), (2500, 0, 1249, 0, 0),
+  (2502, 0, 2447, 0, 0), (2504, 0, 7, 0, 0), (2506, 0, 17, 0, 0), (2508, 0, 954649, 0, 0),
+  (2510, 0, 7, 0, 0), (2512, 0, 47, 0, 0), (2514, 0, 433, 0, 0), (2516, 0, 7, 0, 0),
+  (2518, 0, 6311, 0, 0), (2520, 1, 0, 0, 1464)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows18_ok : widthRows18.all checkRow = true := by
+  decide +kernel
+
+private def widthRows19 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2522, 0, 7, 0, 0), (2524, 0, 967, 0, 0), (2526, 1, 0, 0, 1467), (2528, 0, 7, 0, 0),
+  (2530, 0, 1821641, 0, 0), (2532, 0, 439, 0, 0), (2534, 0, 7, 0, 0), (2536, 0, 3167, 0, 0),
+  (2538, 0, 17, 0, 0), (2540, 0, 7, 0, 0), (2542, 0, 1423, 0, 0), (2544, 0, 18593, 0, 0),
+  (2546, 0, 7, 0, 0), (2548, 0, 89, 0, 0), (2550, 0, 23, 0, 0), (2552, 0, 7, 0, 0),
+  (2554, 0, 17, 0, 0), (2556, 0, 579713, 0, 0), (2558, 0, 7, 0, 0), (2560, 0, 233, 0, 0),
+  (2562, 0, 2671, 0, 0), (2564, 0, 7, 0, 0), (2566, 0, 5329897, 0, 0), (2568, 0, 1831, 0, 0),
+  (2570, 0, 7, 0, 0), (2572, 0, 23, 0, 0), (2574, 1, 0, 0, 1495), (2576, 0, 7, 0, 0),
+  (2578, 0, 112799, 0, 0), (2580, 0, 127, 0, 0), (2582, 0, 7, 0, 0), (2584, 0, 73, 0, 0),
+  (2586, 0, 17, 0, 0), (2588, 0, 7, 0, 0), (2590, 0, 953, 0, 0), (2592, 0, 89, 0, 0),
+  (2594, 0, 7, 0, 0), (2596, 1, 0, 0, 1508), (2598, 0, 66191, 0, 0), (2600, 0, 7, 0, 0),
+  (2602, 0, 17, 0, 0), (2604, 0, 47, 0, 0), (2606, 0, 7, 0, 0), (2608, 0, 103, 0, 0),
+  (2610, 0, 857, 0, 0), (2612, 0, 7, 0, 0), (2614, 1, 0, 0, 1518), (2616, 0, 23, 0, 0),
+  (2618, 0, 7, 0, 0), (2620, 0, 911, 0, 0), (2622, 0, 127, 0, 0), (2624, 0, 7, 0, 0),
+  (2626, 0, 419609, 0, 0), (2628, 0, 6404719, 0, 0), (2630, 0, 7, 0, 0), (2632, 1, 0, 0, 1529),
+  (2634, 0, 17, 0, 0), (2636, 0, 7, 0, 0), (2638, 0, 23, 0, 0), (2640, 1, 0, 0, 1533),
+  (2642, 0, 7, 0, 0), (2644, 0, 2348903, 0, 0), (2646, 0, 1049, 0, 0), (2648, 0, 7, 0, 0),
+  (2650, 0, 17, 0, 0), (2652, 0, 223, 0, 0), (2654, 0, 7, 0, 0), (2656, 0, 73, 0, 0),
+  (2658, 1, 0, 0, 1544), (2660, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows19_ok : widthRows19.all checkRow = true := by
+  decide +kernel
+
+private def widthRows20 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2662, 0, 79, 0, 0), (2664, 0, 127, 0, 0), (2666, 0, 7, 0, 0), (2668, 0, 617, 0, 0),
+  (2670, 0, 39217, 0, 0), (2672, 0, 7, 0, 0), (2674, 1, 0, 0, 1553), (2676, 1, 0, 0, 1554),
+  (2678, 0, 7, 0, 0), (2680, 0, 89, 0, 0), (2682, 0, 17, 0, 0), (2684, 0, 7, 0, 0),
+  (2686, 0, 281, 0, 0), (2688, 1, 0, 0, 1561), (2690, 0, 7, 0, 0), (2692, 0, 263, 0, 0),
+  (2694, 0, 13357769, 0, 0), (2696, 0, 7, 0, 0), (2698, 0, 17, 0, 0), (2700, 0, 113, 0, 0),
+  (2702, 0, 7, 0, 0), (2704, 0, 23, 0, 0), (2706, 0, 127, 0, 0), (2708, 0, 7, 0, 0),
+  (2710, 0, 103, 0, 0), (2712, 1, 0, 0, 1575), (2714, 0, 7, 0, 0), (2716, 0, 2791, 0, 0),
+  (2718, 0, 376081, 0, 0), (2720, 0, 7, 0, 0), (2722, 0, 244463, 0, 0), (2724, 0, 89, 0, 0),
+  (2726, 0, 7, 0, 0), (2728, 0, 73, 0, 0), (2730, 0, 17, 0, 0), (2732, 0, 7, 0, 0),
+  (2734, 0, 3753289, 0, 0), (2736, 0, 257, 0, 0), (2738, 0, 7, 0, 0), (2740, 0, 79, 0, 0),
+  (2742, 0, 47, 0, 0), (2744, 0, 7, 0, 0), (2746, 0, 17, 0, 0), (2748, 0, 23, 0, 0),
+  (2750, 0, 7, 0, 0), (2752, 1, 0, 0, 1598), (2754, 0, 8287, 0, 0), (2756, 0, 7, 0, 0),
+  (2758, 0, 457, 0, 0), (2760, 0, 1553, 0, 0), (2762, 0, 7, 0, 0), (2764, 0, 361463, 0, 0),
+  (2766, 2, 4, 0, 1606), (2768, 0, 7, 0, 0), (2770, 0, 23, 0, 0), (2772, 1, 0, 0, 1610),
+  (2774, 0, 7, 0, 0), (2776, 0, 13417, 0, 0), (2778, 0, 17, 0, 0), (2780, 0, 7, 0, 0),
+  (2782, 0, 167, 0, 0), (2784, 1, 0, 0, 1617), (2786, 0, 7, 0, 0), (2788, 0, 47, 0, 0),
+  (2790, 0, 127, 0, 0), (2792, 0, 7, 0, 0), (2794, 0, 17, 0, 0), (2796, 1, 0, 0, 1624),
+  (2798, 0, 7, 0, 0), (2800, 0, 73, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows20_ok : widthRows20.all checkRow = true := by
+  decide +kernel
+
+private def widthRows21 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2802, 0, 23327, 0, 0), (2804, 0, 7, 0, 0), (2806, 0, 9887, 0, 0), (2808, 0, 6089, 0, 0),
+  (2810, 0, 7, 0, 0), (2812, 0, 89, 0, 0), (2814, 0, 23, 0, 0), (2816, 0, 7, 0, 0),
+  (2818, 0, 79, 0, 0), (2820, 0, 21577, 0, 0), (2822, 0, 7, 0, 0), (2824, 0, 27143, 0, 0),
+  (2826, 0, 17, 0, 0), (2828, 0, 7, 0, 0), (2830, 1, 0, 0, 1644), (2832, 0, 127, 0, 0),
+  (2834, 0, 7, 0, 0), (2836, 0, 23, 0, 0), (2838, 1, 0, 0, 1648), (2840, 0, 7, 0, 0),
+  (2842, 0, 17, 0, 0), (2844, 0, 4049, 0, 0), (2846, 0, 7, 0, 0), (2848, 0, 1433, 0, 0),
+  (2850, 0, 1697, 0, 0), (2852, 0, 7, 0, 0), (2854, 0, 3049, 0, 0), (2856, 0, 89, 0, 0),
+  (2858, 0, 7, 0, 0), (2860, 0, 83663, 0, 0), (2862, 1, 0, 0, 1662), (2864, 0, 7, 0, 0),
+  (2866, 1, 0, 0, 1664), (2868, 0, 1487, 0, 0), (2870, 0, 7, 0, 0), (2872, 0, 73, 0, 0),
+  (2874, 0, 17, 0, 0), (2876, 0, 7, 0, 0), (2878, 1, 0, 0, 1671), (2880, 0, 23, 0, 0),
+  (2882, 0, 7, 0, 0), (2884, 1, 0, 0, 1675), (2886, 1, 0, 0, 1676), (2888, 0, 7, 0, 0),
+  (2890, 0, 17, 0, 0), (2892, 1, 0, 0, 1680), (2894, 0, 7, 0, 0), (2896, 0, 79, 0, 0),
+  (2898, 1, 0, 0, 1683), (2900, 0, 7, 0, 0), (2902, 0, 23, 0, 0), (2904, 0, 1327, 0, 0),
+  (2906, 0, 7, 0, 0), (2908, 0, 27673, 0, 0), (2910, 0, 457, 0, 0), (2912, 0, 7, 0, 0),
+  (2914, 0, 103, 0, 0), (2916, 0, 127, 0, 0), (2918, 0, 7, 0, 0), (2920, 0, 4162343, 0, 0),
+  (2922, 0, 17, 0, 0), (2924, 0, 7, 0, 0), (2926, 0, 47, 0, 0), (2928, 0, 2383, 0, 0),
+  (2930, 0, 7, 0, 0), (2932, 0, 245177, 0, 0), (2934, 1, 0, 0, 1704), (2936, 0, 7, 0, 0),
+  (2938, 0, 17, 0, 0), (2940, 1, 0, 0, 1707)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows21_ok : widthRows21.all checkRow = true := by
+  decide +kernel
+
+private def widthRows22 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (2942, 0, 7, 0, 0), (2944, 0, 73, 0, 0), (2946, 0, 23, 0, 0), (2948, 0, 7, 0, 0),
+  (2950, 0, 599591, 0, 0), (2952, 1, 0, 0, 1714), (2954, 0, 7, 0, 0), (2956, 1, 0, 0, 1717),
+  (2958, 0, 127, 0, 0), (2960, 0, 7, 0, 0), (2962, 1, 0, 0, 1720), (2964, 0, 6551, 0, 0),
+  (2966, 0, 7, 0, 0), (2968, 0, 23, 0, 0), (2970, 0, 17, 0, 0), (2972, 0, 7, 0, 0),
+  (2974, 0, 79, 0, 0), (2976, 1, 0, 0, 1728), (2978, 0, 7, 0, 0), (2980, 0, 64927, 0, 0),
+  (2982, 0, 10607, 0, 0), (2984, 0, 7, 0, 0), (2986, 0, 17, 0, 0), (2988, 0, 89, 0, 0),
+  (2990, 0, 7, 0, 0), (2992, 0, 257, 0, 0), (2994, 0, 100391, 0, 0), (2996, 0, 7, 0, 0),
+  (2998, 1, 0, 0, 1741), (3000, 0, 127, 0, 0), (3002, 0, 7, 0, 0), (3004, 1, 0, 0, 1745),
+  (3006, 1, 0, 0, 1746), (3008, 0, 7, 0, 0), (3010, 0, 137, 0, 0), (3012, 0, 23, 0, 0),
+  (3014, 0, 7, 0, 0), (3016, 0, 73, 0, 0), (3018, 0, 17, 0, 0), (3020, 0, 7, 0, 0),
+  (3022, 0, 5953, 0, 0), (3024, 0, 233, 0, 0), (3026, 0, 7, 0, 0), (3028, 0, 134857, 0, 0),
+  (3030, 0, 27961, 0, 0), (3032, 0, 7, 0, 0), (3034, 0, 17, 0, 0), (3036, 0, 113, 0, 0),
+  (3038, 0, 7, 0, 0), (3040, 0, 2839457, 0, 0), (3042, 0, 127, 0, 0), (3044, 0, 7, 0, 0),
+  (3046, 0, 49999, 0, 0), (3048, 0, 4721, 0, 0), (3050, 0, 7, 0, 0), (3052, 0, 79, 0, 0),
+  (3054, 0, 29569, 0, 0), (3056, 0, 7, 0, 0), (3058, 1, 0, 0, 1776), (3060, 3, 3, 3, 1776),
+  (3062, 0, 7, 0, 0), (3064, 0, 47, 0, 0), (3066, 0, 17, 0, 0), (3068, 0, 7, 0, 0),
+  (3070, 0, 3245441, 0, 0), (3072, 0, 647, 0, 0), (3074, 0, 7, 0, 0), (3076, 0, 89, 0, 0),
+  (3078, 0, 23, 0, 0), (3080, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows22_ok : widthRows22.all checkRow = true := by
+  decide +kernel
+
+private def widthRows23 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (3082, 0, 17, 0, 0), (3084, 0, 127, 0, 0), (3086, 0, 7, 0, 0), (3088, 0, 73, 0, 0),
+  (3090, 0, 161839, 0, 0), (3092, 0, 7, 0, 0), (3094, 0, 5791, 0, 0), (3096, 0, 223, 0, 0),
+  (3098, 0, 7, 0, 0), (3100, 0, 23, 0, 0), (3102, 1, 0, 0, 1801), (3104, 0, 7, 0, 0),
+  (3106, 0, 281, 0, 0), (3108, 1, 0, 0, 1805), (3110, 0, 7, 0, 0), (3112, 0, 12071, 0, 0),
+  (3114, 0, 17, 0, 0), (3116, 0, 7, 0, 0), (3118, 0, 103, 0, 0), (3120, 0, 89, 0, 0),
+  (3122, 0, 7, 0, 0), (3124, 0, 1249, 0, 0), (3126, 0, 127, 0, 0), (3128, 0, 7, 0, 0),
+  (3130, 0, 17, 0, 0), (3132, 0, 109481, 0, 0), (3134, 0, 7, 0, 0), (3136, 0, 436417, 0, 0),
+  (3138, 1, 0, 0, 1822), (3140, 0, 7, 0, 0), (3142, 1, 0, 0, 1825), (3144, 0, 23, 0, 0),
+  (3146, 0, 7, 0, 0), (3148, 0, 113, 0, 0), (3150, 0, 4409, 0, 0), (3152, 0, 7, 0, 0),
+  (3154, 0, 1201, 0, 0), (3156, 0, 47, 0, 0), (3158, 0, 7, 0, 0), (3160, 0, 73, 0, 0),
+  (3162, 0, 17, 0, 0), (3164, 0, 7, 0, 0), (3166, 0, 23, 0, 0), (3168, 0, 127, 0, 0),
+  (3170, 0, 7, 0, 0), (3172, 0, 1753, 0, 0), (3174, 1, 0, 0, 1843), (3176, 0, 7, 0, 0),
+  (3178, 0, 17, 0, 0), (3180, 0, 353, 0, 0), (3182, 0, 7, 0, 0), (3184, 0, 84521, 0, 0),
+  (3186, 0, 8353, 0, 0), (3188, 0, 7, 0, 0), (3190, 1, 0, 0, 1852), (3192, 0, 336031, 0, 0),
+  (3194, 0, 7, 0, 0), (3196, 0, 593, 0, 0), (3198, 1, 0, 0, 1857), (3200, 0, 7, 0, 0),
+  (3202, 0, 47, 0, 0), (3204, 0, 3943, 0, 0), (3206, 0, 7, 0, 0), (3208, 0, 79, 0, 0),
+  (3210, 0, 17, 0, 0), (3212, 0, 7, 0, 0), (3214, 0, 457, 0, 0), (3216, 0, 263, 0, 0),
+  (3218, 0, 7, 0, 0), (3220, 0, 103, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows23_ok : widthRows23.all checkRow = true := by
+  decide +kernel
+
+private def widthRows24 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (3222, 0, 3623, 0, 0), (3224, 0, 7, 0, 0), (3226, 0, 17, 0, 0), (3228, 0, 311, 0, 0),
+  (3230, 0, 7, 0, 0), (3232, 0, 23, 0, 0), (3234, 0, 1657, 0, 0), (3236, 0, 7, 0, 0),
+  (3238, 0, 51199, 0, 0), (3240, 1, 0, 0, 1882), (3242, 0, 7, 0, 0), (3244, 0, 751, 0, 0),
+  (3246, 0, 281, 0, 0), (3248, 0, 7, 0, 0), (3250, 0, 6257, 0, 0), (3252, 0, 89, 0, 0),
+  (3254, 0, 7, 0, 0), (3256, 0, 233, 0, 0), (3258, 0, 17, 0, 0), (3260, 0, 7, 0, 0),
+  (3262, 1, 0, 0, 1894), (3264, 1, 0, 0, 1895), (3266, 0, 7, 0, 0), (3268, 0, 607, 0, 0),
+  (3270, 1, 0, 0, 1899), (3272, 0, 7, 0, 0), (3274, 0, 17, 0, 0), (3276, 0, 23, 0, 0),
+  (3278, 0, 7, 0, 0), (3280, 0, 167, 0, 0), (3282, 0, 137, 0, 0), (3284, 0, 7, 0, 0),
+  (3286, 0, 79, 0, 0), (3288, 1, 0, 0, 1909), (3290, 0, 7, 0, 0), (3292, 0, 2283719, 0, 0),
+  (3294, 0, 47, 0, 0), (3296, 0, 7, 0, 0), (3298, 0, 23, 0, 0), (3300, 1, 0, 0, 1916),
+  (3302, 0, 7, 0, 0), (3304, 0, 73, 0, 0), (3306, 0, 17, 0, 0), (3308, 0, 7, 0, 0),
+  (3310, 0, 3359, 0, 0), (3312, 0, 503, 0, 0), (3314, 0, 7, 0, 0), (3316, 0, 239, 0, 0),
+  (3318, 0, 223, 0, 0), (3320, 0, 7, 0, 0), (3322, 0, 17, 0, 0), (3324, 0, 15569, 0, 0),
+  (3326, 0, 7, 0, 0), (3328, 1, 0, 0, 1933), (3330, 0, 3302177, 0, 0), (3332, 0, 7, 0, 0),
+  (3334, 0, 1316303, 0, 0), (3336, 0, 127, 0, 0), (3338, 0, 7, 0, 0), (3340, 0, 47, 0, 0),
+  (3342, 0, 23, 0, 0), (3344, 0, 7, 0, 0), (3346, 0, 92153, 0, 0), (3348, 0, 1801, 0, 0),
+  (3350, 0, 7, 0, 0), (3352, 0, 463, 0, 0), (3354, 0, 17, 0, 0), (3356, 0, 7, 0, 0),
+  (3358, 0, 1367, 0, 0), (3360, 1, 0, 0, 1951)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows24_ok : widthRows24.all checkRow = true := by
+  decide +kernel
+
+private def widthRows25 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (3362, 0, 7, 0, 0), (3364, 0, 23, 0, 0), (3366, 0, 457, 0, 0), (3368, 0, 7, 0, 0),
+  (3370, 0, 17, 0, 0), (3372, 0, 113, 0, 0), (3374, 0, 7, 0, 0), (3376, 0, 73, 0, 0),
+  (3378, 0, 127, 0, 0), (3380, 0, 7, 0, 0), (3382, 0, 1090409, 0, 0), (3384, 0, 89, 0, 0),
+  (3386, 0, 7, 0, 0), (3388, 1, 0, 0, 1967), (3390, 0, 123113, 0, 0), (3392, 0, 7, 0, 0),
+  (3394, 1, 0, 0, 1971), (3396, 1, 0, 0, 1972), (3398, 0, 7, 0, 0), (3400, 0, 9463, 0, 0),
+  (3402, 0, 17, 0, 0), (3404, 0, 7, 0, 0), (3406, 0, 77719, 0, 0), (3408, 0, 23, 0, 0),
+  (3410, 0, 7, 0, 0), (3412, 0, 3856607, 0, 0), (3414, 1, 0, 0, 1983), (3416, 0, 7, 0, 0),
+  (3418, 0, 17, 0, 0), (3420, 0, 127, 0, 0), (3422, 0, 7, 0, 0), (3424, 0, 103, 0, 0),
+  (3426, 0, 200689, 0, 0), (3428, 0, 7, 0, 0), (3430, 0, 23, 0, 0), (3432, 0, 47, 0, 0),
+  (3434, 0, 7, 0, 0), (3436, 0, 2423, 0, 0), (3438, 0, 4422401, 0, 0), (3440, 0, 7, 0, 0),
+  (3442, 0, 79, 0, 0), (3444, 1, 0, 0, 2000), (3446, 0, 7, 0, 0), (3448, 0, 73, 0, 0),
+  (3450, 0, 17, 0, 0), (3452, 0, 7, 0, 0), (3454, 0, 3593, 0, 0), (3456, 0, 2089, 0, 0),
+  (3458, 0, 7, 0, 0), (3460, 1, 0, 0, 2009), (3462, 0, 127, 0, 0), (3464, 0, 7, 0, 0),
+  (3466, 0, 17, 0, 0), (3468, 1, 0, 0, 2014), (3470, 0, 7, 0, 0), (3472, 0, 89, 0, 0),
+  (3474, 0, 23, 0, 0), (3476, 0, 7, 0, 0), (3478, 0, 47, 0, 0), (3480, 0, 6007, 0, 0),
+  (3482, 0, 7, 0, 0), (3484, 0, 113, 0, 0), (3486, 0, 68207, 0, 0), (3488, 0, 7, 0, 0),
+  (3490, 0, 967, 0, 0), (3492, 0, 6574471, 0, 0), (3494, 0, 7, 0, 0), (3496, 0, 23, 0, 0),
+  (3498, 0, 17, 0, 0), (3500, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows25_ok : widthRows25.all checkRow = true := by
+  decide +kernel
+
+private def widthRows26 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (3502, 0, 34273, 0, 0), (3504, 0, 127, 0, 0), (3506, 0, 7, 0, 0), (3508, 1, 0, 0, 2037),
+  (3510, 0, 2063, 0, 0), (3512, 0, 7, 0, 0), (3514, 0, 17, 0, 0), (3516, 0, 89, 0, 0),
+  (3518, 0, 7, 0, 0), (3520, 0, 73, 0, 0), (3522, 0, 1847, 0, 0), (3524, 0, 7, 0, 0),
+  (3526, 0, 103, 0, 0), (3528, 0, 31799, 0, 0), (3530, 0, 7, 0, 0), (3532, 0, 353, 0, 0),
+  (3534, 1, 0, 0, 2052), (3536, 0, 7, 0, 0), (3538, 0, 311, 0, 0), (3540, 0, 23, 0, 0),
+  (3542, 0, 7, 0, 0), (3544, 0, 53087, 0, 0), (3546, 0, 17, 0, 0), (3548, 0, 7, 0, 0),
+  (3550, 0, 431, 0, 0), (3552, 1, 0, 0, 2063), (3554, 0, 7, 0, 0), (3556, 1, 0, 0, 2065),
+  (3558, 1, 0, 0, 2066), (3560, 0, 7, 0, 0), (3562, 0, 17, 0, 0), (3564, 1, 0, 0, 2070),
+  (3566, 0, 7, 0, 0), (3568, 0, 6637321, 0, 0), (3570, 0, 47, 0, 0), (3572, 0, 7, 0, 0),
+  (3574, 1, 0, 0, 2075), (3576, 0, 275129, 0, 0), (3578, 0, 7, 0, 0), (3580, 0, 8969, 0, 0),
+  (3582, 0, 10414673, 0, 0), (3584, 0, 7, 0, 0), (3586, 0, 2493409, 0, 0), (3588, 0, 127, 0, 0),
+  (3590, 0, 7, 0, 0), (3592, 0, 73, 0, 0), (3594, 0, 17, 0, 0), (3596, 0, 7, 0, 0),
+  (3598, 0, 79, 0, 0), (3600, 1, 0, 0, 2090), (3602, 0, 7, 0, 0), (3604, 0, 89, 0, 0),
+  (3606, 0, 23, 0, 0), (3608, 0, 7, 0, 0), (3610, 0, 17, 0, 0), (3612, 0, 167, 0, 0),
+  (3614, 0, 7, 0, 0), (3616, 0, 47, 0, 0), (3618, 1, 0, 0, 2101), (3620, 0, 7, 0, 0),
+  (3622, 0, 1511, 0, 0), (3624, 1, 0, 0, 2104), (3626, 0, 7, 0, 0), (3628, 0, 23, 0, 0),
+  (3630, 0, 127, 0, 0), (3632, 0, 7, 0, 0), (3634, 0, 1481, 0, 0), (3636, 1, 0, 0, 2111),
+  (3638, 0, 7, 0, 0), (3640, 1, 0, 0, 2114)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows26_ok : widthRows26.all checkRow = true := by
+  decide +kernel
+
+private def widthRows27 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (3642, 0, 17, 0, 0), (3644, 0, 7, 0, 0), (3646, 0, 2791, 0, 0), (3648, 0, 89, 0, 0),
+  (3650, 0, 7, 0, 0), (3652, 0, 46679, 0, 0), (3654, 1, 0, 0, 2122), (3656, 0, 7, 0, 0),
+  (3658, 0, 17, 0, 0), (3660, 0, 37663, 0, 0), (3662, 0, 7, 0, 0), (3664, 0, 73, 0, 0),
+  (3666, 0, 281, 0, 0), (3668, 0, 7, 0, 0), (3670, 0, 457, 0, 0), (3672, 0, 23, 0, 0),
+  (3674, 0, 7, 0, 0), (3676, 0, 79, 0, 0), (3678, 1, 0, 0, 2136), (3680, 0, 7, 0, 0),
+  (3682, 0, 2441, 0, 0), (3684, 0, 887, 0, 0), (3686, 0, 7, 0, 0), (3688, 1, 0, 0, 2142),
+  (3690, 0, 17, 0, 0), (3692, 0, 7, 0, 0), (3694, 0, 23, 0, 0), (3696, 1, 0, 0, 2146),
+  (3698, 0, 7, 0, 0), (3700, 1, 0, 0, 2149), (3702, 0, 13577, 0, 0), (3704, 0, 7, 0, 0),
+  (3706, 0, 17, 0, 0), (3708, 0, 47, 0, 0), (3710, 0, 7, 0, 0), (3712, 0, 881, 0, 0),
+  (3714, 0, 127, 0, 0), (3716, 0, 7, 0, 0), (3718, 0, 647, 0, 0), (3720, 0, 233, 0, 0),
+  (3722, 0, 7, 0, 0), (3724, 0, 123209, 0, 0), (3726, 0, 359, 0, 0), (3728, 0, 7, 0, 0),
+  (3730, 0, 103, 0, 0), (3732, 1, 0, 0, 2167), (3734, 0, 7, 0, 0), (3736, 0, 73, 0, 0),
+  (3738, 0, 17, 0, 0), (3740, 0, 7, 0, 0), (3742, 0, 1646311, 0, 0), (3744, 0, 19183, 0, 0),
+  (3746, 0, 7, 0, 0), (3748, 0, 1249, 0, 0), (3750, 0, 2328217, 0, 0), (3752, 0, 7, 0, 0),
+  (3754, 0, 17, 0, 0), (3756, 0, 127, 0, 0), (3758, 0, 7, 0, 0), (3760, 0, 23, 0, 0),
+  (3762, 0, 223, 0, 0), (3764, 0, 7, 0, 0), (3766, 0, 39409, 0, 0), (3768, 0, 1217, 0, 0),
+  (3770, 0, 7, 0, 0), (3772, 1, 0, 0, 2190), (3774, 0, 28807, 0, 0), (3776, 0, 7, 0, 0),
+  (3778, 0, 167, 0, 0), (3780, 0, 89, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows27_ok : widthRows27.all checkRow = true := by
+  decide +kernel
+
+private def widthRows28 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (3782, 0, 7, 0, 0), (3784, 0, 1065041, 0, 0), (3786, 0, 17, 0, 0), (3788, 0, 7, 0, 0),
+  (3790, 1, 0, 0, 2201), (3792, 0, 239, 0, 0), (3794, 0, 7, 0, 0), (3796, 1, 0, 0, 2204),
+  (3798, 0, 127, 0, 0), (3800, 0, 7, 0, 0), (3802, 0, 17, 0, 0), (3804, 0, 23, 0, 0),
+  (3806, 0, 7, 0, 0), (3808, 0, 73, 0, 0), (3810, 0, 433, 0, 0), (3812, 0, 7, 0, 0),
+  (3814, 0, 463, 0, 0), (3816, 1, 0, 0, 2216), (3818, 0, 7, 0, 0), (3820, 0, 113, 0, 0),
+  (3822, 0, 457, 0, 0), (3824, 0, 7, 0, 0), (3826, 0, 23, 0, 0), (3828, 1, 0, 0, 2223),
+  (3830, 0, 7, 0, 0), (3832, 0, 79, 0, 0), (3834, 0, 17, 0, 0), (3836, 0, 7, 0, 0),
+  (3838, 0, 49177, 0, 0), (3840, 0, 127, 0, 0), (3842, 0, 7, 0, 0), (3844, 0, 7541249, 0, 0),
+  (3846, 0, 47, 0, 0), (3848, 0, 7, 0, 0), (3850, 0, 17, 0, 0), (3852, 0, 3449, 0, 0),
+  (3854, 0, 7, 0, 0), (3856, 1, 0, 0, 2239), (3858, 1, 0, 0, 2240), (3860, 0, 7, 0, 0),
+  (3862, 0, 4801, 0, 0), (3864, 0, 2143, 0, 0), (3866, 0, 7, 0, 0), (3868, 0, 89, 0, 0),
+  (3870, 0, 23, 0, 0), (3872, 0, 7, 0, 0), (3874, 0, 607, 0, 0), (3876, 0, 92383, 0, 0),
+  (3878, 0, 7, 0, 0), (3880, 0, 73, 0, 0), (3882, 0, 17, 0, 0), (3884, 0, 7, 0, 0),
+  (3886, 1, 0, 0, 2257), (3888, 1, 0, 0, 2258), (3890, 0, 7, 0, 0), (3892, 0, 23, 0, 0),
+  (3894, 1, 0, 0, 2261), (3896, 0, 7, 0, 0), (3898, 0, 17, 0, 0), (3900, 0, 617, 0, 0),
+  (3902, 0, 7, 0, 0), (3904, 0, 23599, 0, 0), (3906, 1, 0, 0, 2268), (3908, 0, 7, 0, 0),
+  (3910, 0, 79, 0, 0), (3912, 0, 89, 0, 0), (3914, 0, 7, 0, 0), (3916, 0, 4657, 0, 0),
+  (3918, 1, 0, 0, 2275), (3920, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows28_ok : widthRows28.all checkRow = true := by
+  decide +kernel
+
+private def widthRows29 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (3922, 0, 112031, 0, 0), (3924, 0, 127, 0, 0), (3926, 0, 7, 0, 0), (3928, 0, 66161, 0, 0),
+  (3930, 0, 17, 0, 0), (3932, 0, 7, 0, 0), (3934, 0, 103, 0, 0), (3936, 0, 23, 0, 0),
+  (3938, 0, 7, 0, 0), (3940, 1, 0, 0, 2288), (3942, 1, 0, 0, 2289), (3944, 0, 7, 0, 0),
+  (3946, 0, 17, 0, 0), (3948, 1, 0, 0, 2292), (3950, 0, 7, 0, 0), (3952, 0, 73, 0, 0),
+  (3954, 0, 8245231, 0, 0), (3956, 0, 7, 0, 0), (3958, 0, 23, 0, 0), (3960, 0, 5737, 0, 0),
+  (3962, 0, 7, 0, 0), (3964, 0, 1423, 0, 0), (3966, 0, 127, 0, 0), (3968, 0, 7, 0, 0),
+  (3970, 0, 176711, 0, 0), (3972, 0, 7529, 0, 0), (3974, 0, 7, 0, 0), (3976, 0, 3468263, 0, 0),
+  (3978, 0, 17, 0, 0), (3980, 0, 7, 0, 0), (3982, 0, 18097, 0, 0), (3984, 0, 47, 0, 0),
+  (3986, 0, 7, 0, 0), (3988, 0, 79, 0, 0), (3990, 1, 0, 0, 2317), (3992, 0, 7, 0, 0),
+  (3994, 0, 17, 0, 0), (3996, 1, 0, 0, 2320), (3998, 0, 7, 0, 0), (4000, 0, 89, 0, 0),
+  (4002, 0, 23, 0, 0), (4004, 0, 7, 0, 0), (4006, 1, 0, 0, 2326), (4008, 0, 127, 0, 0),
+  (4010, 0, 7, 0, 0), (4012, 0, 42239, 0, 0), (4014, 0, 726623, 0, 0), (4016, 0, 7, 0, 0),
+  (4018, 1, 0, 0, 2333), (4020, 0, 135649, 0, 0), (4022, 0, 7, 0, 0), (4024, 0, 23, 0, 0),
+  (4026, 0, 17, 0, 0), (4028, 0, 7, 0, 0), (4030, 0, 47, 0, 0), (4032, 1, 0, 0, 2341),
+  (4034, 0, 7, 0, 0), (4036, 0, 103, 0, 0), (4038, 1, 0, 0, 2345), (4040, 0, 7, 0, 0),
+  (4042, 0, 17, 0, 0), (4044, 0, 89, 0, 0), (4046, 0, 7, 0, 0), (4048, 1, 0, 0, 2351),
+  (4050, 0, 127, 0, 0), (4052, 0, 7, 0, 0), (4054, 1, 0, 0, 2354), (4056, 1, 0, 0, 2355),
+  (4058, 0, 7, 0, 0), (4060, 1, 0, 0, 2358)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows29_ok : widthRows29.all checkRow = true := by
+  decide +kernel
+
+private def widthRows30 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (4062, 0, 1319, 0, 0), (4064, 0, 7, 0, 0), (4066, 0, 79, 0, 0), (4068, 0, 23, 0, 0),
+  (4070, 0, 7, 0, 0), (4072, 1, 0, 0, 2364), (4074, 0, 17, 0, 0), (4076, 0, 7, 0, 0),
+  (4078, 1, 0, 0, 2368), (4080, 1, 0, 0, 2369), (4082, 0, 7, 0, 0), (4084, 0, 359, 0, 0),
+  (4086, 0, 281, 0, 0), (4088, 0, 7, 0, 0), (4090, 0, 17, 0, 0), (4092, 0, 127, 0, 0),
+  (4094, 0, 7, 0, 0), (4096, 0, 73, 0, 0), (4098, 0, 137, 0, 0), (4100, 0, 7, 0, 0),
+  (4102, 1, 0, 0, 2382), (4104, 0, 20959, 0, 0), (4106, 0, 7, 0, 0), (4108, 0, 7121, 0, 0),
+  (4110, 0, 167, 0, 0), (4112, 0, 7, 0, 0), (4114, 0, 106657, 0, 0), (4116, 0, 8447, 0, 0),
+  (4118, 0, 7, 0, 0), (4120, 1, 0, 0, 2392), (4122, 0, 17, 0, 0), (4124, 0, 7, 0, 0),
+  (4126, 0, 457, 0, 0), (4128, 0, 546239, 0, 0), (4130, 0, 7, 0, 0), (4132, 0, 89, 0, 0),
+  (4134, 0, 23, 0, 0), (4136, 0, 7, 0, 0), (4138, 0, 17, 0, 0), (4140, 1, 0, 0, 2404),
+  (4142, 0, 7, 0, 0), (4144, 0, 79, 0, 0), (4146, 1, 0, 0, 2407), (4148, 0, 7, 0, 0),
+  (4150, 0, 831559, 0, 0), (4152, 0, 881, 0, 0), (4154, 0, 7, 0, 0), (4156, 0, 23, 0, 0),
+  (4158, 0, 311, 0, 0), (4160, 0, 7, 0, 0), (4162, 0, 213481, 0, 0), (4164, 1, 0, 0, 2418),
+  (4166, 0, 7, 0, 0), (4168, 0, 47, 0, 0), (4170, 0, 17, 0, 0), (4172, 0, 7, 0, 0),
+  (4174, 1, 0, 0, 2424), (4176, 0, 89, 0, 0), (4178, 0, 7, 0, 0), (4180, 1, 0, 0, 2427),
+  (4182, 1, 0, 0, 2428), (4184, 0, 7, 0, 0), (4186, 0, 17, 0, 0), (4188, 1, 0, 0, 2432),
+  (4190, 0, 7, 0, 0), (4192, 1, 0, 0, 2434), (4194, 0, 26431, 0, 0), (4196, 0, 7, 0, 0),
+  (4198, 0, 20023, 0, 0), (4200, 0, 23, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows30_ok : widthRows30.all checkRow = true := by
+  decide +kernel
+
+private def widthRows31 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (4202, 0, 7, 0, 0), (4204, 2, 5, 0, 2440), (4206, 0, 223, 0, 0), (4208, 0, 7, 0, 0),
+  (4210, 1, 0, 0, 2445), (4212, 1, 0, 0, 2446), (4214, 0, 7, 0, 0), (4216, 1, 0, 0, 2448),
+  (4218, 0, 17, 0, 0), (4220, 0, 7, 0, 0), (4222, 0, 23, 0, 0), (4224, 0, 171439, 0, 0),
+  (4226, 0, 7, 0, 0), (4228, 0, 88681, 0, 0), (4230, 0, 1327, 0, 0), (4232, 0, 7, 0, 0),
+  (4234, 0, 17, 0, 0), (4236, 0, 353, 0, 0), (4238, 0, 7, 0, 0), (4240, 0, 73, 0, 0),
+  (4242, 0, 433, 0, 0), (4244, 0, 7, 0, 0), (4246, 0, 1231, 0, 0), (4248, 0, 1801, 0, 0),
+  (4250, 0, 7, 0, 0), (4252, 0, 2551, 0, 0), (4254, 1, 0, 0, 2470), (4256, 0, 7, 0, 0),
+  (4258, 1, 0, 0, 2472), (4260, 0, 47, 0, 0), (4262, 0, 7, 0, 0), (4264, 0, 89, 0, 0),
+  (4266, 0, 17, 0, 0), (4268, 0, 7, 0, 0), (4270, 0, 599, 0, 0), (4272, 0, 257, 0, 0),
+  (4274, 0, 7, 0, 0), (4276, 0, 167, 0, 0), (4278, 0, 457, 0, 0), (4280, 0, 7, 0, 0),
+  (4282, 0, 17, 0, 0), (4284, 0, 439, 0, 0), (4286, 0, 7, 0, 0), (4288, 0, 23, 0, 0),
+  (4290, 1, 0, 0, 2491), (4292, 0, 7, 0, 0), (4294, 0, 167729, 0, 0), (4296, 0, 169639, 0, 0),
+  (4298, 0, 7, 0, 0), (4300, 0, 79, 0, 0), (4302, 0, 127, 0, 0), (4304, 0, 7, 0, 0),
+  (4306, 0, 47, 0, 0), (4308, 0, 89, 0, 0), (4310, 0, 7, 0, 0), (4312, 0, 73, 0, 0),
+  (4314, 0, 17, 0, 0), (4316, 0, 7, 0, 0), (4318, 0, 40241, 0, 0), (4320, 1, 0, 0, 2508),
+  (4322, 0, 7, 0, 0), (4324, 1, 0, 0, 2511), (4326, 0, 2999, 0, 0), (4328, 0, 7, 0, 0),
+  (4330, 0, 17, 0, 0), (4332, 0, 23, 0, 0), (4334, 0, 7, 0, 0), (4336, 1, 0, 0, 2518),
+  (4338, 0, 1657, 0, 0), (4340, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows31_ok : widthRows31.all checkRow = true := by
+  decide +kernel
+
+private def widthRows32 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (4342, 0, 103, 0, 0), (4344, 0, 127, 0, 0), (4346, 0, 7, 0, 0), (4348, 0, 21871, 0, 0),
+  (4350, 0, 3823, 0, 0), (4352, 0, 7, 0, 0), (4354, 0, 23, 0, 0), (4356, 0, 2014951, 0, 0),
+  (4358, 0, 7, 0, 0), (4360, 1, 0, 0, 2532), (4362, 0, 17, 0, 0), (4364, 0, 7, 0, 0),
+  (4366, 0, 281, 0, 0), (4368, 0, 475103, 0, 0), (4370, 0, 7, 0, 0), (4372, 0, 1249, 0, 0),
+  (4374, 0, 1481, 0, 0), (4376, 0, 7, 0, 0), (4378, 0, 17, 0, 0), (4380, 0, 113, 0, 0),
+  (4382, 0, 7, 0, 0), (4384, 0, 73, 0, 0), (4386, 0, 127, 0, 0), (4388, 0, 7, 0, 0),
+  (4390, 1, 0, 0, 2549), (4392, 0, 148193, 0, 0), (4394, 0, 7, 0, 0), (4396, 0, 89, 0, 0),
+  (4398, 0, 23, 0, 0), (4400, 0, 7, 0, 0), (4402, 0, 14321, 0, 0), (4404, 0, 1289, 0, 0),
+  (4406, 0, 7, 0, 0), (4408, 0, 215183, 0, 0), (4410, 0, 17, 0, 0), (4412, 0, 7, 0, 0),
+  (4414, 0, 6425071, 0, 0), (4416, 0, 233, 0, 0), (4418, 0, 7, 0, 0), (4420, 0, 23, 0, 0),
+  (4422, 0, 623977, 0, 0), (4424, 0, 7, 0, 0), (4426, 0, 17, 0, 0), (4428, 0, 127, 0, 0),
+  (4430, 0, 7, 0, 0), (4432, 0, 20287, 0, 0), (4434, 1, 0, 0, 2575), (4436, 0, 7, 0, 0),
+  (4438, 0, 1423, 0, 0), (4440, 0, 89, 0, 0), (4442, 0, 7, 0, 0), (4444, 0, 47, 0, 0),
+  (4446, 1, 0, 0, 2582), (4448, 0, 7, 0, 0), (4450, 0, 383, 0, 0), (4452, 0, 4153, 0, 0),
+  (4454, 0, 7, 0, 0), (4456, 0, 73, 0, 0), (4458, 0, 17, 0, 0), (4460, 0, 7, 0, 0),
+  (4462, 0, 3457, 0, 0), (4464, 0, 23, 0, 0), (4466, 0, 7, 0, 0), (4468, 0, 311, 0, 0),
+  (4470, 0, 127, 0, 0), (4472, 0, 7, 0, 0), (4474, 0, 17, 0, 0), (4476, 0, 9281, 0, 0),
+  (4478, 0, 7, 0, 0), (4480, 0, 607, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows32_ok : widthRows32.all checkRow = true := by
+  decide +kernel
+
+private def widthRows33 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (4482, 0, 68687, 0, 0), (4484, 0, 7, 0, 0), (4486, 0, 23, 0, 0), (4488, 1, 0, 0, 2606),
+  (4490, 0, 7, 0, 0), (4492, 0, 113, 0, 0), (4494, 0, 953, 0, 0), (4496, 0, 7, 0, 0),
+  (4498, 1, 0, 0, 2612), (4500, 0, 2089, 0, 0), (4502, 0, 7, 0, 0), (4504, 0, 16879, 0, 0),
+  (4506, 0, 17, 0, 0), (4508, 0, 7, 0, 0), (4510, 1, 0, 0, 2619), (4512, 0, 127, 0, 0),
+  (4514, 0, 7, 0, 0), (4516, 0, 617, 0, 0), (4518, 1, 0, 0, 2623), (4520, 0, 7, 0, 0),
+  (4522, 0, 17, 0, 0), (4524, 0, 390223, 0, 0), (4526, 0, 7, 0, 0), (4528, 0, 73, 0, 0),
+  (4530, 0, 23, 0, 0), (4532, 0, 7, 0, 0), (4534, 0, 79, 0, 0), (4536, 0, 47, 0, 0),
+  (4538, 0, 7, 0, 0), (4540, 0, 5867489, 0, 0), (4542, 0, 211457, 0, 0), (4544, 0, 7, 0, 0),
+  (4546, 0, 103, 0, 0), (4548, 0, 1471, 0, 0), (4550, 0, 7, 0, 0), (4552, 0, 23, 0, 0),
+  (4554, 0, 17, 0, 0), (4556, 0, 7, 0, 0), (4558, 0, 7704121, 0, 0), (4560, 1, 0, 0, 2648),
+  (4562, 0, 7, 0, 0), (4564, 0, 2503, 0, 0), (4566, 0, 9817, 0, 0), (4568, 0, 7, 0, 0),
+  (4570, 0, 17, 0, 0), (4572, 0, 89, 0, 0), (4574, 0, 7, 0, 0), (4576, 0, 2791, 0, 0),
+  (4578, 1, 0, 0, 2658), (4580, 0, 7, 0, 0), (4582, 0, 47, 0, 0), (4584, 0, 919, 0, 0),
+  (4586, 0, 7, 0, 0), (4588, 0, 353, 0, 0), (4590, 1, 0, 0, 2665), (4592, 0, 7, 0, 0),
+  (4594, 0, 9857, 0, 0), (4596, 0, 23, 0, 0), (4598, 0, 7, 0, 0), (4600, 0, 73, 0, 0),
+  (4602, 0, 17, 0, 0), (4604, 0, 7, 0, 0), (4606, 0, 6317369, 0, 0), (4608, 0, 167, 0, 0),
+  (4610, 0, 7, 0, 0), (4612, 0, 79, 0, 0), (4614, 0, 28927, 0, 0), (4616, 0, 7, 0, 0),
+  (4618, 0, 17, 0, 0), (4620, 1, 0, 0, 2683)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows33_ok : widthRows33.all checkRow = true := by
+  decide +kernel
+
+private def widthRows34 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (4622, 0, 7, 0, 0), (4624, 0, 142993, 0, 0), (4626, 1, 0, 0, 2686), (4628, 0, 7, 0, 0),
+  (4630, 1, 0, 0, 2688), (4632, 0, 60679, 0, 0), (4634, 0, 7, 0, 0), (4636, 0, 34039, 0, 0),
+  (4638, 0, 127, 0, 0), (4640, 0, 7, 0, 0), (4642, 0, 137, 0, 0), (4644, 1, 0, 0, 2697),
+  (4646, 0, 7, 0, 0), (4648, 0, 103, 0, 0), (4650, 0, 17, 0, 0), (4652, 0, 7, 0, 0),
+  (4654, 1, 0, 0, 2702), (4656, 1, 0, 0, 2703), (4658, 0, 7, 0, 0), (4660, 0, 89, 0, 0),
+  (4662, 0, 23, 0, 0), (4664, 0, 7, 0, 0), (4666, 0, 17, 0, 0), (4668, 0, 5711, 0, 0),
+  (4670, 0, 7, 0, 0), (4672, 0, 73, 0, 0), (4674, 0, 47, 0, 0), (4676, 0, 7, 0, 0),
+  (4678, 0, 2001281, 0, 0), (4680, 0, 127, 0, 0), (4682, 0, 7, 0, 0), (4684, 0, 23, 0, 0),
+  (4686, 1, 0, 0, 2721), (4688, 0, 7, 0, 0), (4690, 0, 79, 0, 0), (4692, 0, 8863, 0, 0),
+  (4694, 0, 7, 0, 0), (4696, 1, 0, 0, 2727), (4698, 0, 17, 0, 0), (4700, 0, 7, 0, 0),
+  (4702, 0, 34231, 0, 0), (4704, 0, 89, 0, 0), (4706, 0, 7, 0, 0), (4708, 0, 803441, 0, 0),
+  (4710, 1, 0, 0, 2735), (4712, 0, 7, 0, 0), (4714, 0, 17, 0, 0), (4716, 0, 113, 0, 0),
+  (4718, 0, 7, 0, 0), (4720, 0, 47, 0, 0), (4722, 0, 127, 0, 0), (4724, 0, 7, 0, 0),
+  (4726, 1, 0, 0, 2744), (4728, 0, 23, 0, 0), (4730, 0, 7, 0, 0), (4732, 1, 0, 0, 2748),
+  (4734, 0, 457, 0, 0), (4736, 0, 7, 0, 0), (4738, 0, 463, 0, 0), (4740, 1, 0, 0, 2752),
+  (4742, 0, 7, 0, 0), (4744, 0, 73, 0, 0), (4746, 0, 17, 0, 0), (4748, 0, 7, 0, 0),
+  (4750, 0, 23, 0, 0), (4752, 0, 67033, 0, 0), (4754, 0, 7, 0, 0), (4756, 1, 0, 0, 2762),
+  (4758, 1, 0, 0, 2763), (4760, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows34_ok : widthRows34.all checkRow = true := by
+  decide +kernel
+
+private def widthRows35 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (4762, 0, 17, 0, 0), (4764, 0, 127, 0, 0), (4766, 0, 7, 0, 0), (4768, 0, 79, 0, 0),
+  (4770, 1, 0, 0, 2770), (4772, 0, 7, 0, 0), (4774, 0, 167, 0, 0), (4776, 0, 62273, 0, 0),
+  (4778, 0, 7, 0, 0), (4780, 1, 0, 0, 2775), (4782, 0, 6689, 0, 0), (4784, 0, 7, 0, 0),
+  (4786, 0, 281, 0, 0), (4788, 0, 263, 0, 0), (4790, 0, 7, 0, 0), (4792, 0, 89, 0, 0),
+  (4794, 0, 17, 0, 0), (4796, 0, 7, 0, 0), (4798, 1, 0, 0, 2786), (4800, 0, 359, 0, 0),
+  (4802, 0, 7, 0, 0), (4804, 0, 5414111, 0, 0), (4806, 0, 127, 0, 0), (4808, 0, 7, 0, 0),
+  (4810, 0, 17, 0, 0), (4812, 0, 47, 0, 0), (4814, 0, 7, 0, 0), (4816, 0, 23, 0, 0),
+  (4818, 0, 503, 0, 0), (4820, 0, 7, 0, 0), (4822, 1, 0, 0, 2800), (4824, 0, 810223, 0, 0),
+  (4826, 0, 7, 0, 0), (4828, 0, 113, 0, 0), (4830, 0, 29167, 0, 0), (4832, 0, 7, 0, 0),
+  (4834, 1, 0, 0, 2807), (4836, 0, 89, 0, 0), (4838, 0, 7, 0, 0), (4840, 0, 431, 0, 0),
+  (4842, 0, 17, 0, 0), (4844, 0, 7, 0, 0), (4846, 0, 79, 0, 0), (4848, 0, 127, 0, 0),
+  (4850, 0, 7, 0, 0), (4852, 0, 103, 0, 0), (4854, 0, 5081, 0, 0), (4856, 0, 7, 0, 0),
+  (4858, 0, 17, 0, 0), (4860, 0, 23, 0, 0), (4862, 0, 7, 0, 0), (4864, 0, 8653327, 0, 0),
+  (4866, 1, 0, 0, 2825), (4868, 0, 7, 0, 0), (4870, 0, 9833, 0, 0), (4872, 0, 223, 0, 0),
+  (4874, 0, 7, 0, 0), (4876, 0, 50321, 0, 0), (4878, 1, 0, 0, 2832), (4880, 0, 7, 0, 0),
+  (4882, 0, 23, 0, 0), (4884, 0, 14447, 0, 0), (4886, 0, 7, 0, 0), (4888, 0, 73, 0, 0),
+  (4890, 0, 17, 0, 0), (4892, 0, 7, 0, 0), (4894, 0, 30071, 0, 0), (4896, 0, 728921, 0, 0),
+  (4898, 0, 7, 0, 0), (4900, 1, 0, 0, 2845)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows35_ok : widthRows35.all checkRow = true := by
+  decide +kernel
+
+private def widthRows36 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (4902, 0, 2441, 0, 0), (4904, 0, 7, 0, 0), (4906, 0, 17, 0, 0), (4908, 0, 5956129, 0, 0),
+  (4910, 0, 7, 0, 0), (4912, 0, 1423, 0, 0), (4914, 0, 137, 0, 0), (4916, 0, 7, 0, 0),
+  (4918, 0, 8004047, 0, 0), (4920, 1, 0, 0, 2857), (4922, 0, 7, 0, 0), (4924, 0, 79, 0, 0),
+  (4926, 0, 23, 0, 0), (4928, 0, 7, 0, 0), (4930, 1, 0, 0, 2863), (4932, 0, 127, 0, 0),
+  (4934, 0, 7, 0, 0), (4936, 0, 16519, 0, 0), (4938, 0, 17, 0, 0), (4940, 0, 7, 0, 0),
+  (4942, 0, 419927, 0, 0), (4944, 0, 2113, 0, 0), (4946, 0, 7, 0, 0), (4948, 0, 23, 0, 0),
+  (4950, 0, 47, 0, 0), (4952, 0, 7, 0, 0), (4954, 0, 17, 0, 0), (4956, 1, 0, 0, 2878),
+  (4958, 0, 7, 0, 0), (4960, 0, 73, 0, 0), (4962, 1, 0, 0, 2881), (4964, 0, 7, 0, 0),
+  (4966, 1, 0, 0, 2883), (4968, 0, 89, 0, 0), (4970, 0, 7, 0, 0), (4972, 0, 593, 0, 0),
+  (4974, 0, 127, 0, 0), (4976, 0, 7, 0, 0), (4978, 1, 0, 0, 2890), (4980, 0, 161591, 0, 0),
+  (4982, 0, 7, 0, 0), (4984, 0, 1217, 0, 0), (4986, 0, 17, 0, 0), (4988, 0, 7, 0, 0),
+  (4990, 0, 2879, 0, 0), (4992, 0, 23, 0, 0), (4994, 0, 7, 0, 0), (4996, 0, 47, 0, 0),
+  (4998, 0, 41047, 0, 0), (5000, 0, 7, 0, 0), (5002, 0, 17, 0, 0), (5004, 1, 0, 0, 2905),
+  (5006, 0, 7, 0, 0), (5008, 0, 1831, 0, 0), (5010, 0, 647, 0, 0), (5012, 0, 7, 0, 0),
+  (5014, 0, 23, 0, 0), (5016, 0, 127, 0, 0), (5018, 0, 7, 0, 0), (5020, 0, 2399, 0, 0),
+  (5022, 1, 0, 0, 2916), (5024, 0, 7, 0, 0), (5026, 0, 11279, 0, 0), (5028, 0, 14887001, 0, 0),
+  (5030, 0, 7, 0, 0), (5032, 0, 73, 0, 0), (5034, 0, 17, 0, 0), (5036, 0, 7, 0, 0),
+  (5038, 0, 457, 0, 0), (5040, 0, 257, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows36_ok : widthRows36.all checkRow = true := by
+  decide +kernel
+
+private def widthRows37 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (5042, 0, 7, 0, 0), (5044, 0, 2139463, 0, 0), (5046, 0, 1031, 0, 0), (5048, 0, 7, 0, 0),
+  (5050, 0, 17, 0, 0), (5052, 0, 113, 0, 0), (5054, 0, 7, 0, 0), (5056, 0, 89, 0, 0),
+  (5058, 0, 23, 0, 0), (5060, 0, 7, 0, 0), (5062, 0, 4865737, 0, 0), (5064, 1, 0, 0, 2940),
+  (5066, 0, 7, 0, 0), (5068, 1, 0, 0, 2943), (5070, 0, 2911759, 0, 0), (5072, 0, 7, 0, 0),
+  (5074, 1, 0, 0, 2946), (5076, 1, 0, 0, 2947), (5078, 0, 7, 0, 0), (5080, 0, 23, 0, 0),
+  (5082, 0, 17, 0, 0), (5084, 0, 7, 0, 0), (5086, 0, 607, 0, 0), (5088, 0, 47, 0, 0),
+  (5090, 0, 7, 0, 0), (5092, 0, 353879, 0, 0), (5094, 0, 223, 0, 0), (5096, 0, 7, 0, 0),
+  (5098, 0, 17, 0, 0), (5100, 0, 89, 0, 0), (5102, 0, 7, 0, 0), (5104, 0, 73, 0, 0),
+  (5106, 0, 167, 0, 0), (5108, 0, 7, 0, 0), (5110, 0, 383807, 0, 0), (5112, 0, 233, 0, 0),
+  (5114, 0, 7, 0, 0), (5116, 1, 0, 0, 2970), (5118, 0, 839, 0, 0), (5120, 0, 7, 0, 0),
+  (5122, 0, 125929, 0, 0), (5124, 0, 23, 0, 0), (5126, 0, 7, 0, 0), (5128, 0, 85369, 0, 0),
+  (5130, 0, 17, 0, 0), (5132, 0, 7, 0, 0), (5134, 0, 47, 0, 0), (5136, 1, 0, 0, 2982),
+  (5138, 0, 7, 0, 0), (5140, 0, 6719, 0, 0), (5142, 0, 127, 0, 0), (5144, 0, 7, 0, 0),
+  (5146, 0, 17, 0, 0), (5148, 0, 1801, 0, 0), (5150, 0, 7, 0, 0), (5152, 1, 0, 0, 2991),
+  (5154, 0, 155777, 0, 0), (5156, 0, 7, 0, 0), (5158, 0, 79, 0, 0), (5160, 0, 439, 0, 0),
+  (5162, 0, 7, 0, 0), (5164, 0, 113, 0, 0), (5166, 1, 0, 0, 3000), (5168, 0, 7, 0, 0),
+  (5170, 1, 0, 0, 3002), (5172, 0, 11801, 0, 0), (5174, 0, 7, 0, 0), (5176, 0, 73, 0, 0),
+  (5178, 0, 17, 0, 0), (5180, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows37_ok : widthRows37.all checkRow = true := by
+  decide +kernel
+
+private def widthRows38 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (5182, 0, 7996913, 0, 0), (5184, 0, 127, 0, 0), (5186, 0, 7, 0, 0), (5188, 0, 89, 0, 0),
+  (5190, 0, 23, 0, 0), (5192, 0, 7, 0, 0), (5194, 0, 17, 0, 0), (5196, 1, 0, 0, 3017),
+  (5198, 0, 7, 0, 0), (5200, 0, 463, 0, 0), (5202, 1, 0, 0, 3020), (5204, 0, 7, 0, 0),
+  (5206, 0, 281, 0, 0), (5208, 1, 0, 0, 3024), (5210, 0, 7, 0, 0), (5212, 0, 23, 0, 0),
+  (5214, 0, 383, 0, 0), (5216, 0, 7, 0, 0), (5218, 0, 983, 0, 0), (5220, 0, 239, 0, 0),
+  (5222, 0, 7, 0, 0), (5224, 0, 519863, 0, 0), (5226, 0, 17, 0, 0), (5228, 0, 7, 0, 0),
+  (5230, 0, 511169, 0, 0), (5232, 0, 89, 0, 0), (5234, 0, 7, 0, 0), (5236, 0, 79, 0, 0),
+  (5238, 0, 743, 0, 0), (5240, 0, 7, 0, 0), (5242, 0, 17, 0, 0), (5244, 0, 84793, 0, 0),
+  (5246, 0, 7, 0, 0), (5248, 0, 73, 0, 0), (5250, 1, 0, 0, 3048), (5252, 0, 7, 0, 0),
+  (5254, 1, 0, 0, 3051), (5256, 0, 23, 0, 0), (5258, 0, 7, 0, 0), (5260, 0, 103, 0, 0),
+  (5262, 1, 0, 0, 3055), (5264, 0, 7, 0, 0), (5266, 0, 479, 0, 0), (5268, 0, 127, 0, 0),
+  (5270, 0, 7, 0, 0), (5272, 0, 47, 0, 0), (5274, 0, 17, 0, 0), (5276, 0, 7, 0, 0),
+  (5278, 0, 23, 0, 0), (5280, 1, 0, 0, 3066), (5282, 0, 7, 0, 0), (5284, 0, 15289, 0, 0),
+  (5286, 0, 8613967, 0, 0), (5288, 0, 7, 0, 0), (5290, 0, 17, 0, 0), (5292, 0, 353, 0, 0),
+  (5294, 0, 7, 0, 0), (5296, 0, 257, 0, 0), (5298, 1, 0, 0, 3076), (5300, 0, 7, 0, 0),
+  (5302, 1, 0, 0, 3078), (5304, 1, 0, 0, 3080), (5306, 0, 7, 0, 0), (5308, 1, 0, 0, 3082),
+  (5310, 0, 127, 0, 0), (5312, 0, 7, 0, 0), (5314, 0, 79, 0, 0), (5316, 0, 223, 0, 0),
+  (5318, 0, 7, 0, 0), (5320, 0, 73, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows38_ok : widthRows38.all checkRow = true := by
+  decide +kernel
+
+private def widthRows39 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (5322, 0, 17, 0, 0), (5324, 0, 7, 0, 0), (5326, 0, 660599, 0, 0), (5328, 1, 0, 0, 3094),
+  (5330, 0, 7, 0, 0), (5332, 1, 0, 0, 3096), (5334, 0, 1151, 0, 0), (5336, 0, 7, 0, 0),
+  (5338, 0, 17, 0, 0), (5340, 0, 1097, 0, 0), (5342, 0, 7, 0, 0), (5344, 0, 23, 0, 0),
+  (5346, 0, 281, 0, 0), (5348, 0, 7, 0, 0), (5350, 0, 911, 0, 0), (5352, 0, 127, 0, 0),
+  (5354, 0, 7, 0, 0), (5356, 1, 0, 0, 3110), (5358, 1, 0, 0, 3111), (5360, 0, 7, 0, 0),
+  (5362, 0, 103, 0, 0), (5364, 0, 47, 0, 0), (5366, 0, 7, 0, 0), (5368, 0, 1847, 0, 0),
+  (5370, 0, 17, 0, 0), (5372, 0, 7, 0, 0), (5374, 0, 5119, 0, 0), (5376, 0, 4513, 0, 0),
+  (5378, 0, 7, 0, 0), (5380, 0, 1319, 0, 0), (5382, 0, 16729, 0, 0), (5384, 0, 7, 0, 0),
+  (5386, 0, 17, 0, 0), (5388, 0, 23, 0, 0), (5390, 0, 7, 0, 0), (5392, 0, 73, 0, 0),
+  (5394, 0, 127, 0, 0), (5396, 0, 7, 0, 0), (5398, 0, 311, 0, 0), (5400, 1, 0, 0, 3135),
+  (5402, 0, 7, 0, 0), (5404, 0, 363767, 0, 0), (5406, 0, 2558503, 0, 0), (5408, 0, 7, 0, 0),
+  (5410, 0, 23, 0, 0), (5412, 1, 0, 0, 3142), (5414, 0, 7, 0, 0), (5416, 0, 30841, 0, 0),
+  (5418, 0, 17, 0, 0), (5420, 0, 7, 0, 0), (5422, 0, 967, 0, 0), (5424, 1, 0, 0, 3149),
+  (5426, 0, 7, 0, 0), (5428, 1, 0, 0, 3152), (5430, 0, 7639, 0, 0), (5432, 0, 7, 0, 0),
+  (5434, 0, 17, 0, 0), (5436, 0, 127, 0, 0), (5438, 0, 7, 0, 0), (5440, 1, 0, 0, 3159),
+  (5442, 0, 863, 0, 0), (5444, 0, 7, 0, 0), (5446, 0, 953, 0, 0), (5448, 1, 0, 0, 3163),
+  (5450, 0, 7, 0, 0), (5452, 0, 89, 0, 0), (5454, 0, 23, 0, 0), (5456, 0, 7, 0, 0),
+  (5458, 0, 137, 0, 0), (5460, 0, 63823, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows39_ok : widthRows39.all checkRow = true := by
+  decide +kernel
+
+private def widthRows40 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (5462, 0, 7, 0, 0), (5464, 0, 73, 0, 0), (5466, 0, 17, 0, 0), (5468, 0, 7, 0, 0),
+  (5470, 0, 79, 0, 0), (5472, 0, 881, 0, 0), (5474, 0, 7, 0, 0), (5476, 0, 23, 0, 0),
+  (5478, 0, 127, 0, 0), (5480, 0, 7, 0, 0), (5482, 0, 17, 0, 0), (5484, 0, 24329, 0, 0),
+  (5486, 0, 7, 0, 0), (5488, 0, 69191, 0, 0), (5490, 1, 0, 0, 3188), (5492, 0, 7, 0, 0),
+  (5494, 0, 457, 0, 0), (5496, 0, 89, 0, 0), (5498, 0, 7, 0, 0), (5500, 0, 113, 0, 0),
+  (5502, 0, 47, 0, 0), (5504, 0, 7, 0, 0), (5506, 0, 1879, 0, 0), (5508, 0, 1753, 0, 0),
+  (5510, 0, 7, 0, 0), (5512, 0, 2441, 0, 0), (5514, 0, 17, 0, 0), (5516, 0, 7, 0, 0),
+  (5518, 0, 29569, 0, 0), (5520, 0, 23, 0, 0), (5522, 0, 7, 0, 0), (5524, 0, 1721, 0, 0),
+  (5526, 0, 295417, 0, 0), (5528, 0, 7, 0, 0), (5530, 0, 17, 0, 0), (5532, 0, 138799, 0, 0),
+  (5534, 0, 7, 0, 0), (5536, 0, 73, 0, 0), (5538, 0, 223, 0, 0), (5540, 0, 7, 0, 0),
+  (5542, 0, 23, 0, 0), (5544, 0, 2089, 0, 0), (5546, 0, 7, 0, 0), (5548, 0, 47, 0, 0),
+  (5550, 0, 6361, 0, 0), (5552, 0, 7, 0, 0), (5554, 0, 1201, 0, 0), (5556, 0, 1327, 0, 0),
+  (5558, 0, 7, 0, 0), (5560, 0, 6270073, 0, 0), (5562, 0, 17, 0, 0), (5564, 0, 7, 0, 0),
+  (5566, 0, 103, 0, 0), (5568, 1, 0, 0, 3233), (5570, 0, 7, 0, 0), (5572, 0, 2063, 0, 0),
+  (5574, 0, 263, 0, 0), (5576, 0, 7, 0, 0), (5578, 0, 17, 0, 0), (5580, 1, 0, 0, 3240),
+  (5582, 0, 7, 0, 0), (5584, 0, 89, 0, 0), (5586, 0, 23, 0, 0), (5588, 0, 7, 0, 0),
+  (5590, 1, 0, 0, 3246), (5592, 1, 0, 0, 3247), (5594, 0, 7, 0, 0), (5596, 0, 383, 0, 0),
+  (5598, 0, 439, 0, 0), (5600, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows40_ok : widthRows40.all checkRow = true := by
+  decide +kernel
+
+private def widthRows41 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (5602, 0, 6577, 0, 0), (5604, 0, 127, 0, 0), (5606, 0, 7, 0, 0), (5608, 0, 23, 0, 0),
+  (5610, 0, 17, 0, 0), (5612, 0, 7, 0, 0), (5614, 0, 1439, 0, 0), (5616, 1, 0, 0, 3261),
+  (5618, 0, 7, 0, 0), (5620, 0, 1249, 0, 0), (5622, 1, 0, 0, 3264), (5624, 0, 7, 0, 0),
+  (5626, 0, 17, 0, 0), (5628, 0, 89, 0, 0), (5630, 0, 7, 0, 0), (5632, 1, 0, 0, 3270),
+  (5634, 0, 7057, 0, 0), (5636, 0, 7, 0, 0), (5638, 0, 2037689, 0, 0), (5640, 0, 47, 0, 0),
+  (5642, 0, 7, 0, 0), (5644, 0, 353, 0, 0), (5646, 0, 127, 0, 0), (5648, 0, 7, 0, 0),
+  (5650, 1, 0, 0, 3280), (5652, 0, 23, 0, 0), (5654, 0, 7, 0, 0), (5656, 0, 647, 0, 0),
+  (5658, 0, 17, 0, 0), (5660, 0, 7, 0, 0), (5662, 0, 463, 0, 0), (5664, 0, 507673, 0, 0),
+  (5666, 0, 7, 0, 0), (5668, 0, 103, 0, 0), (5670, 0, 2039, 0, 0), (5672, 0, 7, 0, 0),
+  (5674, 0, 17, 0, 0), (5676, 1, 0, 0, 3296), (5678, 0, 7, 0, 0), (5680, 0, 73, 0, 0),
+  (5682, 0, 2711, 0, 0), (5684, 0, 7, 0, 0), (5686, 0, 47, 0, 0), (5688, 0, 127, 0, 0),
+  (5690, 0, 7, 0, 0), (5692, 0, 607, 0, 0), (5694, 1, 0, 0, 3306), (5696, 0, 7, 0, 0),
+  (5698, 0, 7422017, 0, 0), (5700, 0, 431, 0, 0), (5702, 0, 7, 0, 0), (5704, 0, 79, 0, 0),
+  (5706, 0, 17, 0, 0), (5708, 0, 7, 0, 0), (5710, 0, 740143, 0, 0), (5712, 0, 1433, 0, 0),
+  (5714, 0, 7, 0, 0), (5716, 0, 89, 0, 0), (5718, 0, 23, 0, 0), (5720, 0, 7, 0, 0),
+  (5722, 0, 17, 0, 0), (5724, 0, 113, 0, 0), (5726, 0, 7, 0, 0), (5728, 1, 0, 0, 3326),
+  (5730, 0, 127, 0, 0), (5732, 0, 7, 0, 0), (5734, 0, 123553, 0, 0), (5736, 1, 0, 0, 3330),
+  (5738, 0, 7, 0, 0), (5740, 0, 23, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows41_ok : widthRows41.all checkRow = true := by
+  decide +kernel
+
+private def widthRows42 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (5742, 0, 2866519, 0, 0), (5744, 0, 7, 0, 0), (5746, 1, 0, 0, 3336), (5748, 0, 617, 0, 0),
+  (5750, 0, 7, 0, 0), (5752, 0, 73, 0, 0), (5754, 0, 17, 0, 0), (5756, 0, 7, 0, 0),
+  (5758, 0, 160807, 0, 0), (5760, 0, 89, 0, 0), (5762, 0, 7, 0, 0), (5764, 1, 0, 0, 3347),
+  (5766, 0, 281, 0, 0), (5768, 0, 7, 0, 0), (5770, 0, 17, 0, 0), (5772, 0, 127, 0, 0),
+  (5774, 0, 7, 0, 0), (5776, 1, 0, 0, 3354), (5778, 0, 47, 0, 0), (5780, 0, 7, 0, 0),
+  (5782, 0, 79, 0, 0), (5784, 0, 23, 0, 0), (5786, 0, 7, 0, 0), (5788, 1, 0, 0, 3361),
+  (5790, 0, 1049, 0, 0), (5792, 0, 7, 0, 0), (5794, 1, 0, 0, 3364), (5796, 1, 0, 0, 3365),
+  (5798, 0, 7, 0, 0), (5800, 0, 83177, 0, 0), (5802, 0, 17, 0, 0), (5804, 0, 7, 0, 0),
+  (5806, 0, 23, 0, 0), (5808, 0, 233, 0, 0), (5810, 0, 7, 0, 0), (5812, 0, 8618783, 0, 0),
+  (5814, 0, 127, 0, 0), (5816, 0, 7, 0, 0), (5818, 0, 17, 0, 0), (5820, 1, 0, 0, 3379),
+  (5822, 0, 7, 0, 0), (5824, 0, 47, 0, 0), (5826, 0, 24023, 0, 0), (5828, 0, 7, 0, 0),
+  (5830, 1, 0, 0, 3385), (5832, 0, 521767, 0, 0), (5834, 0, 7, 0, 0), (5836, 0, 113, 0, 0),
+  (5838, 1, 0, 0, 3390), (5840, 0, 7, 0, 0), (5842, 0, 2633, 0, 0), (5844, 0, 27743, 0, 0),
+  (5846, 0, 7, 0, 0), (5848, 0, 89, 0, 0), (5850, 0, 17, 0, 0), (5852, 0, 7, 0, 0),
+  (5854, 0, 1481, 0, 0), (5856, 0, 127, 0, 0), (5858, 0, 7, 0, 0), (5860, 0, 79, 0, 0),
+  (5862, 1, 0, 0, 3404), (5864, 0, 7, 0, 0), (5866, 0, 17, 0, 0), (5868, 0, 1316519, 0, 0),
+  (5870, 0, 7, 0, 0), (5872, 0, 23, 0, 0), (5874, 0, 359, 0, 0), (5876, 0, 7, 0, 0),
+  (5878, 1, 0, 0, 3413), (5880, 0, 14674001, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows42_ok : widthRows42.all checkRow = true := by
+  decide +kernel
+
+private def widthRows43 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (5882, 0, 7, 0, 0), (5884, 1, 0, 0, 3416), (5886, 1, 0, 0, 3417), (5888, 0, 7, 0, 0),
+  (5890, 0, 2892689, 0, 0), (5892, 0, 89, 0, 0), (5894, 0, 7, 0, 0), (5896, 0, 73, 0, 0),
+  (5898, 0, 17, 0, 0), (5900, 0, 7, 0, 0), (5902, 0, 977, 0, 0), (5904, 1, 0, 0, 3428),
+  (5906, 0, 7, 0, 0), (5908, 0, 1193, 0, 0), (5910, 0, 719, 0, 0), (5912, 0, 7, 0, 0),
+  (5914, 0, 17, 0, 0), (5916, 0, 23, 0, 0), (5918, 0, 7, 0, 0), (5920, 0, 1607, 0, 0),
+  (5922, 0, 2561953, 0, 0), (5924, 0, 7, 0, 0), (5926, 0, 7417, 0, 0), (5928, 0, 1777, 0, 0),
+  (5930, 0, 7, 0, 0), (5932, 0, 311041, 0, 0), (5934, 0, 239, 0, 0), (5936, 0, 7, 0, 0),
+  (5938, 0, 23, 0, 0), (5940, 0, 127, 0, 0), (5942, 0, 7, 0, 0), (5944, 1, 0, 0, 3451),
+  (5946, 0, 17, 0, 0), (5948, 0, 7, 0, 0), (5950, 0, 457, 0, 0), (5952, 0, 37847, 0, 0),
+  (5954, 0, 7, 0, 0), (5956, 0, 839, 0, 0), (5958, 1, 0, 0, 3459), (5960, 0, 7, 0, 0),
+  (5962, 0, 17, 0, 0), (5964, 1, 0, 0, 3463), (5966, 0, 7, 0, 0), (5968, 0, 73, 0, 0),
+  (5970, 0, 433, 0, 0), (5972, 0, 7, 0, 0), (5974, 0, 103, 0, 0), (5976, 0, 26849, 0, 0),
+  (5978, 0, 7, 0, 0), (5980, 0, 89, 0, 0), (5982, 0, 23, 0, 0), (5984, 0, 7, 0, 0),
+  (5986, 0, 3193559, 0, 0), (5988, 0, 109663, 0, 0), (5990, 0, 7, 0, 0), (5992, 1, 0, 0, 3479),
+  (5994, 0, 17, 0, 0), (5996, 0, 7, 0, 0), (5998, 0, 1028113, 0, 0), (6000, 0, 28393, 0, 0),
+  (6002, 0, 7, 0, 0), (6004, 0, 23, 0, 0), (6006, 0, 2143, 0, 0), (6008, 0, 7, 0, 0),
+  (6010, 0, 17, 0, 0), (6012, 1, 0, 0, 3491), (6014, 0, 7, 0, 0), (6016, 0, 79, 0, 0),
+  (6018, 0, 311, 0, 0), (6020, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows43_ok : widthRows43.all checkRow = true := by
+  decide +kernel
+
+private def widthRows44 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (6022, 0, 694831, 0, 0), (6024, 0, 89, 0, 0), (6026, 0, 7, 0, 0), (6028, 1, 0, 0, 3500),
+  (6030, 0, 4567, 0, 0), (6032, 0, 7, 0, 0), (6034, 0, 857, 0, 0), (6036, 0, 439, 0, 0),
+  (6038, 0, 7, 0, 0), (6040, 0, 73, 0, 0), (6042, 0, 17, 0, 0), (6044, 0, 7, 0, 0),
+  (6046, 0, 281, 0, 0), (6048, 0, 23, 0, 0), (6050, 0, 7, 0, 0), (6052, 1, 0, 0, 3514),
+  (6054, 0, 47, 0, 0), (6056, 0, 7, 0, 0), (6058, 0, 17, 0, 0), (6060, 0, 113, 0, 0),
+  (6062, 0, 7, 0, 0), (6064, 0, 257, 0, 0), (6066, 0, 127, 0, 0), (6068, 0, 7, 0, 0),
+  (6070, 0, 23, 0, 0), (6072, 0, 2969, 0, 0), (6074, 0, 7, 0, 0), (6076, 0, 103, 0, 0),
+  (6078, 1, 0, 0, 3529), (6080, 0, 7, 0, 0), (6082, 1, 0, 0, 3531), (6084, 0, 176129, 0, 0),
+  (6086, 0, 7, 0, 0), (6088, 0, 694327, 0, 0), (6090, 0, 17, 0, 0), (6092, 0, 7, 0, 0),
+  (6094, 0, 79, 0, 0), (6096, 0, 53617, 0, 0), (6098, 0, 7, 0, 0), (6100, 0, 47, 0, 0),
+  (6102, 0, 167, 0, 0), (6104, 0, 7, 0, 0), (6106, 0, 17, 0, 0), (6108, 0, 127, 0, 0),
+  (6110, 0, 7, 0, 0), (6112, 0, 73, 0, 0), (6114, 0, 23, 0, 0), (6116, 0, 7, 0, 0),
+  (6118, 1, 0, 0, 3552), (6120, 1, 0, 0, 3553), (6122, 0, 7, 0, 0), (6124, 0, 463, 0, 0),
+  (6126, 0, 6673, 0, 0), (6128, 0, 7, 0, 0), (6130, 0, 431, 0, 0), (6132, 0, 2273, 0, 0),
+  (6134, 0, 7, 0, 0), (6136, 0, 23, 0, 0), (6138, 0, 17, 0, 0), (6140, 0, 7, 0, 0),
+  (6142, 1, 0, 0, 3566), (6144, 1, 0, 0, 3567), (6146, 0, 7, 0, 0), (6148, 1, 0, 0, 3570),
+  (6150, 0, 127, 0, 0), (6152, 0, 7, 0, 0), (6154, 0, 17, 0, 0), (6156, 0, 89, 0, 0),
+  (6158, 0, 7, 0, 0), (6160, 0, 15809, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows44_ok : widthRows44.all checkRow = true := by
+  decide +kernel
+
+private def widthRows45 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (6162, 1, 0, 0, 3578), (6164, 0, 7, 0, 0), (6166, 0, 28111, 0, 0), (6168, 0, 4057, 0, 0),
+  (6170, 0, 7, 0, 0), (6172, 0, 79, 0, 0), (6174, 1, 0, 0, 3585), (6176, 0, 7, 0, 0),
+  (6178, 0, 103, 0, 0), (6180, 0, 23, 0, 0), (6182, 0, 7, 0, 0), (6184, 0, 73, 0, 0),
+  (6186, 0, 17, 0, 0), (6188, 0, 7, 0, 0), (6190, 0, 1309921, 0, 0), (6192, 0, 47, 0, 0),
+  (6194, 0, 7, 0, 0), (6196, 1, 0, 0, 3597), (6198, 0, 168151, 0, 0), (6200, 0, 7, 0, 0),
+  (6202, 0, 17, 0, 0), (6204, 0, 223, 0, 0), (6206, 0, 7, 0, 0), (6208, 1, 0, 0, 3604),
+  (6210, 1, 0, 0, 3606), (6212, 0, 7, 0, 0), (6214, 1, 0, 0, 3608), (6216, 1, 0, 0, 3609),
+  (6218, 0, 7, 0, 0), (6220, 1, 0, 0, 3611), (6222, 0, 479, 0, 0), (6224, 0, 7, 0, 0),
+  (6226, 1, 0, 0, 3615), (6228, 0, 1831, 0, 0), (6230, 0, 7, 0, 0), (6232, 0, 359, 0, 0),
+  (6234, 0, 17, 0, 0), (6236, 0, 7, 0, 0), (6238, 0, 47, 0, 0), (6240, 1, 0, 0, 3623),
+  (6242, 0, 7, 0, 0), (6244, 0, 89, 0, 0), (6246, 0, 23, 0, 0), (6248, 0, 7, 0, 0),
+  (6250, 0, 17, 0, 0), (6252, 1, 0, 0, 3630), (6254, 0, 7, 0, 0), (6256, 0, 73, 0, 0),
+  (6258, 0, 663409, 0, 0), (6260, 0, 7, 0, 0), (6262, 0, 4801, 0, 0), (6264, 1, 0, 0, 3637),
+  (6266, 0, 7, 0, 0), (6268, 0, 23, 0, 0), (6270, 1, 0, 0, 3640), (6272, 0, 7, 0, 0),
+  (6274, 0, 137, 0, 0), (6276, 0, 127, 0, 0), (6278, 0, 7, 0, 0), (6280, 0, 103, 0, 0),
+  (6282, 0, 17, 0, 0), (6284, 0, 7, 0, 0), (6286, 1, 0, 0, 3650), (6288, 0, 89, 0, 0),
+  (6290, 0, 7, 0, 0), (6292, 0, 30937, 0, 0), (6294, 0, 942449, 0, 0), (6296, 0, 7, 0, 0),
+  (6298, 0, 17, 0, 0), (6300, 0, 8191, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows45_ok : widthRows45.all checkRow = true := by
+  decide +kernel
+
+private def widthRows46 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (6302, 0, 7, 0, 0), (6304, 0, 863, 0, 0), (6306, 0, 10271, 0, 0), (6308, 0, 7, 0, 0),
+  (6310, 1, 0, 0, 3664), (6312, 0, 23, 0, 0), (6314, 0, 7, 0, 0), (6316, 0, 12487751, 0, 0),
+  (6318, 0, 127, 0, 0), (6320, 0, 7, 0, 0), (6322, 0, 4967, 0, 0), (6324, 0, 503, 0, 0),
+  (6326, 0, 7, 0, 0), (6328, 0, 73, 0, 0), (6330, 0, 17, 0, 0), (6332, 0, 7, 0, 0),
+  (6334, 0, 23, 0, 0), (6336, 0, 1289, 0, 0), (6338, 0, 7, 0, 0), (6340, 0, 166031, 0, 0),
+  (6342, 0, 887, 0, 0), (6344, 0, 7, 0, 0), (6346, 0, 17, 0, 0), (6348, 0, 353, 0, 0),
+  (6350, 0, 7, 0, 0), (6352, 0, 881, 0, 0), (6354, 1, 0, 0, 3689), (6356, 0, 7, 0, 0),
+  (6358, 1, 0, 0, 3691), (6360, 0, 127, 0, 0), (6362, 0, 7, 0, 0), (6364, 0, 617, 0, 0),
+  (6366, 0, 9257, 0, 0), (6368, 0, 7, 0, 0), (6370, 1, 0, 0, 3698), (6372, 1, 0, 0, 3700),
+  (6374, 0, 7, 0, 0), (6376, 0, 47, 0, 0), (6378, 0, 17, 0, 0), (6380, 0, 7, 0, 0),
+  (6382, 0, 103, 0, 0), (6384, 0, 1721, 0, 0), (6386, 0, 7, 0, 0), (6388, 0, 967, 0, 0),
+  (6390, 0, 205823, 0, 0), (6392, 0, 7, 0, 0), (6394, 0, 17, 0, 0), (6396, 0, 113, 0, 0),
+  (6398, 0, 7, 0, 0), (6400, 0, 23, 0, 0), (6402, 0, 127, 0, 0), (6404, 0, 7, 0, 0),
+  (6406, 0, 79, 0, 0), (6408, 0, 12641, 0, 0), (6410, 0, 7, 0, 0), (6412, 1, 0, 0, 3723),
+  (6414, 1, 0, 0, 3724), (6416, 0, 7, 0, 0), (6418, 1, 0, 0, 3726), (6420, 0, 89, 0, 0),
+  (6422, 0, 7, 0, 0), (6424, 1, 0, 0, 3730), (6426, 0, 17, 0, 0), (6428, 0, 7, 0, 0),
+  (6430, 1, 0, 0, 3733), (6432, 0, 10663, 0, 0), (6434, 0, 7, 0, 0), (6436, 0, 1097, 0, 0),
+  (6438, 0, 3449, 0, 0), (6440, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows46_ok : widthRows46.all checkRow = true := by
+  decide +kernel
+
+private def widthRows47 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (6442, 0, 17, 0, 0), (6444, 0, 23, 0, 0), (6446, 0, 7, 0, 0), (6448, 1, 0, 0, 3744),
+  (6450, 0, 6456367, 0, 0), (6452, 0, 7, 0, 0), (6454, 0, 6689, 0, 0), (6456, 0, 4409, 0, 0),
+  (6458, 0, 7, 0, 0), (6460, 1, 0, 0, 3751), (6462, 1, 0, 0, 3752), (6464, 0, 7, 0, 0),
+  (6466, 0, 23, 0, 0), (6468, 0, 47, 0, 0), (6470, 0, 7, 0, 0), (6472, 0, 73, 0, 0),
+  (6474, 0, 17, 0, 0), (6476, 0, 7, 0, 0), (6478, 1, 0, 0, 3761), (6480, 0, 1225559, 0, 0),
+  (6482, 0, 7, 0, 0), (6484, 0, 79, 0, 0), (6486, 0, 127, 0, 0), (6488, 0, 7, 0, 0),
+  (6490, 0, 17, 0, 0), (6492, 1, 0, 0, 3769), (6494, 0, 7, 0, 0), (6496, 0, 28319, 0, 0),
+  (6498, 1, 0, 0, 3773), (6500, 0, 7, 0, 0), (6502, 0, 1580671, 0, 0), (6504, 0, 233, 0, 0),
+  (6506, 0, 7, 0, 0), (6508, 0, 89, 0, 0), (6510, 0, 23, 0, 0), (6512, 0, 7, 0, 0),
+  (6514, 0, 47, 0, 0), (6516, 1, 0, 0, 3783), (6518, 0, 7, 0, 0), (6520, 0, 18041, 0, 0),
+  (6522, 0, 17, 0, 0), (6524, 0, 7, 0, 0), (6526, 0, 23599, 0, 0), (6528, 0, 127, 0, 0),
+  (6530, 0, 7, 0, 0), (6532, 0, 23, 0, 0), (6534, 1, 0, 0, 3794), (6536, 0, 7, 0, 0),
+  (6538, 0, 17, 0, 0), (6540, 1, 0, 0, 3797), (6542, 0, 7, 0, 0), (6544, 0, 73, 0, 0),
+  (6546, 0, 137, 0, 0), (6548, 0, 7, 0, 0), (6550, 0, 6791, 0, 0), (6552, 0, 89, 0, 0),
+  (6554, 0, 7, 0, 0), (6556, 0, 7577, 0, 0), (6558, 0, 457, 0, 0), (6560, 0, 7, 0, 0),
+  (6562, 0, 79, 0, 0), (6564, 0, 238321, 0, 0), (6566, 0, 7, 0, 0), (6568, 0, 137633, 0, 0),
+  (6570, 0, 17, 0, 0), (6572, 0, 7, 0, 0), (6574, 1, 0, 0, 3817), (6576, 0, 23, 0, 0),
+  (6578, 0, 7, 0, 0), (6580, 0, 5414567, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows47_ok : widthRows47.all checkRow = true := by
+  decide +kernel
+
+private def widthRows48 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (6582, 0, 14950417, 0, 0), (6584, 0, 7, 0, 0), (6586, 0, 17, 0, 0), (6588, 0, 2089, 0, 0),
+  (6590, 0, 7, 0, 0), (6592, 1, 0, 0, 3827), (6594, 0, 1481, 0, 0), (6596, 0, 7, 0, 0),
+  (6598, 0, 23, 0, 0), (6600, 0, 167, 0, 0), (6602, 0, 7, 0, 0), (6604, 1, 0, 0, 3834),
+  (6606, 0, 47, 0, 0), (6608, 0, 7, 0, 0), (6610, 1, 0, 0, 3838), (6612, 0, 127, 0, 0),
+  (6614, 0, 7, 0, 0), (6616, 0, 73, 0, 0), (6618, 0, 17, 0, 0), (6620, 0, 7, 0, 0),
+  (6622, 0, 263, 0, 0), (6624, 0, 14503, 0, 0), (6626, 0, 7, 0, 0), (6628, 0, 719, 0, 0),
+  (6630, 0, 14767, 0, 0), (6632, 0, 7, 0, 0), (6634, 0, 17, 0, 0), (6636, 0, 7609057, 0, 0),
+  (6638, 0, 7, 0, 0), (6640, 0, 79, 0, 0), (6642, 0, 23, 0, 0), (6644, 0, 7, 0, 0),
+  (6646, 0, 7481, 0, 0), (6648, 0, 223, 0, 0), (6650, 0, 7, 0, 0), (6652, 0, 47, 0, 0),
+  (6654, 0, 127, 0, 0), (6656, 0, 7, 0, 0), (6658, 0, 12161, 0, 0), (6660, 0, 8409127, 0, 0),
+  (6662, 0, 7, 0, 0), (6664, 0, 23, 0, 0), (6666, 0, 17, 0, 0), (6668, 0, 7, 0, 0),
+  (6670, 1, 0, 0, 3873), (6672, 1, 0, 0, 3874), (6674, 0, 7, 0, 0), (6676, 0, 1753, 0, 0),
+  (6678, 0, 1980353, 0, 0), (6680, 0, 7, 0, 0), (6682, 0, 17, 0, 0), (6684, 0, 89, 0, 0),
+  (6686, 0, 7, 0, 0), (6688, 0, 73, 0, 0), (6690, 1, 0, 0, 3884), (6692, 0, 7, 0, 0),
+  (6694, 1, 0, 0, 3886), (6696, 0, 127, 0, 0), (6698, 0, 7, 0, 0), (6700, 0, 353, 0, 0),
+  (6702, 1, 0, 0, 3891), (6704, 0, 7, 0, 0), (6706, 0, 1231, 0, 0), (6708, 0, 23, 0, 0),
+  (6710, 0, 7, 0, 0), (6712, 1, 0, 0, 3897), (6714, 0, 17, 0, 0), (6716, 0, 7, 0, 0),
+  (6718, 0, 79, 0, 0), (6720, 0, 5399, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows48_ok : widthRows48.all checkRow = true := by
+  decide +kernel
+
+private def widthRows49 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (6722, 0, 7, 0, 0), (6724, 1, 0, 0, 3904), (6726, 1, 0, 0, 3905), (6728, 0, 7, 0, 0),
+  (6730, 0, 17, 0, 0), (6732, 0, 113, 0, 0), (6734, 0, 7, 0, 0), (6736, 0, 233, 0, 0),
+  (6738, 0, 127, 0, 0), (6740, 0, 7, 0, 0), (6742, 0, 383, 0, 0), (6744, 0, 47, 0, 0),
+  (6746, 0, 7, 0, 0), (6748, 0, 593, 0, 0), (6750, 1, 0, 0, 3919), (6752, 0, 7, 0, 0),
+  (6754, 0, 1201, 0, 0), (6756, 1, 0, 0, 3922), (6758, 0, 7, 0, 0), (6760, 0, 73, 0, 0),
+  (6762, 0, 17, 0, 0), (6764, 0, 7, 0, 0), (6766, 0, 167, 0, 0), (6768, 0, 267569, 0, 0),
+  (6770, 0, 7, 0, 0), (6772, 0, 89, 0, 0), (6774, 0, 23, 0, 0), (6776, 0, 7, 0, 0),
+  (6778, 0, 17, 0, 0), (6780, 0, 127, 0, 0), (6782, 0, 7, 0, 0), (6784, 1, 0, 0, 3939),
+  (6786, 1, 0, 0, 3940), (6788, 0, 7, 0, 0), (6790, 0, 47, 0, 0), (6792, 0, 881, 0, 0),
+  (6794, 0, 7, 0, 0), (6796, 0, 23, 0, 0), (6798, 0, 6079, 0, 0), (6800, 0, 7, 0, 0),
+  (6802, 0, 2551, 0, 0), (6804, 1, 0, 0, 3950), (6806, 0, 7, 0, 0), (6808, 0, 1423, 0, 0),
+  (6810, 0, 17, 0, 0), (6812, 0, 7, 0, 0), (6814, 0, 1721, 0, 0), (6816, 0, 89, 0, 0),
+  (6818, 0, 7, 0, 0), (6820, 1, 0, 0, 3960), (6822, 0, 127, 0, 0), (6824, 0, 7, 0, 0),
+  (6826, 0, 17, 0, 0), (6828, 0, 87071, 0, 0), (6830, 0, 7, 0, 0), (6832, 0, 73, 0, 0),
+  (6834, 0, 433, 0, 0), (6836, 0, 7, 0, 0), (6838, 0, 1049, 0, 0), (6840, 0, 23, 0, 0),
+  (6842, 0, 7, 0, 0), (6844, 0, 113, 0, 0), (6846, 0, 14478887, 0, 0), (6848, 0, 7, 0, 0),
+  (6850, 1, 0, 0, 3977), (6852, 1, 0, 0, 3978), (6854, 0, 7, 0, 0), (6856, 0, 2927, 0, 0),
+  (6858, 0, 17, 0, 0), (6860, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows49_ok : widthRows49.all checkRow = true := by
+  decide +kernel
+
+private def widthRows50 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (6862, 0, 23, 0, 0), (6864, 0, 127, 0, 0), (6866, 0, 7, 0, 0), (6868, 0, 1223, 0, 0),
+  (6870, 0, 223, 0, 0), (6872, 0, 7, 0, 0), (6874, 0, 17, 0, 0), (6876, 0, 46441, 0, 0),
+  (6878, 0, 7, 0, 0), (6880, 0, 4513, 0, 0), (6882, 0, 47, 0, 0), (6884, 0, 7, 0, 0),
+  (6886, 0, 239, 0, 0), (6888, 0, 4079, 0, 0), (6890, 0, 7, 0, 0), (6892, 0, 103, 0, 0),
+  (6894, 0, 27817, 0, 0), (6896, 0, 7, 0, 0), (6898, 0, 3823, 0, 0), (6900, 0, 15679, 0, 0),
+  (6902, 0, 7, 0, 0), (6904, 0, 73, 0, 0), (6906, 0, 17, 0, 0), (6908, 0, 7, 0, 0),
+  (6910, 0, 207257, 0, 0), (6912, 0, 439, 0, 0), (6914, 0, 7, 0, 0), (6916, 1, 0, 0, 4015),
+  (6918, 1, 0, 0, 4017), (6920, 0, 7, 0, 0), (6922, 0, 17, 0, 0), (6924, 1, 0, 0, 4020),
+  (6926, 0, 7, 0, 0), (6928, 0, 23, 0, 0), (6930, 1, 0, 0, 4023), (6932, 0, 7, 0, 0),
+  (6934, 1, 0, 0, 4026), (6936, 1, 0, 0, 4027), (6938, 0, 7, 0, 0), (6940, 1, 0, 0, 4029),
+  (6942, 0, 2461913, 0, 0), (6944, 0, 7, 0, 0), (6946, 0, 4428689, 0, 0), (6948, 0, 89, 0, 0),
+  (6950, 0, 7, 0, 0), (6952, 0, 79, 0, 0), (6954, 0, 17, 0, 0), (6956, 0, 7, 0, 0),
+  (6958, 1, 0, 0, 4040), (6960, 0, 25793, 0, 0), (6962, 0, 7, 0, 0), (6964, 1, 0, 0, 4043),
+  (6966, 0, 28879, 0, 0), (6968, 0, 7, 0, 0), (6970, 0, 17, 0, 0), (6972, 0, 23, 0, 0),
+  (6974, 0, 7, 0, 0), (6976, 0, 73, 0, 0), (6978, 1, 0, 0, 4051), (6980, 0, 7, 0, 0),
+  (6982, 1, 0, 0, 4054), (6984, 0, 42839, 0, 0), (6986, 0, 7, 0, 0), (6988, 1, 0, 0, 4057),
+  (6990, 0, 127, 0, 0), (6992, 0, 7, 0, 0), (6994, 0, 23, 0, 0), (6996, 0, 60257, 0, 0),
+  (6998, 0, 7, 0, 0), (7000, 1, 0, 0, 4064)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows50_ok : widthRows50.all checkRow = true := by
+  decide +kernel
+
+private def widthRows51 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7002, 0, 17, 0, 0), (7004, 0, 7, 0, 0), (7006, 0, 34439, 0, 0), (7008, 1, 0, 0, 4069),
+  (7010, 0, 7, 0, 0), (7012, 0, 9299711, 0, 0), (7014, 0, 457, 0, 0), (7016, 0, 7, 0, 0),
+  (7018, 0, 17, 0, 0), (7020, 0, 47, 0, 0), (7022, 0, 7, 0, 0), (7024, 1, 0, 0, 4078),
+  (7026, 0, 281, 0, 0), (7028, 0, 7, 0, 0), (7030, 0, 79, 0, 0), (7032, 0, 127, 0, 0),
+  (7034, 0, 7, 0, 0), (7036, 0, 89, 0, 0), (7038, 0, 23, 0, 0), (7040, 0, 7, 0, 0),
+  (7042, 1, 0, 0, 4089), (7044, 1, 0, 0, 4090), (7046, 0, 7, 0, 0), (7048, 0, 73, 0, 0),
+  (7050, 0, 17, 0, 0), (7052, 0, 7, 0, 0), (7054, 1, 0, 0, 4095), (7056, 0, 2113, 0, 0),
+  (7058, 0, 7, 0, 0), (7060, 0, 23, 0, 0), (7062, 1, 0, 0, 4100), (7064, 0, 7, 0, 0),
+  (7066, 0, 17, 0, 0), (7068, 0, 113, 0, 0), (7070, 0, 7, 0, 0), (7072, 1, 0, 0, 4106),
+  (7074, 0, 127, 0, 0), (7076, 0, 7, 0, 0), (7078, 0, 18047, 0, 0), (7080, 0, 89, 0, 0),
+  (7082, 0, 7, 0, 0), (7084, 1, 0, 0, 4113), (7086, 0, 8369, 0, 0), (7088, 0, 7, 0, 0),
+  (7090, 0, 137, 0, 0), (7092, 0, 223, 0, 0), (7094, 0, 7, 0, 0), (7096, 0, 103, 0, 0),
+  (7098, 0, 17, 0, 0), (7100, 0, 7, 0, 0), (7102, 0, 328177, 0, 0), (7104, 0, 23, 0, 0),
+  (7106, 0, 7, 0, 0), (7108, 0, 79, 0, 0), (7110, 0, 96497, 0, 0), (7112, 0, 7, 0, 0),
+  (7114, 0, 17, 0, 0), (7116, 0, 127, 0, 0), (7118, 0, 7, 0, 0), (7120, 0, 73, 0, 0),
+  (7122, 0, 1764071, 0, 0), (7124, 0, 7, 0, 0), (7126, 0, 23, 0, 0), (7128, 0, 7607, 0, 0),
+  (7130, 0, 7, 0, 0), (7132, 0, 4932079, 0, 0), (7134, 1, 0, 0, 4142), (7136, 0, 7, 0, 0),
+  (7138, 1, 0, 0, 4144), (7140, 0, 2687, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows51_ok : widthRows51.all checkRow = true := by
+  decide +kernel
+
+private def widthRows52 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7142, 0, 7, 0, 0), (7144, 0, 1433, 0, 0), (7146, 0, 17, 0, 0), (7148, 0, 7, 0, 0),
+  (7150, 1, 0, 0, 4151), (7152, 1, 0, 0, 4152), (7154, 0, 7, 0, 0), (7156, 1, 0, 0, 4155),
+  (7158, 0, 47, 0, 0), (7160, 0, 7, 0, 0), (7162, 0, 17, 0, 0), (7164, 0, 1837009, 0, 0),
+  (7166, 0, 7, 0, 0), (7168, 0, 89, 0, 0), (7170, 0, 23, 0, 0), (7172, 0, 7, 0, 0),
+  (7174, 1, 0, 0, 4165), (7176, 1, 0, 0, 4166), (7178, 0, 7, 0, 0), (7180, 0, 113, 0, 0),
+  (7182, 0, 983, 0, 0), (7184, 0, 7, 0, 0), (7186, 0, 79, 0, 0), (7188, 1, 0, 0, 4173),
+  (7190, 0, 7, 0, 0), (7192, 0, 23, 0, 0), (7194, 0, 17, 0, 0), (7196, 0, 7, 0, 0),
+  (7198, 0, 103, 0, 0), (7200, 0, 127, 0, 0), (7202, 0, 7, 0, 0), (7204, 0, 47, 0, 0),
+  (7206, 1, 0, 0, 4184), (7208, 0, 7, 0, 0), (7210, 0, 17, 0, 0), (7212, 0, 89, 0, 0),
+  (7214, 0, 7, 0, 0), (7216, 1, 0, 0, 4190), (7218, 1, 0, 0, 4191), (7220, 0, 7, 0, 0),
+  (7222, 1, 0, 0, 4193), (7224, 1, 0, 0, 4194), (7226, 0, 7, 0, 0), (7228, 0, 887, 0, 0),
+  (7230, 0, 4751, 0, 0), (7232, 0, 7, 0, 0), (7234, 1, 0, 0, 4200), (7236, 0, 23, 0, 0),
+  (7238, 0, 7, 0, 0), (7240, 0, 3015847, 0, 0), (7242, 0, 17, 0, 0), (7244, 0, 7, 0, 0),
+  (7246, 0, 917689, 0, 0), (7248, 0, 7316719, 0, 0), (7250, 0, 7, 0, 0), (7252, 0, 6590039, 0, 0),
+  (7254, 1, 0, 0, 4212), (7256, 0, 7, 0, 0), (7258, 0, 17, 0, 0), (7260, 0, 599, 0, 0),
+  (7262, 0, 7, 0, 0), (7264, 0, 73, 0, 0), (7266, 0, 433, 0, 0), (7268, 0, 7, 0, 0),
+  (7270, 1, 0, 0, 4221), (7272, 0, 562417, 0, 0), (7274, 0, 7, 0, 0), (7276, 0, 46993, 0, 0),
+  (7278, 1, 0, 0, 4225), (7280, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows52_ok : widthRows52.all checkRow = true := by
+  decide +kernel
+
+private def widthRows53 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7282, 0, 1423, 0, 0), (7284, 0, 127, 0, 0), (7286, 0, 7, 0, 0), (7288, 0, 1416769, 0, 0),
+  (7290, 0, 17, 0, 0), (7292, 0, 7, 0, 0), (7294, 1, 0, 0, 4235), (7296, 0, 47, 0, 0),
+  (7298, 0, 7, 0, 0), (7300, 0, 89, 0, 0), (7302, 0, 23, 0, 0), (7304, 0, 7, 0, 0),
+  (7306, 0, 17, 0, 0), (7308, 1, 0, 0, 4243), (7310, 0, 7, 0, 0), (7312, 1, 0, 0, 4245),
+  (7314, 0, 223, 0, 0), (7316, 0, 7, 0, 0), (7318, 0, 457, 0, 0), (7320, 1, 0, 0, 4250),
+  (7322, 0, 7, 0, 0), (7324, 0, 23, 0, 0), (7326, 0, 127, 0, 0), (7328, 0, 7, 0, 0),
+  (7330, 1, 0, 0, 4256), (7332, 1, 0, 0, 4257), (7334, 0, 7, 0, 0), (7336, 0, 73, 0, 0),
+  (7338, 0, 17, 0, 0), (7340, 0, 7, 0, 0), (7342, 0, 47, 0, 0), (7344, 0, 89, 0, 0),
+  (7346, 0, 7, 0, 0), (7348, 1, 0, 0, 4266), (7350, 0, 439, 0, 0), (7352, 0, 7, 0, 0),
+  (7354, 0, 17, 0, 0), (7356, 0, 2663, 0, 0), (7358, 0, 7, 0, 0), (7360, 1, 0, 0, 4273),
+  (7362, 0, 137, 0, 0), (7364, 0, 7, 0, 0), (7366, 0, 2791, 0, 0), (7368, 0, 23, 0, 0),
+  (7370, 0, 7, 0, 0), (7372, 0, 2978401, 0, 0), (7374, 0, 6089, 0, 0), (7376, 0, 7, 0, 0),
+  (7378, 1, 0, 0, 4284), (7380, 1, 0, 0, 4285), (7382, 0, 7, 0, 0), (7384, 0, 1879, 0, 0),
+  (7386, 0, 17, 0, 0), (7388, 0, 7, 0, 0), (7390, 0, 23, 0, 0), (7392, 1, 0, 0, 4292),
+  (7394, 0, 7, 0, 0), (7396, 0, 482663, 0, 0), (7398, 1, 0, 0, 4295), (7400, 0, 7, 0, 0),
+  (7402, 0, 17, 0, 0), (7404, 0, 113, 0, 0), (7406, 0, 7, 0, 0), (7408, 0, 73, 0, 0),
+  (7410, 0, 127, 0, 0), (7412, 0, 7, 0, 0), (7414, 1, 0, 0, 4304), (7416, 0, 1217, 0, 0),
+  (7418, 0, 7, 0, 0), (7420, 0, 79, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows53_ok : widthRows53.all checkRow = true := by
+  decide +kernel
+
+private def widthRows54 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7422, 0, 191441, 0, 0), (7424, 0, 7, 0, 0), (7426, 0, 3049, 0, 0), (7428, 1, 0, 0, 4313),
+  (7430, 0, 7, 0, 0), (7432, 0, 89, 0, 0), (7434, 0, 17, 0, 0), (7436, 0, 7, 0, 0),
+  (7438, 1, 0, 0, 4318), (7440, 0, 18127, 0, 0), (7442, 0, 7, 0, 0), (7444, 0, 13327, 0, 0),
+  (7446, 0, 281, 0, 0), (7448, 0, 7, 0, 0), (7450, 0, 17, 0, 0), (7452, 0, 127, 0, 0),
+  (7454, 0, 7, 0, 0), (7456, 0, 23, 0, 0), (7458, 0, 5519, 0, 0), (7460, 0, 7, 0, 0),
+  (7462, 0, 254279, 0, 0), (7464, 0, 743, 0, 0), (7466, 0, 7, 0, 0), (7468, 0, 23447, 0, 0),
+  (7470, 0, 457, 0, 0), (7472, 0, 7, 0, 0), (7474, 0, 64439, 0, 0), (7476, 0, 89, 0, 0),
+  (7478, 0, 7, 0, 0), (7480, 0, 47, 0, 0), (7482, 0, 17, 0, 0), (7484, 0, 7, 0, 0),
+  (7486, 0, 36919, 0, 0), (7488, 0, 1471, 0, 0), (7490, 0, 7, 0, 0), (7492, 0, 1249, 0, 0),
+  (7494, 0, 127, 0, 0), (7496, 0, 7, 0, 0), (7498, 0, 17, 0, 0), (7500, 0, 23, 0, 0),
+  (7502, 0, 7, 0, 0), (7504, 0, 103, 0, 0), (7506, 0, 383, 0, 0), (7508, 0, 7, 0, 0),
+  (7510, 0, 463, 0, 0), (7512, 1, 0, 0, 4361), (7514, 0, 7, 0, 0), (7516, 0, 113, 0, 0),
+  (7518, 1, 0, 0, 4365), (7520, 0, 7, 0, 0), (7522, 0, 23, 0, 0), (7524, 0, 1103, 0, 0),
+  (7526, 0, 7, 0, 0), (7528, 0, 282103, 0, 0), (7530, 0, 17, 0, 0), (7532, 0, 7, 0, 0),
+  (7534, 1, 0, 0, 4374), (7536, 0, 127, 0, 0), (7538, 0, 7, 0, 0), (7540, 0, 27751, 0, 0),
+  (7542, 0, 1367393, 0, 0), (7544, 0, 7, 0, 0), (7546, 0, 17, 0, 0), (7548, 1, 0, 0, 4382),
+  (7550, 0, 7, 0, 0), (7552, 0, 73, 0, 0), (7554, 0, 153319, 0, 0), (7556, 0, 7, 0, 0),
+  (7558, 0, 4409, 0, 0), (7560, 1, 0, 0, 4389)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows54_ok : widthRows54.all checkRow = true := by
+  decide +kernel
+
+private def widthRows55 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7562, 0, 7, 0, 0), (7564, 0, 89, 0, 0), (7566, 0, 23, 0, 0), (7568, 0, 7, 0, 0),
+  (7570, 1, 0, 0, 4395), (7572, 0, 47, 0, 0), (7574, 0, 7, 0, 0), (7576, 0, 79, 0, 0),
+  (7578, 0, 17, 0, 0), (7580, 0, 7, 0, 0), (7582, 0, 17977, 0, 0), (7584, 0, 8338103, 0, 0),
+  (7586, 0, 7, 0, 0), (7588, 0, 23, 0, 0), (7590, 1, 0, 0, 4407), (7592, 0, 7, 0, 0),
+  (7594, 0, 17, 0, 0), (7596, 0, 167, 0, 0), (7598, 0, 7, 0, 0), (7600, 0, 239, 0, 0),
+  (7602, 0, 3271, 0, 0), (7604, 0, 7, 0, 0), (7606, 0, 103, 0, 0), (7608, 0, 89, 0, 0),
+  (7610, 0, 7, 0, 0), (7612, 0, 373903, 0, 0), (7614, 0, 1082023, 0, 0), (7616, 0, 7, 0, 0),
+  (7618, 0, 47, 0, 0), (7620, 0, 127, 0, 0), (7622, 0, 7, 0, 0), (7624, 0, 73, 0, 0),
+  (7626, 0, 17, 0, 0), (7628, 0, 7, 0, 0), (7630, 0, 21601, 0, 0), (7632, 0, 23, 0, 0),
+  (7634, 0, 7, 0, 0), (7636, 1, 0, 0, 4433), (7638, 1, 0, 0, 4434), (7640, 0, 7, 0, 0),
+  (7642, 0, 17, 0, 0), (7644, 0, 3343, 0, 0), (7646, 0, 7, 0, 0), (7648, 1, 0, 0, 4440),
+  (7650, 0, 1657, 0, 0), (7652, 0, 7, 0, 0), (7654, 0, 23, 0, 0), (7656, 0, 479, 0, 0),
+  (7658, 0, 7, 0, 0), (7660, 0, 3217, 0, 0), (7662, 0, 127, 0, 0), (7664, 0, 7, 0, 0),
+  (7666, 0, 4583, 0, 0), (7668, 0, 7121, 0, 0), (7670, 0, 7, 0, 0), (7672, 0, 881, 0, 0),
+  (7674, 0, 17, 0, 0), (7676, 0, 7, 0, 0), (7678, 0, 2777, 0, 0), (7680, 1, 0, 0, 4459),
+  (7682, 0, 7, 0, 0), (7684, 0, 41729, 0, 0), (7686, 0, 2930849, 0, 0), (7688, 0, 7, 0, 0),
+  (7690, 0, 17, 0, 0), (7692, 0, 2383, 0, 0), (7694, 0, 7, 0, 0), (7696, 0, 73, 0, 0),
+  (7698, 0, 23, 0, 0), (7700, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows55_ok : widthRows55.all checkRow = true := by
+  decide +kernel
+
+private def widthRows56 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7702, 0, 218087, 0, 0), (7704, 0, 127, 0, 0), (7706, 0, 7, 0, 0), (7708, 0, 103, 0, 0),
+  (7710, 0, 47, 0, 0), (7712, 0, 7, 0, 0), (7714, 0, 4679, 0, 0), (7716, 1, 0, 0, 4480),
+  (7718, 0, 7, 0, 0), (7720, 0, 23, 0, 0), (7722, 0, 17, 0, 0), (7724, 0, 7, 0, 0),
+  (7726, 0, 281, 0, 0), (7728, 0, 2657, 0, 0), (7730, 0, 7, 0, 0), (7732, 0, 79, 0, 0),
+  (7734, 1, 0, 0, 4490), (7736, 0, 7, 0, 0), (7738, 0, 17, 0, 0), (7740, 0, 89, 0, 0),
+  (7742, 0, 7, 0, 0), (7744, 0, 751, 0, 0), (7746, 0, 127, 0, 0), (7748, 0, 7, 0, 0),
+  (7750, 1, 0, 0, 4499), (7752, 1, 0, 0, 4501), (7754, 0, 7, 0, 0), (7756, 0, 47, 0, 0),
+  (7758, 0, 223, 0, 0), (7760, 0, 7, 0, 0), (7762, 0, 167, 0, 0), (7764, 0, 23, 0, 0),
+  (7766, 0, 7, 0, 0), (7768, 0, 73, 0, 0), (7770, 0, 17, 0, 0), (7772, 0, 7, 0, 0),
+  (7774, 0, 457, 0, 0), (7776, 1, 0, 0, 4515), (7778, 0, 7, 0, 0), (7780, 0, 103049, 0, 0),
+  (7782, 0, 1721767, 0, 0), (7784, 0, 7, 0, 0), (7786, 0, 17, 0, 0), (7788, 0, 127, 0, 0),
+  (7790, 0, 7, 0, 0), (7792, 1, 0, 0, 4524), (7794, 1, 0, 0, 4525), (7796, 0, 7, 0, 0),
+  (7798, 0, 99367, 0, 0), (7800, 0, 2351, 0, 0), (7802, 0, 7, 0, 0), (7804, 1, 0, 0, 4531),
+  (7806, 1, 0, 0, 4532), (7808, 0, 7, 0, 0), (7810, 0, 79, 0, 0), (7812, 1, 0, 0, 4535),
+  (7814, 0, 7, 0, 0), (7816, 1, 0, 0, 4538), (7818, 0, 17, 0, 0), (7820, 0, 7, 0, 0),
+  (7822, 0, 10103, 0, 0), (7824, 0, 1779983, 0, 0), (7826, 0, 7, 0, 0), (7828, 0, 89, 0, 0),
+  (7830, 0, 23, 0, 0), (7832, 0, 7, 0, 0), (7834, 0, 17, 0, 0), (7836, 1, 0, 0, 4549),
+  (7838, 0, 7, 0, 0), (7840, 0, 73, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows56_ok : widthRows56.all checkRow = true := by
+  decide +kernel
+
+private def widthRows57 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7842, 0, 1261943, 0, 0), (7844, 0, 7, 0, 0), (7846, 1, 0, 0, 4555), (7848, 0, 47, 0, 0),
+  (7850, 0, 7, 0, 0), (7852, 0, 23, 0, 0), (7854, 0, 977, 0, 0), (7856, 0, 7, 0, 0),
+  (7858, 0, 599, 0, 0), (7860, 0, 4217, 0, 0), (7862, 0, 7, 0, 0), (7864, 0, 2543, 0, 0),
+  (7866, 0, 17, 0, 0), (7868, 0, 7, 0, 0), (7870, 0, 1797463, 0, 0), (7872, 0, 89, 0, 0),
+  (7874, 0, 7, 0, 0), (7876, 0, 323471, 0, 0), (7878, 0, 311, 0, 0), (7880, 0, 7, 0, 0),
+  (7882, 0, 17, 0, 0), (7884, 1, 0, 0, 4577), (7886, 0, 7, 0, 0), (7888, 0, 79, 0, 0),
+  (7890, 1, 0, 0, 4581), (7892, 0, 7, 0, 0), (7894, 0, 47, 0, 0), (7896, 0, 23, 0, 0),
+  (7898, 0, 7, 0, 0), (7900, 0, 25703, 0, 0), (7902, 0, 2671, 0, 0), (7904, 0, 7, 0, 0),
+  (7906, 0, 137, 0, 0), (7908, 0, 6791, 0, 0), (7910, 0, 7, 0, 0), (7912, 0, 73, 0, 0),
+  (7914, 0, 17, 0, 0), (7916, 0, 7, 0, 0), (7918, 0, 23, 0, 0), (7920, 0, 21647, 0, 0),
+  (7922, 0, 7, 0, 0), (7924, 0, 3583, 0, 0), (7926, 0, 457, 0, 0), (7928, 0, 7, 0, 0),
+  (7930, 0, 17, 0, 0), (7932, 0, 263, 0, 0), (7934, 0, 7, 0, 0), (7936, 0, 1231, 0, 0),
+  (7938, 0, 1697, 0, 0), (7940, 0, 7, 0, 0), (7942, 1, 0, 0, 4611), (7944, 1, 0, 0, 4612),
+  (7946, 0, 7, 0, 0), (7948, 0, 13804529, 0, 0), (7950, 0, 1523503, 0, 0), (7952, 0, 7, 0, 0),
+  (7954, 0, 1201, 0, 0), (7956, 0, 127, 0, 0), (7958, 0, 7, 0, 0), (7960, 0, 89, 0, 0),
+  (7962, 0, 17, 0, 0), (7964, 0, 7, 0, 0), (7966, 0, 79, 0, 0), (7968, 1, 0, 0, 4626),
+  (7970, 0, 7, 0, 0), (7972, 0, 463, 0, 0), (7974, 1, 0, 0, 4630), (7976, 0, 7, 0, 0),
+  (7978, 0, 17, 0, 0), (7980, 0, 223, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows57_ok : widthRows57.all checkRow = true := by
+  decide +kernel
+
+private def widthRows58 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (7982, 0, 7, 0, 0), (7984, 0, 23, 0, 0), (7986, 0, 47, 0, 0), (7988, 0, 7, 0, 0),
+  (7990, 0, 2647, 0, 0), (7992, 1, 0, 0, 4640), (7994, 0, 7, 0, 0), (7996, 0, 7583, 0, 0),
+  (7998, 0, 127, 0, 0), (8000, 0, 7, 0, 0), (8002, 1, 0, 0, 4646), (8004, 0, 89, 0, 0),
+  (8006, 0, 7, 0, 0), (8008, 1, 0, 0, 4649), (8010, 0, 17, 0, 0), (8012, 0, 7, 0, 0),
+  (8014, 0, 103, 0, 0), (8016, 0, 1319, 0, 0), (8018, 0, 7, 0, 0), (8020, 1, 0, 0, 4656),
+  (8022, 0, 359, 0, 0), (8024, 0, 7, 0, 0), (8026, 0, 17, 0, 0), (8028, 0, 23, 0, 0),
+  (8030, 0, 7, 0, 0), (8032, 0, 47, 0, 0), (8034, 0, 2017, 0, 0), (8036, 0, 7, 0, 0),
+  (8038, 1, 0, 0, 4667), (8040, 0, 127, 0, 0), (8042, 0, 7, 0, 0), (8044, 0, 79, 0, 0),
+  (8046, 1, 0, 0, 4671), (8048, 0, 7, 0, 0), (8050, 0, 23, 0, 0), (8052, 0, 17383, 0, 0),
+  (8054, 0, 7, 0, 0), (8056, 0, 73, 0, 0), (8058, 0, 17, 0, 0), (8060, 0, 7, 0, 0),
+  (8062, 1, 0, 0, 4681), (8064, 0, 719, 0, 0), (8066, 0, 7, 0, 0), (8068, 0, 79889, 0, 0),
+  (8070, 0, 172687, 0, 0), (8072, 0, 7, 0, 0), (8074, 0, 17, 0, 0), (8076, 0, 113, 0, 0),
+  (8078, 0, 7, 0, 0), (8080, 0, 911, 0, 0), (8082, 0, 127, 0, 0), (8084, 0, 7, 0, 0),
+  (8086, 0, 123583, 0, 0), (8088, 1, 0, 0, 4696), (8090, 0, 7, 0, 0), (8092, 0, 89, 0, 0),
+  (8094, 0, 23, 0, 0), (8096, 0, 7, 0, 0), (8098, 1, 0, 0, 4701), (8100, 0, 2393, 0, 0),
+  (8102, 0, 7, 0, 0), (8104, 0, 1721, 0, 0), (8106, 0, 17, 0, 0), (8108, 0, 7, 0, 0),
+  (8110, 0, 40009, 0, 0), (8112, 0, 257, 0, 0), (8114, 0, 7, 0, 0), (8116, 0, 23, 0, 0),
+  (8118, 1, 0, 0, 4713), (8120, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows58_ok : widthRows58.all checkRow = true := by
+  decide +kernel
+
+private def widthRows59 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (8122, 0, 17, 0, 0), (8124, 0, 47, 0, 0), (8126, 0, 7, 0, 0), (8128, 0, 73, 0, 0),
+  (8130, 0, 433, 0, 0), (8132, 0, 7, 0, 0), (8134, 0, 479, 0, 0), (8136, 0, 89, 0, 0),
+  (8138, 0, 7, 0, 0), (8140, 0, 35527, 0, 0), (8142, 0, 184511, 0, 0), (8144, 0, 7, 0, 0),
+  (8146, 0, 281, 0, 0), (8148, 0, 2143, 0, 0), (8150, 0, 7, 0, 0), (8152, 0, 1511, 0, 0),
+  (8154, 0, 17, 0, 0), (8156, 0, 7, 0, 0), (8158, 0, 133153, 0, 0), (8160, 0, 23, 0, 0),
+  (8162, 0, 7, 0, 0), (8164, 0, 983, 0, 0), (8166, 0, 127, 0, 0), (8168, 0, 7, 0, 0),
+  (8170, 0, 17, 0, 0), (8172, 0, 3823, 0, 0), (8174, 0, 7, 0, 0), (8176, 1, 0, 0, 4747),
+  (8178, 0, 137, 0, 0), (8180, 0, 7, 0, 0), (8182, 0, 23, 0, 0), (8184, 0, 545617, 0, 0),
+  (8186, 0, 7, 0, 0), (8188, 0, 113, 0, 0), (8190, 0, 40841, 0, 0), (8192, 0, 7, 0, 0),
+  (8194, 0, 263, 0, 0), (8196, 1, 0, 0, 4758), (8198, 0, 7, 0, 0), (8200, 0, 73, 0, 0),
+  (8202, 0, 17, 0, 0), (8204, 0, 7, 0, 0), (8206, 0, 743, 0, 0), (8208, 0, 127, 0, 0),
+  (8210, 0, 7, 0, 0), (8212, 0, 617, 0, 0), (8214, 0, 57601, 0, 0), (8216, 0, 7, 0, 0),
+  (8218, 0, 17, 0, 0), (8220, 1, 0, 0, 4772), (8222, 0, 7, 0, 0), (8224, 0, 89, 0, 0),
+  (8226, 0, 23, 0, 0), (8228, 0, 7, 0, 0), (8230, 0, 457, 0, 0), (8232, 0, 71089, 0, 0),
+  (8234, 0, 7, 0, 0), (8236, 1, 0, 0, 4782), (8238, 1, 0, 0, 4783), (8240, 0, 7, 0, 0),
+  (8242, 1, 0, 0, 4785), (8244, 0, 41233, 0, 0), (8246, 0, 7, 0, 0), (8248, 0, 23, 0, 0),
+  (8250, 0, 17, 0, 0), (8252, 0, 7, 0, 0), (8254, 0, 4903, 0, 0), (8256, 0, 919, 0, 0),
+  (8258, 0, 7, 0, 0), (8260, 0, 167, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows59_ok : widthRows59.all checkRow = true := by
+  decide +kernel
+
+private def widthRows60 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (8262, 0, 47, 0, 0), (8264, 0, 7, 0, 0), (8266, 0, 17, 0, 0), (8268, 0, 89, 0, 0),
+  (8270, 0, 7, 0, 0), (8272, 0, 73, 0, 0), (8274, 0, 76673, 0, 0), (8276, 0, 7, 0, 0),
+  (8278, 0, 79, 0, 0), (8280, 0, 431, 0, 0), (8282, 0, 7, 0, 0), (8284, 0, 207593, 0, 0),
+  (8286, 0, 281, 0, 0), (8288, 0, 7, 0, 0), (8290, 0, 51479, 0, 0), (8292, 0, 23, 0, 0),
+  (8294, 0, 7, 0, 0), (8296, 0, 2791, 0, 0), (8298, 0, 17, 0, 0), (8300, 0, 7, 0, 0),
+  (8302, 0, 953, 0, 0), (8304, 0, 4132511, 0, 0), (8306, 0, 7, 0, 0), (8308, 0, 47, 0, 0),
+  (8310, 1, 0, 0, 4825), (8312, 0, 7, 0, 0), (8314, 0, 17, 0, 0), (8316, 0, 5566111, 0, 0),
+  (8318, 0, 7, 0, 0), (8320, 0, 103, 0, 0), (8322, 0, 147673, 0, 0), (8324, 0, 7, 0, 0),
+  (8326, 0, 7537, 0, 0), (8328, 1, 0, 0, 4835), (8330, 0, 7, 0, 0), (8332, 0, 503, 0, 0),
+  (8334, 0, 127, 0, 0), (8336, 0, 7, 0, 0), (8338, 1, 0, 0, 4841), (8340, 1, 0, 0, 4842),
+  (8342, 0, 7, 0, 0), (8344, 0, 73, 0, 0), (8346, 0, 17, 0, 0), (8348, 0, 7, 0, 0),
+  (8350, 0, 2751041, 0, 0), (8352, 1, 0, 0, 4849), (8354, 0, 7, 0, 0), (8356, 0, 79, 0, 0),
+  (8358, 0, 23, 0, 0), (8360, 0, 7, 0, 0), (8362, 0, 17, 0, 0), (8364, 0, 2577313, 0, 0),
+  (8366, 0, 7, 0, 0), (8368, 0, 257, 0, 0), (8370, 1, 0, 0, 4859), (8372, 0, 7, 0, 0),
+  (8374, 1, 0, 0, 4862), (8376, 0, 127, 0, 0), (8378, 0, 7, 0, 0), (8380, 0, 23, 0, 0),
+  (8382, 0, 457, 0, 0), (8384, 0, 7, 0, 0), (8386, 1, 0, 0, 4869), (8388, 1, 0, 0, 4870),
+  (8390, 0, 7, 0, 0), (8392, 0, 2711, 0, 0), (8394, 0, 17, 0, 0), (8396, 0, 7, 0, 0),
+  (8398, 1, 0, 0, 4876), (8400, 0, 47, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows60_ok : widthRows60.all checkRow = true := by
+  decide +kernel
+
+private def widthRows61 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (8402, 0, 7, 0, 0), (8404, 0, 2273, 0, 0), (8406, 0, 3753929, 0, 0), (8408, 0, 7, 0, 0),
+  (8410, 0, 17, 0, 0), (8412, 0, 113, 0, 0), (8414, 0, 7, 0, 0), (8416, 0, 73, 0, 0),
+  (8418, 0, 127, 0, 0), (8420, 0, 7, 0, 0), (8422, 0, 103, 0, 0), (8424, 0, 23, 0, 0),
+  (8426, 0, 7, 0, 0), (8428, 0, 1753, 0, 0), (8430, 1, 0, 0, 4894), (8432, 0, 7, 0, 0),
+  (8434, 0, 79, 0, 0), (8436, 0, 4973071, 0, 0), (8438, 0, 7, 0, 0), (8440, 1, 0, 0, 4900),
+  (8442, 0, 17, 0, 0), (8444, 0, 7, 0, 0), (8446, 0, 23, 0, 0), (8448, 1, 0, 0, 4905),
+  (8450, 0, 7, 0, 0), (8452, 0, 1359647, 0, 0), (8454, 1, 0, 0, 4908), (8456, 0, 7, 0, 0),
+  (8458, 0, 17, 0, 0), (8460, 0, 127, 0, 0), (8462, 0, 7, 0, 0), (8464, 1, 0, 0, 4914),
+  (8466, 1, 0, 0, 4915), (8468, 0, 7, 0, 0), (8470, 0, 839, 0, 0), (8472, 1, 0, 0, 4919),
+  (8474, 0, 7, 0, 0), (8476, 1, 0, 0, 4921), (8478, 0, 6151, 0, 0), (8480, 0, 7, 0, 0),
+  (8482, 0, 25391, 0, 0), (8484, 1, 0, 0, 4926), (8486, 0, 7, 0, 0), (8488, 0, 73, 0, 0),
+  (8490, 0, 17, 0, 0), (8492, 0, 7, 0, 0), (8494, 0, 751, 0, 0), (8496, 0, 3407, 0, 0),
+  (8498, 0, 7, 0, 0), (8500, 1, 0, 0, 4935), (8502, 0, 127, 0, 0), (8504, 0, 7, 0, 0),
+  (8506, 0, 17, 0, 0), (8508, 1, 0, 0, 4939), (8510, 0, 7, 0, 0), (8512, 0, 23, 0, 0),
+  (8514, 1, 0, 0, 4943), (8516, 0, 7, 0, 0), (8518, 0, 70487, 0, 0), (8520, 1, 0, 0, 4946),
+  (8522, 0, 7, 0, 0), (8524, 0, 103, 0, 0), (8526, 0, 3191, 0, 0), (8528, 0, 7, 0, 0),
+  (8530, 1, 0, 0, 4952), (8532, 0, 89, 0, 0), (8534, 0, 7, 0, 0), (8536, 1, 0, 0, 4956),
+  (8538, 0, 17, 0, 0), (8540, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows61_ok : widthRows61.all checkRow = true := by
+  decide +kernel
+
+private def widthRows62 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (8542, 0, 8374153, 0, 0), (8544, 0, 127, 0, 0), (8546, 0, 7, 0, 0), (8548, 1, 0, 0, 4963),
+  (8550, 1, 0, 0, 4964), (8552, 0, 7, 0, 0), (8554, 0, 17, 0, 0), (8556, 0, 23, 0, 0),
+  (8558, 0, 7, 0, 0), (8560, 0, 73, 0, 0), (8562, 0, 433, 0, 0), (8564, 0, 7, 0, 0),
+  (8566, 0, 281, 0, 0), (8568, 0, 5685529, 0, 0), (8570, 0, 7, 0, 0), (8572, 0, 4657, 0, 0),
+  (8574, 0, 11551, 0, 0), (8576, 0, 7, 0, 0), (8578, 0, 23, 0, 0), (8580, 0, 190657, 0, 0),
+  (8582, 0, 7, 0, 0), (8584, 0, 47, 0, 0), (8586, 0, 17, 0, 0), (8588, 0, 7, 0, 0),
+  (8590, 0, 79, 0, 0), (8592, 0, 167, 0, 0), (8594, 0, 7, 0, 0), (8596, 0, 11527, 0, 0),
+  (8598, 1, 0, 0, 4992), (8600, 0, 7, 0, 0), (8602, 0, 17, 0, 0), (8604, 0, 4153, 0, 0),
+  (8606, 0, 7, 0, 0), (8608, 1, 0, 0, 4998), (8610, 1, 0, 0, 4999), (8612, 0, 7, 0, 0),
+  (8614, 0, 11053433, 0, 0), (8616, 0, 446863, 0, 0), (8618, 0, 7, 0, 0), (8620, 0, 89, 0, 0),
+  (8622, 0, 23, 0, 0), (8624, 0, 7, 0, 0), (8626, 0, 103, 0, 0), (8628, 0, 127, 0, 0),
+  (8630, 0, 7, 0, 0), (8632, 0, 73, 0, 0), (8634, 0, 17, 0, 0), (8636, 0, 7, 0, 0),
+  (8638, 0, 16217, 0, 0), (8640, 1, 0, 0, 5016), (8642, 0, 7, 0, 0), (8644, 0, 23, 0, 0),
+  (8646, 0, 223, 0, 0), (8648, 0, 7, 0, 0), (8650, 0, 17, 0, 0), (8652, 0, 383, 0, 0),
+  (8654, 0, 7, 0, 0), (8656, 1, 0, 0, 5025), (8658, 1, 0, 0, 5027), (8660, 0, 7, 0, 0),
+  (8662, 0, 4801, 0, 0), (8664, 0, 89, 0, 0), (8666, 0, 7, 0, 0), (8668, 0, 79, 0, 0),
+  (8670, 0, 127, 0, 0), (8672, 0, 7, 0, 0), (8674, 1, 0, 0, 5036), (8676, 0, 47, 0, 0),
+  (8678, 0, 7, 0, 0), (8680, 0, 19249, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows62_ok : widthRows62.all checkRow = true := by
+  decide +kernel
+
+private def widthRows63 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (8682, 0, 17, 0, 0), (8684, 0, 7, 0, 0), (8686, 0, 457, 0, 0), (8688, 0, 23, 0, 0),
+  (8690, 0, 7, 0, 0), (8692, 1, 0, 0, 5046), (8694, 0, 3617, 0, 0), (8696, 0, 7, 0, 0),
+  (8698, 0, 17, 0, 0), (8700, 1, 0, 0, 5051), (8702, 0, 7, 0, 0), (8704, 0, 73, 0, 0),
+  (8706, 0, 281, 0, 0), (8708, 0, 7, 0, 0), (8710, 0, 23, 0, 0), (8712, 0, 127, 0, 0),
+  (8714, 0, 7, 0, 0), (8716, 1, 0, 0, 5060), (8718, 0, 263, 0, 0), (8720, 0, 7, 0, 0),
+  (8722, 0, 47, 0, 0), (8724, 1, 0, 0, 5065), (8726, 0, 7, 0, 0), (8728, 0, 103, 0, 0),
+  (8730, 0, 17, 0, 0), (8732, 0, 7, 0, 0), (8734, 1, 0, 0, 5071), (8736, 1, 0, 0, 5072),
+  (8738, 0, 7, 0, 0), (8740, 0, 1249, 0, 0), (8742, 0, 1999, 0, 0), (8744, 0, 7, 0, 0),
+  (8746, 0, 17, 0, 0), (8748, 0, 113, 0, 0), (8750, 0, 7, 0, 0), (8752, 0, 89, 0, 0),
+  (8754, 0, 23, 0, 0), (8756, 0, 7, 0, 0), (8758, 0, 167, 0, 0), (8760, 1, 0, 0, 5086),
+  (8762, 0, 7, 0, 0), (8764, 1, 0, 0, 5088), (8766, 0, 69473, 0, 0), (8768, 0, 7, 0, 0),
+  (8770, 0, 9751879, 0, 0), (8772, 1, 0, 0, 5093), (8774, 0, 7, 0, 0), (8776, 0, 23, 0, 0),
+  (8778, 0, 17, 0, 0), (8780, 0, 7, 0, 0), (8782, 0, 719, 0, 0), (8784, 0, 1151, 0, 0),
+  (8786, 0, 7, 0, 0), (8788, 0, 3023, 0, 0), (8790, 0, 239, 0, 0), (8792, 0, 7, 0, 0),
+  (8794, 0, 17, 0, 0), (8796, 0, 89, 0, 0), (8798, 0, 7, 0, 0), (8800, 0, 9007, 0, 0),
+  (8802, 1, 0, 0, 5110), (8804, 0, 7, 0, 0), (8806, 1, 0, 0, 5112), (8808, 0, 311, 0, 0),
+  (8810, 0, 7, 0, 0), (8812, 0, 353, 0, 0), (8814, 0, 47, 0, 0), (8816, 0, 7, 0, 0),
+  (8818, 0, 2470463, 0, 0), (8820, 0, 23, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows63_ok : widthRows63.all checkRow = true := by
+  decide +kernel
+
+private def widthRows64 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (8822, 0, 7, 0, 0), (8824, 0, 79, 0, 0), (8826, 0, 17, 0, 0), (8828, 0, 7, 0, 0),
+  (8830, 0, 103, 0, 0), (8832, 1, 0, 0, 5128), (8834, 0, 7, 0, 0), (8836, 1, 0, 0, 5130),
+  (8838, 0, 127, 0, 0), (8840, 0, 7, 0, 0), (8842, 0, 17, 0, 0), (8844, 0, 3833, 0, 0),
+  (8846, 0, 7, 0, 0), (8848, 0, 73, 0, 0), (8850, 1, 0, 0, 5138), (8852, 0, 7, 0, 0),
+  (8854, 0, 15497, 0, 0), (8856, 1, 0, 0, 5141), (8858, 0, 7, 0, 0), (8860, 0, 47, 0, 0),
+  (8862, 0, 4289, 0, 0), (8864, 0, 7, 0, 0), (8866, 0, 410119, 0, 0), (8868, 0, 223, 0, 0),
+  (8870, 0, 7, 0, 0), (8872, 1, 0, 0, 5151), (8874, 0, 17, 0, 0), (8876, 0, 7, 0, 0),
+  (8878, 1, 0, 0, 5154), (8880, 0, 127, 0, 0), (8882, 0, 7, 0, 0), (8884, 0, 89, 0, 0),
+  (8886, 0, 23, 0, 0), (8888, 0, 7, 0, 0), (8890, 0, 17, 0, 0), (8892, 1, 0, 0, 5162),
+  (8894, 0, 7, 0, 0), (8896, 0, 463, 0, 0), (8898, 0, 1399, 0, 0), (8900, 0, 7, 0, 0),
+  (8902, 0, 79, 0, 0), (8904, 1, 0, 0, 5169), (8906, 0, 7, 0, 0), (8908, 0, 23, 0, 0),
+  (8910, 1, 0, 0, 5173), (8912, 0, 7, 0, 0), (8914, 1, 0, 0, 5175), (8916, 0, 4049, 0, 0),
+  (8918, 0, 7, 0, 0), (8920, 0, 73, 0, 0), (8922, 0, 17, 0, 0), (8924, 0, 7, 0, 0),
+  (8926, 1, 0, 0, 5182), (8928, 0, 89, 0, 0), (8930, 0, 7, 0, 0), (8932, 0, 103, 0, 0),
+  (8934, 0, 1049, 0, 0), (8936, 0, 7, 0, 0), (8938, 0, 17, 0, 0), (8940, 0, 499159, 0, 0),
+  (8942, 0, 7, 0, 0), (8944, 0, 38447, 0, 0), (8946, 1, 0, 0, 5194), (8948, 0, 7, 0, 0),
+  (8950, 0, 3049, 0, 0), (8952, 0, 23, 0, 0), (8954, 0, 7, 0, 0), (8956, 1, 0, 0, 5200),
+  (8958, 0, 1471, 0, 0), (8960, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows64_ok : widthRows64.all checkRow = true := by
+  decide +kernel
+
+private def widthRows65 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (8962, 1, 0, 0, 5203), (8964, 0, 127, 0, 0), (8966, 0, 7, 0, 0), (8968, 0, 1553, 0, 0),
+  (8970, 0, 17, 0, 0), (8972, 0, 7, 0, 0), (8974, 0, 23, 0, 0), (8976, 0, 40151, 0, 0),
+  (8978, 0, 7, 0, 0), (8980, 0, 79, 0, 0), (8982, 1, 0, 0, 5215), (8984, 0, 7, 0, 0),
+  (8986, 0, 17, 0, 0), (8988, 0, 403951, 0, 0), (8990, 0, 7, 0, 0), (8992, 0, 73, 0, 0),
+  (8994, 0, 137, 0, 0), (8996, 0, 7, 0, 0), (8998, 0, 47, 0, 0), (9000, 0, 887, 0, 0),
+  (9002, 0, 7, 0, 0), (9004, 0, 64601, 0, 0), (9006, 0, 127, 0, 0), (9008, 0, 7, 0, 0),
+  (9010, 0, 16943, 0, 0), (9012, 0, 1753, 0, 0), (9014, 0, 7, 0, 0), (9016, 0, 89, 0, 0),
+  (9018, 0, 17, 0, 0), (9020, 0, 7, 0, 0), (9022, 0, 6911, 0, 0), (9024, 0, 3449, 0, 0),
+  (9026, 0, 7, 0, 0), (9028, 0, 239, 0, 0), (9030, 0, 8191, 0, 0), (9032, 0, 7, 0, 0),
+  (9034, 0, 17, 0, 0), (9036, 0, 710089, 0, 0), (9038, 0, 7, 0, 0), (9040, 0, 23, 0, 0),
+  (9042, 1, 0, 0, 5249), (9044, 0, 7, 0, 0), (9046, 1, 0, 0, 5252), (9048, 0, 127, 0, 0),
+  (9050, 0, 7, 0, 0), (9052, 1, 0, 0, 5255), (9054, 0, 599, 0, 0), (9056, 0, 7, 0, 0),
+  (9058, 0, 79, 0, 0), (9060, 0, 89, 0, 0), (9062, 0, 7, 0, 0), (9064, 0, 73, 0, 0),
+  (9066, 0, 17, 0, 0), (9068, 0, 7, 0, 0), (9070, 0, 3457, 0, 0), (9072, 1, 0, 0, 5267),
+  (9074, 0, 7, 0, 0), (9076, 1, 0, 0, 5269), (9078, 1, 0, 0, 5270), (9080, 0, 7, 0, 0),
+  (9082, 0, 17, 0, 0), (9084, 0, 23, 0, 0), (9086, 0, 7, 0, 0), (9088, 0, 11113, 0, 0),
+  (9090, 0, 47, 0, 0), (9092, 0, 7, 0, 0), (9094, 0, 16249, 0, 0), (9096, 0, 359, 0, 0),
+  (9098, 0, 7, 0, 0), (9100, 1, 0, 0, 5283)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows65_ok : widthRows65.all checkRow = true := by
+  decide +kernel
+
+private def widthRows66 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (9102, 0, 439, 0, 0), (9104, 0, 7, 0, 0), (9106, 0, 23, 0, 0), (9108, 0, 5209, 0, 0),
+  (9110, 0, 7, 0, 0), (9112, 1, 0, 0, 5290), (9114, 0, 17, 0, 0), (9116, 0, 7, 0, 0),
+  (9118, 0, 311, 0, 0), (9120, 1, 0, 0, 5295), (9122, 0, 7, 0, 0), (9124, 1, 0, 0, 5297),
+  (9126, 0, 281, 0, 0), (9128, 0, 7, 0, 0), (9130, 0, 17, 0, 0), (9132, 0, 127, 0, 0),
+  (9134, 0, 7, 0, 0), (9136, 0, 47, 0, 0), (9138, 0, 5657, 0, 0), (9140, 0, 7, 0, 0),
+  (9142, 0, 457, 0, 0), (9144, 1, 0, 0, 5309), (9146, 0, 7, 0, 0), (9148, 0, 89, 0, 0),
+  (9150, 0, 23, 0, 0), (9152, 0, 7, 0, 0), (9154, 0, 1201, 0, 0), (9156, 0, 219001, 0, 0),
+  (9158, 0, 7, 0, 0), (9160, 1, 0, 0, 5318), (9162, 0, 17, 0, 0), (9164, 0, 7, 0, 0),
+  (9166, 0, 1031, 0, 0), (9168, 0, 2113, 0, 0), (9170, 0, 7, 0, 0), (9172, 0, 23, 0, 0),
+  (9174, 0, 127, 0, 0), (9176, 0, 7, 0, 0), (9178, 0, 17, 0, 0), (9180, 0, 237487, 0, 0),
+  (9182, 0, 7, 0, 0), (9184, 0, 431297, 0, 0), (9186, 0, 10223, 0, 0), (9188, 0, 7, 0, 0),
+  (9190, 1, 0, 0, 5335), (9192, 0, 89, 0, 0), (9194, 0, 7, 0, 0), (9196, 0, 113, 0, 0),
+  (9198, 1, 0, 0, 5340), (9200, 0, 7, 0, 0), (9202, 1, 0, 0, 5342), (9204, 1, 0, 0, 5344),
+  (9206, 0, 7, 0, 0), (9208, 0, 73, 0, 0), (9210, 0, 17, 0, 0), (9212, 0, 7, 0, 0),
+  (9214, 0, 79, 0, 0), (9216, 0, 23, 0, 0), (9218, 0, 7, 0, 0), (9220, 1, 0, 0, 5353),
+  (9222, 0, 64849, 0, 0), (9224, 0, 7, 0, 0), (9226, 0, 17, 0, 0), (9228, 0, 47, 0, 0),
+  (9230, 0, 7, 0, 0), (9232, 0, 312209, 0, 0), (9234, 1, 0, 0, 5361), (9236, 0, 7, 0, 0),
+  (9238, 0, 23, 0, 0), (9240, 1, 0, 0, 5364)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows66_ok : widthRows66.all checkRow = true := by
+  decide +kernel
+
+private def widthRows67 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (9242, 0, 7, 0, 0), (9244, 0, 751, 0, 0), (9246, 1, 0, 0, 5368), (9248, 0, 7, 0, 0),
+  (9250, 0, 3697, 0, 0), (9252, 1, 0, 0, 5371), (9254, 0, 7, 0, 0), (9256, 0, 167, 0, 0),
+  (9258, 0, 17, 0, 0), (9260, 0, 7, 0, 0), (9262, 0, 1879, 0, 0), (9264, 1, 0, 0, 5378),
+  (9266, 0, 7, 0, 0), (9268, 1, 0, 0, 5381), (9270, 0, 13500463, 0, 0), (9272, 0, 7, 0, 0),
+  (9274, 0, 17, 0, 0), (9276, 1, 0, 0, 5385), (9278, 0, 7, 0, 0), (9280, 0, 73, 0, 0),
+  (9282, 0, 23, 0, 0), (9284, 0, 7, 0, 0), (9286, 0, 967, 0, 0), (9288, 0, 233, 0, 0),
+  (9290, 0, 7, 0, 0), (9292, 0, 79, 0, 0), (9294, 0, 457, 0, 0), (9296, 0, 7, 0, 0),
+  (9298, 0, 285199, 0, 0), (9300, 0, 127, 0, 0), (9302, 0, 7, 0, 0), (9304, 0, 23, 0, 0),
+  (9306, 0, 17, 0, 0), (9308, 0, 7, 0, 0), (9310, 1, 0, 0, 5405), (9312, 0, 223, 0, 0),
+  (9314, 0, 7, 0, 0), (9316, 1, 0, 0, 5409), (9318, 0, 109721, 0, 0), (9320, 0, 7, 0, 0),
+  (9322, 0, 17, 0, 0), (9324, 0, 89, 0, 0), (9326, 0, 7, 0, 0), (9328, 0, 607, 0, 0),
+  (9330, 1, 0, 0, 5417), (9332, 0, 7, 0, 0), (9334, 0, 1319, 0, 0), (9336, 0, 503, 0, 0),
+  (9338, 0, 7, 0, 0), (9340, 0, 103, 0, 0), (9342, 0, 127, 0, 0), (9344, 0, 7, 0, 0),
+  (9346, 0, 4318577, 0, 0), (9348, 0, 23, 0, 0), (9350, 0, 7, 0, 0), (9352, 0, 73, 0, 0),
+  (9354, 0, 17, 0, 0), (9356, 0, 7, 0, 0), (9358, 0, 463, 0, 0), (9360, 1, 0, 0, 5434),
+  (9362, 0, 7, 0, 0), (9364, 0, 1249, 0, 0), (9366, 0, 47, 0, 0), (9368, 0, 7, 0, 0),
+  (9370, 0, 17, 0, 0), (9372, 0, 340801, 0, 0), (9374, 0, 7, 0, 0), (9376, 0, 6529, 0, 0),
+  (9378, 1, 0, 0, 5445), (9380, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows67_ok : widthRows67.all checkRow = true := by
+  decide +kernel
+
+private def widthRows68 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (9382, 0, 201769, 0, 0), (9384, 0, 127, 0, 0), (9386, 0, 7, 0, 0), (9388, 0, 148471, 0, 0),
+  (9390, 0, 554089, 0, 0), (9392, 0, 7, 0, 0), (9394, 0, 1721, 0, 0), (9396, 1, 0, 0, 5455),
+  (9398, 0, 7, 0, 0), (9400, 1, 0, 0, 5457), (9402, 0, 17, 0, 0), (9404, 0, 7, 0, 0),
+  (9406, 0, 281, 0, 0), (9408, 0, 6679, 0, 0), (9410, 0, 7, 0, 0), (9412, 0, 47, 0, 0),
+  (9414, 0, 23, 0, 0), (9416, 0, 7, 0, 0), (9418, 0, 17, 0, 0), (9420, 0, 113, 0, 0),
+  (9422, 0, 7, 0, 0), (9424, 0, 73, 0, 0), (9426, 0, 127, 0, 0), (9428, 0, 7, 0, 0),
+  (9430, 1, 0, 0, 5475), (9432, 0, 881, 0, 0), (9434, 0, 7, 0, 0), (9436, 0, 23, 0, 0),
+  (9438, 1, 0, 0, 5479), (9440, 0, 7, 0, 0), (9442, 0, 103, 0, 0), (9444, 0, 617, 0, 0),
+  (9446, 0, 7, 0, 0), (9448, 0, 79, 0, 0), (9450, 0, 17, 0, 0), (9452, 0, 7, 0, 0),
+  (9454, 0, 359, 0, 0), (9456, 0, 89, 0, 0), (9458, 0, 7, 0, 0), (9460, 0, 23633, 0, 0),
+  (9462, 1, 0, 0, 5493), (9464, 0, 7, 0, 0), (9466, 0, 17, 0, 0), (9468, 0, 127, 0, 0),
+  (9470, 0, 7, 0, 0), (9472, 1, 0, 0, 5499), (9474, 1, 0, 0, 5500), (9476, 0, 7, 0, 0),
+  (9478, 0, 9433, 0, 0), (9480, 0, 23, 0, 0), (9482, 0, 7, 0, 0), (9484, 0, 1193, 0, 0),
+  (9486, 0, 6007, 0, 0), (9488, 0, 7, 0, 0), (9490, 1, 0, 0, 5510), (9492, 1, 0, 0, 5511),
+  (9494, 0, 7, 0, 0), (9496, 0, 73, 0, 0), (9498, 0, 17, 0, 0), (9500, 0, 7, 0, 0),
+  (9502, 0, 23, 0, 0), (9504, 0, 47, 0, 0), (9506, 0, 7, 0, 0), (9508, 1, 0, 0, 5520),
+  (9510, 0, 127, 0, 0), (9512, 0, 7, 0, 0), (9514, 0, 17, 0, 0), (9516, 0, 353, 0, 0),
+  (9518, 0, 7, 0, 0), (9520, 0, 233, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows68_ok : widthRows68.all checkRow = true := by
+  decide +kernel
+
+private def widthRows69 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (9522, 1, 0, 0, 5528), (9524, 0, 7, 0, 0), (9526, 0, 79, 0, 0), (9528, 1, 0, 0, 5532),
+  (9530, 0, 7, 0, 0), (9532, 0, 113, 0, 0), (9534, 0, 223, 0, 0), (9536, 0, 7, 0, 0),
+  (9538, 0, 137, 0, 0), (9540, 0, 439, 0, 0), (9542, 0, 7, 0, 0), (9544, 0, 89, 0, 0),
+  (9546, 0, 17, 0, 0), (9548, 0, 7, 0, 0), (9550, 0, 47, 0, 0), (9552, 0, 127, 0, 0),
+  (9554, 0, 7, 0, 0), (9556, 0, 1289, 0, 0), (9558, 1, 0, 0, 5549), (9560, 0, 7, 0, 0),
+  (9562, 0, 17, 0, 0), (9564, 0, 16729, 0, 0), (9566, 0, 7, 0, 0), (9568, 0, 23, 0, 0),
+  (9570, 0, 431, 0, 0), (9572, 0, 7, 0, 0), (9574, 1, 0, 0, 5558), (9576, 1, 0, 0, 5559),
+  (9578, 0, 7, 0, 0), (9580, 1, 0, 0, 5562), (9582, 1, 0, 0, 5563), (9584, 0, 7, 0, 0),
+  (9586, 1, 0, 0, 5565), (9588, 0, 89, 0, 0), (9590, 0, 7, 0, 0), (9592, 0, 39359, 0, 0),
+  (9594, 0, 17, 0, 0), (9596, 0, 7, 0, 0), (9598, 0, 457, 0, 0), (9600, 0, 6863, 0, 0),
+  (9602, 0, 7, 0, 0), (9604, 0, 79, 0, 0), (9606, 1, 0, 0, 5577), (9608, 0, 7, 0, 0),
+  (9610, 0, 17, 0, 0), (9612, 0, 23, 0, 0), (9614, 0, 7, 0, 0), (9616, 0, 11311, 0, 0),
+  (9618, 0, 7529, 0, 0), (9620, 0, 7, 0, 0), (9622, 0, 80713, 0, 0), (9624, 0, 142871, 0, 0),
+  (9626, 0, 7, 0, 0), (9628, 1, 0, 0, 5590), (9630, 1, 0, 0, 5591), (9632, 0, 7, 0, 0),
+  (9634, 0, 23, 0, 0), (9636, 0, 127, 0, 0), (9638, 0, 7, 0, 0), (9640, 0, 73, 0, 0),
+  (9642, 0, 17, 0, 0), (9644, 0, 7, 0, 0), (9646, 0, 103, 0, 0), (9648, 0, 257, 0, 0),
+  (9650, 0, 7, 0, 0), (9652, 0, 599, 0, 0), (9654, 1, 0, 0, 5605), (9656, 0, 7, 0, 0),
+  (9658, 0, 17, 0, 0), (9660, 1, 0, 0, 5608)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows69_ok : widthRows69.all checkRow = true := by
+  decide +kernel
+
+private def widthRows70 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (9662, 0, 7, 0, 0), (9664, 0, 7004887, 0, 0), (9666, 0, 19913, 0, 0), (9668, 0, 7, 0, 0),
+  (9670, 1, 0, 0, 5614), (9672, 1, 0, 0, 5615), (9674, 0, 7, 0, 0), (9676, 0, 89, 0, 0),
+  (9678, 0, 23, 0, 0), (9680, 0, 7, 0, 0), (9682, 0, 79, 0, 0), (9684, 1, 0, 0, 5622),
+  (9686, 0, 7, 0, 0), (9688, 0, 47, 0, 0), (9690, 0, 17, 0, 0), (9692, 0, 7, 0, 0),
+  (9694, 0, 34961, 0, 0), (9696, 0, 2063, 0, 0), (9698, 0, 7, 0, 0), (9700, 0, 23, 0, 0),
+  (9702, 0, 104369, 0, 0), (9704, 0, 7, 0, 0), (9706, 0, 17, 0, 0), (9708, 0, 593, 0, 0),
+  (9710, 0, 7, 0, 0), (9712, 0, 73, 0, 0), (9714, 0, 305329, 0, 0), (9716, 0, 7, 0, 0),
+  (9718, 0, 12097, 0, 0), (9720, 0, 89, 0, 0), (9722, 0, 7, 0, 0), (9724, 0, 1097, 0, 0),
+  (9726, 1, 0, 0, 5647), (9728, 0, 7, 0, 0), (9730, 0, 8543, 0, 0), (9732, 0, 4481, 0, 0),
+  (9734, 0, 7, 0, 0), (9736, 1, 0, 0, 5652), (9738, 0, 17, 0, 0), (9740, 0, 7, 0, 0),
+  (9742, 0, 239, 0, 0), (9744, 0, 23, 0, 0), (9746, 0, 7, 0, 0), (9748, 0, 103, 0, 0),
+  (9750, 0, 457, 0, 0), (9752, 0, 7, 0, 0), (9754, 0, 17, 0, 0), (9756, 0, 113, 0, 0),
+  (9758, 0, 7, 0, 0), (9760, 0, 79, 0, 0), (9762, 0, 127, 0, 0), (9764, 0, 7, 0, 0),
+  (9766, 0, 23, 0, 0), (9768, 0, 12007, 0, 0), (9770, 0, 7, 0, 0), (9772, 1, 0, 0, 5673),
+  (9774, 1, 0, 0, 5674), (9776, 0, 7, 0, 0), (9778, 0, 1405247, 0, 0), (9780, 0, 47, 0, 0),
+  (9782, 0, 7, 0, 0), (9784, 0, 73, 0, 0), (9786, 0, 17, 0, 0), (9788, 0, 7, 0, 0),
+  (9790, 1, 0, 0, 5684), (9792, 1, 0, 0, 5685), (9794, 0, 7, 0, 0), (9796, 0, 402313, 0, 0),
+  (9798, 0, 383, 0, 0), (9800, 0, 7, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows70_ok : widthRows70.all checkRow = true := by
+  decide +kernel
+
+private def widthRows71 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (9802, 0, 17, 0, 0), (9804, 0, 127, 0, 0), (9806, 0, 7, 0, 0), (9808, 0, 89, 0, 0),
+  (9810, 0, 23, 0, 0), (9812, 0, 7, 0, 0), (9814, 1, 0, 0, 5698), (9816, 0, 2399, 0, 0),
+  (9818, 0, 7, 0, 0), (9820, 0, 463, 0, 0), (9822, 1, 0, 0, 5702), (9824, 0, 7, 0, 0),
+  (9826, 0, 47, 0, 0), (9828, 1, 0, 0, 5706), (9830, 0, 7, 0, 0), (9832, 0, 23, 0, 0),
+  (9834, 0, 17, 0, 0), (9836, 0, 7, 0, 0), (9838, 0, 79, 0, 0), (9840, 0, 2447, 0, 0),
+  (9842, 0, 7, 0, 0), (9844, 1, 0, 0, 5715), (9846, 0, 127, 0, 0), (9848, 0, 7, 0, 0),
+  (9850, 0, 17, 0, 0), (9852, 0, 89, 0, 0), (9854, 0, 7, 0, 0), (9856, 0, 73, 0, 0),
+  (9858, 0, 433, 0, 0), (9860, 0, 7, 0, 0), (9862, 1, 0, 0, 5725), (9864, 1, 0, 0, 5727),
+  (9866, 0, 7, 0, 0), (9868, 0, 113, 0, 0), (9870, 0, 562439, 0, 0), (9872, 0, 7, 0, 0),
+  (9874, 0, 8527, 0, 0), (9876, 0, 23, 0, 0), (9878, 0, 7, 0, 0), (9880, 1, 0, 0, 5736),
+  (9882, 0, 17, 0, 0), (9884, 0, 7, 0, 0), (9886, 0, 887, 0, 0), (9888, 0, 127, 0, 0),
+  (9890, 0, 7, 0, 0), (9892, 1, 0, 0, 5743), (9894, 0, 271057, 0, 0), (9896, 0, 7, 0, 0),
+  (9898, 0, 17, 0, 0), (9900, 0, 911, 0, 0), (9902, 0, 7, 0, 0), (9904, 0, 257, 0, 0),
+  (9906, 1, 0, 0, 5751), (9908, 0, 7, 0, 0), (9910, 0, 11238001, 0, 0), (9912, 1, 0, 0, 5754),
+  (9914, 0, 7, 0, 0), (9916, 0, 79, 0, 0), (9918, 0, 47, 0, 0), (9920, 0, 7, 0, 0),
+  (9922, 1, 0, 0, 5760), (9924, 0, 207719, 0, 0), (9926, 0, 7, 0, 0), (9928, 0, 73, 0, 0),
+  (9930, 0, 17, 0, 0), (9932, 0, 7, 0, 0), (9934, 0, 607, 0, 0), (9936, 0, 3607, 0, 0),
+  (9938, 0, 7, 0, 0), (9940, 0, 89, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows71_ok : widthRows71.all checkRow = true := by
+  decide +kernel
+
+private def widthRows72 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+  (9942, 0, 23, 0, 0), (9944, 0, 7, 0, 0), (9946, 0, 17, 0, 0), (9948, 1, 0, 0, 5775),
+  (9950, 0, 7, 0, 0), (9952, 0, 103, 0, 0), (9954, 0, 473999, 0, 0), (9956, 0, 7, 0, 0),
+  (9958, 0, 39199, 0, 0), (9960, 0, 9511, 0, 0), (9962, 0, 7, 0, 0), (9964, 0, 23, 0, 0),
+  (9966, 0, 281, 0, 0), (9968, 0, 7, 0, 0), (9970, 0, 140593, 0, 0), (9972, 0, 127, 0, 0),
+  (9974, 0, 7, 0, 0), (9976, 1, 0, 0, 5792), (9978, 0, 17, 0, 0), (9980, 0, 7, 0, 0),
+  (9982, 0, 1049, 0, 0), (9984, 0, 89, 0, 0), (9986, 0, 7, 0, 0), (9988, 0, 1249, 0, 0),
+  (9990, 0, 13399, 0, 0), (9992, 0, 7, 0, 0), (9994, 0, 17, 0, 0), (9996, 0, 13007, 0, 0),
+  (9998, 0, 7, 0, 0), (10000, 0, 73, 0, 0)
+]
+
+set_option maxRecDepth 90000 in
+set_option maxHeartbeats 10000000 in
+private theorem widthRows72_ok : widthRows72.all checkRow = true := by
+  decide +kernel
+
+private theorem append_width_checks {left right : List (ℕ × ℕ × ℕ × ℕ × ℕ)}
+    (hl : left.all checkRow = true) (hr : right.all checkRow = true) :
+    (left ++ right).all checkRow = true := by
+  rw [List.all_append, hl, hr]
+  rfl
+
+private def widthLayer0_0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows1 ++ widthRows2
+private theorem widthLayer0_0_ok : widthLayer0_0.all checkRow = true :=
+  append_width_checks widthRows1_ok widthRows2_ok
+
+private def widthLayer0_1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows3 ++ widthRows4
+private theorem widthLayer0_1_ok : widthLayer0_1.all checkRow = true :=
+  append_width_checks widthRows3_ok widthRows4_ok
+
+private def widthLayer0_2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows5 ++ widthRows6
+private theorem widthLayer0_2_ok : widthLayer0_2.all checkRow = true :=
+  append_width_checks widthRows5_ok widthRows6_ok
+
+private def widthLayer0_3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows7 ++ widthRows8
+private theorem widthLayer0_3_ok : widthLayer0_3.all checkRow = true :=
+  append_width_checks widthRows7_ok widthRows8_ok
+
+private def widthLayer0_4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows9 ++ widthRows10
+private theorem widthLayer0_4_ok : widthLayer0_4.all checkRow = true :=
+  append_width_checks widthRows9_ok widthRows10_ok
+
+private def widthLayer0_5 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows11 ++ widthRows12
+private theorem widthLayer0_5_ok : widthLayer0_5.all checkRow = true :=
+  append_width_checks widthRows11_ok widthRows12_ok
+
+private def widthLayer0_6 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows13 ++ widthRows14
+private theorem widthLayer0_6_ok : widthLayer0_6.all checkRow = true :=
+  append_width_checks widthRows13_ok widthRows14_ok
+
+private def widthLayer0_7 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows15 ++ widthRows16
+private theorem widthLayer0_7_ok : widthLayer0_7.all checkRow = true :=
+  append_width_checks widthRows15_ok widthRows16_ok
+
+private def widthLayer0_8 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows17 ++ widthRows18
+private theorem widthLayer0_8_ok : widthLayer0_8.all checkRow = true :=
+  append_width_checks widthRows17_ok widthRows18_ok
+
+private def widthLayer0_9 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows19 ++ widthRows20
+private theorem widthLayer0_9_ok : widthLayer0_9.all checkRow = true :=
+  append_width_checks widthRows19_ok widthRows20_ok
+
+private def widthLayer0_10 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows21 ++ widthRows22
+private theorem widthLayer0_10_ok : widthLayer0_10.all checkRow = true :=
+  append_width_checks widthRows21_ok widthRows22_ok
+
+private def widthLayer0_11 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows23 ++ widthRows24
+private theorem widthLayer0_11_ok : widthLayer0_11.all checkRow = true :=
+  append_width_checks widthRows23_ok widthRows24_ok
+
+private def widthLayer0_12 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows25 ++ widthRows26
+private theorem widthLayer0_12_ok : widthLayer0_12.all checkRow = true :=
+  append_width_checks widthRows25_ok widthRows26_ok
+
+private def widthLayer0_13 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows27 ++ widthRows28
+private theorem widthLayer0_13_ok : widthLayer0_13.all checkRow = true :=
+  append_width_checks widthRows27_ok widthRows28_ok
+
+private def widthLayer0_14 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows29 ++ widthRows30
+private theorem widthLayer0_14_ok : widthLayer0_14.all checkRow = true :=
+  append_width_checks widthRows29_ok widthRows30_ok
+
+private def widthLayer0_15 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows31 ++ widthRows32
+private theorem widthLayer0_15_ok : widthLayer0_15.all checkRow = true :=
+  append_width_checks widthRows31_ok widthRows32_ok
+
+private def widthLayer0_16 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows33 ++ widthRows34
+private theorem widthLayer0_16_ok : widthLayer0_16.all checkRow = true :=
+  append_width_checks widthRows33_ok widthRows34_ok
+
+private def widthLayer0_17 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows35 ++ widthRows36
+private theorem widthLayer0_17_ok : widthLayer0_17.all checkRow = true :=
+  append_width_checks widthRows35_ok widthRows36_ok
+
+private def widthLayer0_18 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows37 ++ widthRows38
+private theorem widthLayer0_18_ok : widthLayer0_18.all checkRow = true :=
+  append_width_checks widthRows37_ok widthRows38_ok
+
+private def widthLayer0_19 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows39 ++ widthRows40
+private theorem widthLayer0_19_ok : widthLayer0_19.all checkRow = true :=
+  append_width_checks widthRows39_ok widthRows40_ok
+
+private def widthLayer0_20 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows41 ++ widthRows42
+private theorem widthLayer0_20_ok : widthLayer0_20.all checkRow = true :=
+  append_width_checks widthRows41_ok widthRows42_ok
+
+private def widthLayer0_21 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows43 ++ widthRows44
+private theorem widthLayer0_21_ok : widthLayer0_21.all checkRow = true :=
+  append_width_checks widthRows43_ok widthRows44_ok
+
+private def widthLayer0_22 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows45 ++ widthRows46
+private theorem widthLayer0_22_ok : widthLayer0_22.all checkRow = true :=
+  append_width_checks widthRows45_ok widthRows46_ok
+
+private def widthLayer0_23 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows47 ++ widthRows48
+private theorem widthLayer0_23_ok : widthLayer0_23.all checkRow = true :=
+  append_width_checks widthRows47_ok widthRows48_ok
+
+private def widthLayer0_24 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows49 ++ widthRows50
+private theorem widthLayer0_24_ok : widthLayer0_24.all checkRow = true :=
+  append_width_checks widthRows49_ok widthRows50_ok
+
+private def widthLayer0_25 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows51 ++ widthRows52
+private theorem widthLayer0_25_ok : widthLayer0_25.all checkRow = true :=
+  append_width_checks widthRows51_ok widthRows52_ok
+
+private def widthLayer0_26 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows53 ++ widthRows54
+private theorem widthLayer0_26_ok : widthLayer0_26.all checkRow = true :=
+  append_width_checks widthRows53_ok widthRows54_ok
+
+private def widthLayer0_27 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows55 ++ widthRows56
+private theorem widthLayer0_27_ok : widthLayer0_27.all checkRow = true :=
+  append_width_checks widthRows55_ok widthRows56_ok
+
+private def widthLayer0_28 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows57 ++ widthRows58
+private theorem widthLayer0_28_ok : widthLayer0_28.all checkRow = true :=
+  append_width_checks widthRows57_ok widthRows58_ok
+
+private def widthLayer0_29 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows59 ++ widthRows60
+private theorem widthLayer0_29_ok : widthLayer0_29.all checkRow = true :=
+  append_width_checks widthRows59_ok widthRows60_ok
+
+private def widthLayer0_30 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows61 ++ widthRows62
+private theorem widthLayer0_30_ok : widthLayer0_30.all checkRow = true :=
+  append_width_checks widthRows61_ok widthRows62_ok
+
+private def widthLayer0_31 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows63 ++ widthRows64
+private theorem widthLayer0_31_ok : widthLayer0_31.all checkRow = true :=
+  append_width_checks widthRows63_ok widthRows64_ok
+
+private def widthLayer0_32 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows65 ++ widthRows66
+private theorem widthLayer0_32_ok : widthLayer0_32.all checkRow = true :=
+  append_width_checks widthRows65_ok widthRows66_ok
+
+private def widthLayer0_33 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows67 ++ widthRows68
+private theorem widthLayer0_33_ok : widthLayer0_33.all checkRow = true :=
+  append_width_checks widthRows67_ok widthRows68_ok
+
+private def widthLayer0_34 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows69 ++ widthRows70
+private theorem widthLayer0_34_ok : widthLayer0_34.all checkRow = true :=
+  append_width_checks widthRows69_ok widthRows70_ok
+
+private def widthLayer0_35 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthRows71 ++ widthRows72
+private theorem widthLayer0_35_ok : widthLayer0_35.all checkRow = true :=
+  append_width_checks widthRows71_ok widthRows72_ok
+
+private def widthLayer1_0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_0 ++ widthLayer0_1
+private theorem widthLayer1_0_ok : widthLayer1_0.all checkRow = true :=
+  append_width_checks widthLayer0_0_ok widthLayer0_1_ok
+
+private def widthLayer1_1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_2 ++ widthLayer0_3
+private theorem widthLayer1_1_ok : widthLayer1_1.all checkRow = true :=
+  append_width_checks widthLayer0_2_ok widthLayer0_3_ok
+
+private def widthLayer1_2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_4 ++ widthLayer0_5
+private theorem widthLayer1_2_ok : widthLayer1_2.all checkRow = true :=
+  append_width_checks widthLayer0_4_ok widthLayer0_5_ok
+
+private def widthLayer1_3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_6 ++ widthLayer0_7
+private theorem widthLayer1_3_ok : widthLayer1_3.all checkRow = true :=
+  append_width_checks widthLayer0_6_ok widthLayer0_7_ok
+
+private def widthLayer1_4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_8 ++ widthLayer0_9
+private theorem widthLayer1_4_ok : widthLayer1_4.all checkRow = true :=
+  append_width_checks widthLayer0_8_ok widthLayer0_9_ok
+
+private def widthLayer1_5 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_10 ++ widthLayer0_11
+private theorem widthLayer1_5_ok : widthLayer1_5.all checkRow = true :=
+  append_width_checks widthLayer0_10_ok widthLayer0_11_ok
+
+private def widthLayer1_6 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_12 ++ widthLayer0_13
+private theorem widthLayer1_6_ok : widthLayer1_6.all checkRow = true :=
+  append_width_checks widthLayer0_12_ok widthLayer0_13_ok
+
+private def widthLayer1_7 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_14 ++ widthLayer0_15
+private theorem widthLayer1_7_ok : widthLayer1_7.all checkRow = true :=
+  append_width_checks widthLayer0_14_ok widthLayer0_15_ok
+
+private def widthLayer1_8 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_16 ++ widthLayer0_17
+private theorem widthLayer1_8_ok : widthLayer1_8.all checkRow = true :=
+  append_width_checks widthLayer0_16_ok widthLayer0_17_ok
+
+private def widthLayer1_9 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_18 ++ widthLayer0_19
+private theorem widthLayer1_9_ok : widthLayer1_9.all checkRow = true :=
+  append_width_checks widthLayer0_18_ok widthLayer0_19_ok
+
+private def widthLayer1_10 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_20 ++ widthLayer0_21
+private theorem widthLayer1_10_ok : widthLayer1_10.all checkRow = true :=
+  append_width_checks widthLayer0_20_ok widthLayer0_21_ok
+
+private def widthLayer1_11 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_22 ++ widthLayer0_23
+private theorem widthLayer1_11_ok : widthLayer1_11.all checkRow = true :=
+  append_width_checks widthLayer0_22_ok widthLayer0_23_ok
+
+private def widthLayer1_12 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_24 ++ widthLayer0_25
+private theorem widthLayer1_12_ok : widthLayer1_12.all checkRow = true :=
+  append_width_checks widthLayer0_24_ok widthLayer0_25_ok
+
+private def widthLayer1_13 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_26 ++ widthLayer0_27
+private theorem widthLayer1_13_ok : widthLayer1_13.all checkRow = true :=
+  append_width_checks widthLayer0_26_ok widthLayer0_27_ok
+
+private def widthLayer1_14 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_28 ++ widthLayer0_29
+private theorem widthLayer1_14_ok : widthLayer1_14.all checkRow = true :=
+  append_width_checks widthLayer0_28_ok widthLayer0_29_ok
+
+private def widthLayer1_15 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_30 ++ widthLayer0_31
+private theorem widthLayer1_15_ok : widthLayer1_15.all checkRow = true :=
+  append_width_checks widthLayer0_30_ok widthLayer0_31_ok
+
+private def widthLayer1_16 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_32 ++ widthLayer0_33
+private theorem widthLayer1_16_ok : widthLayer1_16.all checkRow = true :=
+  append_width_checks widthLayer0_32_ok widthLayer0_33_ok
+
+private def widthLayer1_17 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer0_34 ++ widthLayer0_35
+private theorem widthLayer1_17_ok : widthLayer1_17.all checkRow = true :=
+  append_width_checks widthLayer0_34_ok widthLayer0_35_ok
+
+private def widthLayer2_0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_0 ++ widthLayer1_1
+private theorem widthLayer2_0_ok : widthLayer2_0.all checkRow = true :=
+  append_width_checks widthLayer1_0_ok widthLayer1_1_ok
+
+private def widthLayer2_1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_2 ++ widthLayer1_3
+private theorem widthLayer2_1_ok : widthLayer2_1.all checkRow = true :=
+  append_width_checks widthLayer1_2_ok widthLayer1_3_ok
+
+private def widthLayer2_2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_4 ++ widthLayer1_5
+private theorem widthLayer2_2_ok : widthLayer2_2.all checkRow = true :=
+  append_width_checks widthLayer1_4_ok widthLayer1_5_ok
+
+private def widthLayer2_3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_6 ++ widthLayer1_7
+private theorem widthLayer2_3_ok : widthLayer2_3.all checkRow = true :=
+  append_width_checks widthLayer1_6_ok widthLayer1_7_ok
+
+private def widthLayer2_4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_8 ++ widthLayer1_9
+private theorem widthLayer2_4_ok : widthLayer2_4.all checkRow = true :=
+  append_width_checks widthLayer1_8_ok widthLayer1_9_ok
+
+private def widthLayer2_5 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_10 ++ widthLayer1_11
+private theorem widthLayer2_5_ok : widthLayer2_5.all checkRow = true :=
+  append_width_checks widthLayer1_10_ok widthLayer1_11_ok
+
+private def widthLayer2_6 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_12 ++ widthLayer1_13
+private theorem widthLayer2_6_ok : widthLayer2_6.all checkRow = true :=
+  append_width_checks widthLayer1_12_ok widthLayer1_13_ok
+
+private def widthLayer2_7 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_14 ++ widthLayer1_15
+private theorem widthLayer2_7_ok : widthLayer2_7.all checkRow = true :=
+  append_width_checks widthLayer1_14_ok widthLayer1_15_ok
+
+private def widthLayer2_8 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer1_16 ++ widthLayer1_17
+private theorem widthLayer2_8_ok : widthLayer2_8.all checkRow = true :=
+  append_width_checks widthLayer1_16_ok widthLayer1_17_ok
+
+private def widthLayer3_0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer2_0 ++ widthLayer2_1
+private theorem widthLayer3_0_ok : widthLayer3_0.all checkRow = true :=
+  append_width_checks widthLayer2_0_ok widthLayer2_1_ok
+
+private def widthLayer3_1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer2_2 ++ widthLayer2_3
+private theorem widthLayer3_1_ok : widthLayer3_1.all checkRow = true :=
+  append_width_checks widthLayer2_2_ok widthLayer2_3_ok
+
+private def widthLayer3_2 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer2_4 ++ widthLayer2_5
+private theorem widthLayer3_2_ok : widthLayer3_2.all checkRow = true :=
+  append_width_checks widthLayer2_4_ok widthLayer2_5_ok
+
+private def widthLayer3_3 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer2_6 ++ widthLayer2_7
+private theorem widthLayer3_3_ok : widthLayer3_3.all checkRow = true :=
+  append_width_checks widthLayer2_6_ok widthLayer2_7_ok
+
+private def widthLayer4_0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer3_0 ++ widthLayer3_1
+private theorem widthLayer4_0_ok : widthLayer4_0.all checkRow = true :=
+  append_width_checks widthLayer3_0_ok widthLayer3_1_ok
+
+private def widthLayer4_1 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer3_2 ++ widthLayer3_3
+private theorem widthLayer4_1_ok : widthLayer4_1.all checkRow = true :=
+  append_width_checks widthLayer3_2_ok widthLayer3_3_ok
+
+private def widthLayer5_0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer4_0 ++ widthLayer4_1
+private theorem widthLayer5_0_ok : widthLayer5_0.all checkRow = true :=
+  append_width_checks widthLayer4_0_ok widthLayer4_1_ok
+
+private def widthLayer6_0 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer5_0 ++ widthLayer2_8
+private theorem widthLayer6_0_ok : widthLayer6_0.all checkRow = true :=
+  append_width_checks widthLayer5_0_ok widthLayer2_8_ok
+
+private def widthRows : List (ℕ × ℕ × ℕ × ℕ × ℕ) := widthLayer6_0
+
+set_option maxRecDepth 90000 in
+private theorem width_domain : widthRows.map Prod.fst = (List.range 5000).map (fun j => 2*(j+1)) := by
+  decide +kernel
+
+private theorem width_checks : widthRows.all checkRow = true := widthLayer6_0_ok
 
 /-- Above the certified finite range, the surviving prime must obey both order tests. -/
 private def candidateConditions (w e : ℕ) : Prop :=
-  Even w ∧ 1200 < w ∧
+  Even w ∧ 10000 < w ∧
     (∀ k m, candidate w-1=2^k*m → Odd m → (5:ZMod (candidate w))^(4*m) = -1) ∧
     (∀ q j m, q.Prime → q≠2 → q≤70 → candidate w-1=q^j*m →
       (5:ZMod (candidate w))^m = 1)
@@ -1295,14 +2431,12 @@ theorem verified_H1 : H1 := by
   refine ⟨evenW,?_,?_,?_⟩
   · by_contra! upperW
     have hwmod := Nat.even_iff.mp evenW
-    have hw : w ∈ (List.range 600).map (fun j => 2*(j+1)) :=
+    have hw : w ∈ (List.range 5000).map (fun j => 2*(j+1)) :=
       List.mem_map.mpr ⟨w/2-1,List.mem_range.mpr (by omega),by omega⟩
-    have hm := List.contains_iff_mem.mp (List.all_eq_true.mp coverage w hw)
-    rcases List.mem_append.mp hm with h | h
-    · rcases List.mem_append.mp h with h | h
-      · exact divisor_row h hp
-      · exact fermat_row h hp
-    · exact order_row h he avoid hp hd
+    rw [← width_domain] at hw
+    obtain ⟨row,mem,same⟩ := List.mem_map.mp hw
+    have ok := List.all_eq_true.mp width_checks row mem
+    exact checked_width ok he avoid (same.symm ▸ hp) (same.symm ▸ hd)
   · intro k m fac hm
     have large : 5 < candidate w := (smoothShape hp).2.2
     exact odd_part_test hp (by omega) he hd fac hm
