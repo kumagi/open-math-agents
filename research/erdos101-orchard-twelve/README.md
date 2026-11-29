@@ -7,16 +7,21 @@ this contribution supplies Lean certificates and bridges to the actual geometric
 
 ## Proven statements
 
-`OrchardTwelve.finite_benchmark` proves the existence of a finite set `S` in the real plane with:
+`OrchardTwelve.finite_benchmark_exact` proves the existence of a finite set `S` in the real plane with:
 
 - `S.ncard = 12`;
 - `EuclideanGeometry.NonCollinearFor 5 S`;
-- `7 ≤ (EuclideanGeometry.linesWithPointsFor 4 S).ncard`.
+- `(EuclideanGeometry.linesWithPointsFor 4 S).ncard = 7`;
+- `(EuclideanGeometry.linesWithPointsFor 2 S).ncard = 24`;
+- `(EuclideanGeometry.linesWithPointsFor 3 S).ncard = 0`.
 
 The underlying integer determinant computation additionally verifies distinct points,
 at most four indices in every distinct-pair incidence mask, exactly seven size-four masks,
 24 size-two masks, and 31 distinct masks in total.
-The geometric theorem states **at least seven** four-point lines, not an exact count.
+The completeness theorem `OrchardTwelve.geometric_count` identifies the mask count
+with the actual affine-line count for every multiplicity. The geometric conclusions
+above are therefore **exact counts for this configuration**, not just lower bounds.
+The earlier, weaker `finite_benchmark` theorem is retained.
 
 This is **not** a proof of the optimal upper bound for all twelve-point sets,
 and **not** a proof or refutation of the asymptotic Erdős101 conjecture.
@@ -37,4 +42,5 @@ printed axiom list is only `propext`, `Classical.choice`, and `Quot.sound`.
 There are no `sorry`, custom axioms, or dependencies on a conjectural proof.
 
 The generic intermediate lemmas connect determinant fibers to no-five-collinearity
-and convert distinct index masks into distinct affine lines.
+and establish a bijection between a complete family of distinct index masks and
+the actual determined affine lines.

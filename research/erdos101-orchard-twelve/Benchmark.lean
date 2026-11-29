@@ -282,3 +282,128 @@ theorem finite_benchmark : ∃ S : Set ℝ², S.Finite ∧ S.ncard = 12 ∧
 #print axioms finite_benchmark
 
 end OrchardTwelve
+
+namespace CarrierCount
+
+/-- Two determined lines with the same indexed points coincide. -/
+theorem determined_line_ext {ι : Type*} (P : ι → ℝ²)
+    {k : ℕ} {L M : AffineSubspace ℝ ℝ²}
+    (hL : L ∈ linesWithPointsFor k (Set.range P))
+    (hM : M ∈ linesWithPointsFor k (Set.range P))
+    (hf : ∀ t, P t ∈ L ↔ P t ∈ M) : L = M := by
+  obtain ⟨a, ⟨i, rfl⟩, b, ⟨j, rfl⟩, hab, rfl⟩ := hL.1
+  obtain ⟨a, ⟨u, rfl⟩, b, ⟨v, rfl⟩, hab, rfl⟩ := hM.1
+  apply le_antisymm
+  · apply affineSpan_le.mpr
+    simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
+    exact ⟨(hf i).mp (subset_affineSpan ℝ _ (by simp)),
+      (hf j).mp (subset_affineSpan ℝ _ (by simp))⟩
+  · apply affineSpan_le.mpr
+    simp only [Set.insert_subset_iff, Set.singleton_subset_iff]
+    exact ⟨(hf u).mpr (subset_affineSpan ℝ _ (by simp)),
+      (hf v).mpr (subset_affineSpan ℝ _ (by simp))⟩
+
+/-- A complete family of distinct incidence masks exactly counts geometric lines. -/
+theorem card_eq_linesWithPointsFor {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (P : ι → ℝ²) (hP : Function.Injective P) (Cs : Finset (Finset ι)) (k : ℕ)
+    (hcard : ∀ C ∈ Cs, C.card = k)
+    (hrep : ∀ C ∈ Cs, ∃ i j : ι, i ≠ j ∧
+      ∀ t, t ∈ C ↔ P t ∈ affineSpan ℝ {P i, P j})
+    (hcomplete : ∀ L ∈ linesWithPointsFor k (Set.range P),
+      ∃ C ∈ Cs, ∀ t, t ∈ C ↔ P t ∈ L) :
+    Cs.card = (linesWithPointsFor k (Set.range P)).ncard := by
+  classical
+  have hex : ∀ C : Cs, ∃ L : AffineSubspace ℝ ℝ²,
+      L ∈ linesWithPointsFor k (Set.range P) ∧ ∀ t, t ∈ C.val ↔ P t ∈ L := by
+    intro C
+    obtain ⟨i, j, hij, hfib⟩ := hrep C.val C.property
+    refine ⟨affineSpan ℝ {P i, P j}, ⟨?_, ?_⟩, hfib⟩
+    · exact ⟨P i, ⟨i, rfl⟩, P j, ⟨j, rfl⟩, hP.ne hij, rfl⟩
+    · rw [intersection_eq_image P C.val _ hfib,
+        Set.ncard_image_of_injective _ hP, Set.ncard_coe_finset]
+      exact hcard C.val C.property
+  choose L hL hfib using hex
+  have hinj : Function.Injective L := by
+    intro C D hCD
+    apply Subtype.ext
+    apply Finset.ext
+    intro t
+    rw [hfib C t, hfib D t, hCD]
+  have heq : linesWithPointsFor k (Set.range P) = Set.range L := by
+    ext M
+    constructor
+    · intro hM
+      obtain ⟨C, hC, hCM⟩ := hcomplete M hM
+      refine ⟨⟨C, hC⟩, ?_⟩
+      apply determined_line_ext P (hL ⟨C, hC⟩) hM
+      intro t
+      exact (hfib ⟨C, hC⟩ t).symm.trans (hCM t)
+    · rintro ⟨C, rfl⟩
+      exact hL C
+  rw [heq, Set.ncard_range_of_injective hinj]
+  simp
+
+end CarrierCount
+
+namespace OrchardTwelve
+
+theorem mask_mem_carriers (i j : Fin 12) (hij : i ≠ j) : mask i j ∈ carriers := by
+  rcases lt_or_gt_of_ne hij with hlt | hgt
+  · exact Finset.mem_image.mpr ⟨(i,j), by simp [hlt], rfl⟩
+  · have heq : mask i j = mask j i := by
+      ext t
+      rw [mask_iff_on_line i j t hij, mask_iff_on_line j i t hij.symm]
+      rw [Set.pair_comm (realPoint i) (realPoint j)]
+    rw [heq]
+    exact Finset.mem_image.mpr ⟨(j,i), by simp [hgt], rfl⟩
+
+/-- Exhaustive masks count actual affine lines, for every multiplicity. -/
+theorem geometric_count (k : ℕ) :
+    (linesWithPointsFor k (Set.range realPoint)).ncard =
+      (carriers.filter (fun C => C.card = k)).card := by
+  symm
+  apply CarrierCount.card_eq_linesWithPointsFor realPoint realPoint_injective
+  · intro C hC
+    exact (Finset.mem_filter.mp hC).2
+  · intro C hC
+    obtain ⟨⟨i,j⟩, hij, rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp hC).1
+    have hlt : i < j := (Finset.mem_filter.mp hij).2
+    exact ⟨i,j,ne_of_lt hlt, fun t => mask_iff_on_line i j t (ne_of_lt hlt)⟩
+  · intro L hL
+    obtain ⟨a, ⟨i, rfl⟩, b, ⟨j, rfl⟩, hne, rfl⟩ := hL.1
+    have hij : i ≠ j := fun h => hne (congrArg realPoint h)
+    refine ⟨mask i j, Finset.mem_filter.mpr ⟨mask_mem_carriers i j hij, ?_⟩,
+      fun t => mask_iff_on_line i j t hij⟩
+    have hk := hL.2
+    rw [CarrierCount.intersection_eq_image realPoint (mask i j) _
+      (fun t => mask_iff_on_line i j t hij),
+      Set.ncard_image_of_injective _ realPoint_injective, Set.ncard_coe_finset] at hk
+    exact hk
+
+theorem exactly_seven_four_lines :
+    (linesWithPointsFor 4 (Set.range realPoint)).ncard = 7 :=
+  (geometric_count 4).trans four_count
+
+theorem exactly_twenty_four_ordinary_lines :
+    (linesWithPointsFor 2 (Set.range realPoint)).ncard = 24 :=
+  (geometric_count 2).trans ordinary_count
+
+set_option maxRecDepth 100000 in
+theorem no_three_masks : (carriers.filter (fun C => C.card = 3)).card = 0 := by decide
+
+theorem no_three_point_lines :
+    (linesWithPointsFor 3 (Set.range realPoint)).ncard = 0 :=
+  (geometric_count 3).trans no_three_masks
+
+/-- Exact finite geometry, still not a global optimum or an asymptotic theorem. -/
+theorem finite_benchmark_exact : ∃ S : Set ℝ², S.Finite ∧ S.ncard = 12 ∧
+    NonCollinearFor 5 S ∧ (linesWithPointsFor 4 S).ncard = 7 ∧
+    (linesWithPointsFor 2 S).ncard = 24 ∧ (linesWithPointsFor 3 S).ncard = 0 :=
+  ⟨Set.range realPoint, Set.finite_range realPoint, twelve_points, no_five,
+    exactly_seven_four_lines, exactly_twenty_four_ordinary_lines, no_three_point_lines⟩
+
+#print axioms CarrierCount.card_eq_linesWithPointsFor
+#print axioms geometric_count
+#print axioms finite_benchmark_exact
+
+end OrchardTwelve
