@@ -807,3 +807,164 @@ theorem irreducible_Q_at_pow (s : ℕ) (hs : 2 ≤ s) : Irreducible (polyQ (2^(s
 end A115257NoRoots
 
 #print axioms A115257NoRoots.irreducible_Q_at_pow
+
+namespace A115257NoRoots
+
+open Polynomial Finset
+open OeisA115257 (polyP polyQ)
+
+private noncomputable def quartic {R : Type*} [CommSemiring R] (a b c d : R) : Polynomial R :=
+  X^4 + C a * X^3 + C b * X^2 + C c * X + C d
+
+private theorem quartic_degree {R : Type*} [CommSemiring R] [Nontrivial R] (a b c d : R) :
+    (quartic a b c d).natDegree = 4 := by
+  apply natDegree_eq_of_le_of_coeff_ne_zero
+  · rw [natDegree_le_iff_coeff_eq_zero]
+    intro j hj
+    simp only [quartic, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
+    simp [show j ≠ 0 by omega, show 1 ≠ j by omega, show j ≠ 2 by omega,
+      show j ≠ 3 by omega, show j ≠ 4 by omega]
+  · simp [quartic, coeff_X_pow]
+
+private theorem quartic_monic {R : Type*} [CommSemiring R] [Nontrivial R] (a b c d : R) :
+    (quartic a b c d).Monic := by
+  rw [Monic, leadingCoeff, quartic_degree]
+  simp [quartic, coeff_X_pow]
+
+private theorem quad_shape {K : Type*} [Field K] {f : Polynomial K}
+    (hf : f.Monic) (hd : f.natDegree = 2) :
+    f = X^2 + C (f.coeff 1)*X + C (f.coeff 0) := by
+  have htop : f.coeff 2 = 1 := by rw [← hd, hf.coeff_natDegree]
+  conv_lhs => rw [f.as_sum_range_C_mul_X_pow, hd]
+  norm_num [sum_range_succ, htop]
+  ring
+
+local instance : Fact (Nat.Prime 13) := ⟨by decide⟩
+
+private theorem quartic_irreducible_mod_thirteen (a b c d : ZMod 13)
+    (hroot : ∀ x, x^4+a*x^3+b*x^2+c*x+d ≠ 0)
+    (hquad : ∀ x y, let z := a-x; let w := b-y-x*z;
+      x*w+y*z ≠ c ∨ y*w ≠ d) :
+    Irreducible (quartic a b c d) := by
+  apply (quartic_monic a b c d).irreducible_iff_natDegree'.mpr
+  constructor
+  · intro h
+    have := congrArg natDegree h
+    simp [quartic_degree] at this
+  · intro f g hf hg hprod hsmall
+    rw [quartic_degree, mem_Ioc] at hsmall
+    have hgd : g.natDegree = 1 ∨ g.natDegree = 2 := by omega
+    rcases hgd with h1 | h2
+    · have hd : g.degree = 1 := by
+        rw [← Nat.cast_one, degree_eq_iff_natDegree_eq_of_pos (by simp), h1]
+      obtain ⟨x, hx⟩ := exists_root_of_degree_eq_one hd
+      change g.eval x = 0 at hx
+      have hz : (quartic a b c d).eval x = 0 := by rw [← hprod, eval_mul, hx, mul_zero]
+      exact hroot x (by simpa [quartic] using hz)
+    · have hfd : f.natDegree = 2 := by
+        have hd := hf.natDegree_mul hg
+        rw [hprod, quartic_degree, h2] at hd
+        omega
+      let x := f.coeff 1
+      let y := f.coeff 0
+      let z := g.coeff 1
+      let w := g.coeff 0
+      have hexp : quartic (x+z) (y+w+x*z) (x*w+y*z) (y*w) = quartic a b c d := by
+        calc
+          _ = f*g := by rw [quad_shape hf hfd, quad_shape hg h2]; simp [quartic, C_add, C_mul, x, y, z, w]; ring
+          _ = _ := hprod
+      have hA : x+z = a := by
+        have h := congrArg (fun f : (ZMod 13)[X] => f.coeff 3) hexp
+        simp only [quartic, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at h
+        norm_num at h
+        exact h
+      have hB : y+w+x*z = b := by
+        have h := congrArg (fun f : (ZMod 13)[X] => f.coeff 2) hexp
+        simp only [quartic, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at h
+        norm_num at h
+        exact h
+      have hC : x*w+y*z = c := by
+        have h := congrArg (fun f : (ZMod 13)[X] => f.coeff 1) hexp
+        simp only [quartic, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at h
+        norm_num at h
+        exact h
+      have hD : y*w = d := by
+        have h := congrArg (fun f : (ZMod 13)[X] => f.coeff 0) hexp
+        simp only [quartic, coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at h
+        norm_num at h
+        exact h
+      have hz : a-x = z := by linear_combination -hA
+      have hw : b-y-x*z = w := by linear_combination -hB
+      have h := hquad x y
+      change x*(b-y-x*(a-x))+y*(a-x) ≠ c ∨ y*(b-y-x*(a-x)) ≠ d at h
+      rw [hz, hw] at h
+      exact h.elim (fun h => h hC) (fun h => h hD)
+
+private theorem quartic_P_certificate :
+    Irreducible (quartic (4 : ZMod 13) 10 10 12) :=
+  quartic_irreducible_mod_thirteen _ _ _ _ (by decide +kernel) (by decide +kernel)
+
+private theorem quartic_Q_certificate :
+    Irreducible (quartic (2 : ZMod 13) 12 9 5) :=
+  quartic_irreducible_mod_thirteen _ _ _ _ (by decide +kernel) (by decide +kernel)
+
+private theorem reciprocal_quartic (q : Bool) :
+    (integralPoly q 4).reverse =
+      if q then quartic 2 12 100 980 else quartic 4 36 400 4900 := by
+  ext j
+  by_cases hj : j ≤ 4
+  · rw [coeff_reverse, integralPoly_degree, revAt_le hj, integralPoly_coeff q 4 _ (by omega)]
+    interval_cases j <;> cases q <;>
+      norm_num [quartic, coeff_X_pow, coeff_X, coefficient, Nat.centralBinom, Nat.choose]
+  · have hd : (integralPoly q 4).reverse.natDegree ≤ 4 := by
+      simpa [integralPoly_degree] using (integralPoly q 4).reverse_natDegree_le
+    rw [coeff_eq_zero_of_natDegree_lt (hd.trans_lt (Nat.lt_of_not_ge hj))]
+    cases q <;>
+      simp only [Bool.false_eq_true, if_false, if_true, quartic, coeff_add, coeff_C_mul,
+        coeff_X_pow, coeff_X, coeff_C] <;>
+      simp [show j ≠ 0 by omega, show 1 ≠ j by omega, show j ≠ 2 by omega,
+        show j ≠ 3 by omega, show j ≠ 4 by omega]
+
+private theorem quartic_map (a b c d : ℤ) :
+    (quartic a b c d).map (Int.castRingHom (ZMod 13)) =
+      quartic (a : ZMod 13) (b : ZMod 13) (c : ZMod 13) (d : ZMod 13) := by
+  simp [quartic, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow]
+
+set_option maxHeartbeats 1000000 in
+/-- Both degree-four exact polynomials are irreducible by reduction modulo 13. -/
+theorem irreducible_degree_four : Irreducible (polyP 4) ∧ Irreducible (polyQ 4) := by
+  have h (q : Bool) : Irreducible (family q 4) := by
+    let f := integralPoly q 4
+    let F := f.reverse
+    have h0 : f.coeff 0 = 1 := integralPoly_constant _ _
+    have hmonic : F.Monic := by
+      change (integralPoly q 4).reverse.Monic
+      rw [reciprocal_quartic]
+      cases q
+      · exact quartic_monic (R := ℤ) 4 36 400 4900
+      · exact quartic_monic (R := ℤ) 2 12 100 980
+    have hmod : Irreducible (F.map (Int.castRingHom (ZMod 13))) := by
+      change Irreducible ((integralPoly q 4).reverse.map _)
+      rw [reciprocal_quartic]
+      cases q
+      · simp only [Bool.false_eq_true, if_false, quartic_map]
+        convert quartic_P_certificate using 2 <;> decide
+      · simp only [if_true, quartic_map]
+        convert quartic_Q_certificate using 2 <;> decide
+    have hF := Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 13)) F hmonic hmod
+    have hi := reverse_irreducible_imp_of_constant_one h0 hF
+      (show 0 < f.natDegree by simp [f, integralPoly_degree])
+    have hp : f.IsPrimitive := by
+      apply isPrimitive_iff_isUnit_of_C_dvd.mpr
+      intro r hr
+      apply isUnit_iff_dvd_one.mpr
+      simpa [h0] using (C_dvd_iff_dvd_coeff _ _).mp hr 0
+    have hz : Irreducible (f.map (algebraMap ℤ ℚ)) :=
+      hp.irreducible_iff_irreducible_map_fraction_map.mp hi
+    change Irreducible ((integralPoly q 4).map (Int.castRingHom ℚ)) at hz
+    simpa [integralPoly_map] using hz
+  exact ⟨h false, h true⟩
+
+end A115257NoRoots
+
+#print axioms A115257NoRoots.irreducible_degree_four

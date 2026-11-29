@@ -1,6 +1,6 @@
 # No rational roots for the polynomials of A115257
 
-Zhi-Wei Sun's [OEIS A115257 conjecture](https://oeis.org/A115257/internal) asks for irreducibility over the rationals of two families of truncated binomial series. The theorem `A115257NoRoots.no_rational_roots` excludes every rational root of both exact Formal Conjectures polynomials for every degree at least two. The theorem `irreducible_through_three` proves the conjecture in degrees one, two, and three.
+Zhi-Wei Sun's [OEIS A115257 conjecture](https://oeis.org/A115257/internal) asks for irreducibility over the rationals of two families of truncated binomial series. The theorem `A115257NoRoots.no_rational_roots` excludes every rational root of both exact Formal Conjectures polynomials for every degree at least two. The theorem `irreducible_through_three` proves the conjecture in degrees one through three. The theorem `irreducible_degree_four` proves it in degree four by reduction of the two monic reciprocals modulo 13. The finite check exhausts the possible roots and quadratic factorizations over that field.
 
 The proof follows the coefficient-ratio argument of [@LDJAI, Left to Solve note #71465](https://lefttosolve.com/p/OeisA115257.conjecture). Both families have positive integral coefficients and constant coefficient one. By the rational-root theorem and positivity at nonnegative inputs, any rational root has the form `-1/r` for a positive integer `r`.
 
