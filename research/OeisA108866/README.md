@@ -107,31 +107,52 @@ for mixed composites and the prime-power reduction of @alecdibble.
 The proof here is mathematical prose and the two large-prime checks
 use exact Python modular arithmetic.
 
-## Composite sieve through 100,000,000
+## Restricting the prime-power bases
+
+Zhi-Hong Sun's Theorem 4.1(i) gives
+$F(p)\equiv -7p^2B_{p-3}/12\pmod{p^3}$ for primes $p>3$,
+because its Fermat quotient term cancels $(2^p-2)/p$.
+For $p>7$, a necessary condition $p^5\mid\operatorname{num}F(p)$
+therefore forces the Wolstenholme condition $p\mid\operatorname{num}B_{p-3}$.
+The direct residue calculations include $p=5,7$.
+[Sun, Congruences involving Bernoulli and Euler numbers](https://doi.org/10.1016/j.jnt.2007.03.003).
+
+Booker and coauthors found exactly the two bases 16843 and 2124679
+up to $10^{11}$. The residue calculations above exclude all their
+proper powers. Along with R1 for bases 2 and 3, this excludes every
+proper prime power $p^e$ with prime base $p\le10^{11}$, with no
+upper bound on $e$.
+[Booker et al., Wolstenholme and Vandiver primes](https://doi.org/10.1007/s11139-021-00438-3).
+
+## Composite sieve through 1,000,000,000
 
 The accepted R1 rules out multiples of 2 and 3. The finite check
-sieved the remaining 27,571,879 composite integers up to 100,000,000.
-All 1,227 prime-power bases $5\le p\le10,000$ failed the $p^5$
-numerator test on $F(p)$. Four mixed composites passed R1's
+sieved the remaining 282,485,800 composite integers up to 1,000,000,000.
+All 3,399 prime-power bases $5\le p\le\sqrt{10^9}$ failed the
+$p^5$ numerator test on $F(p)$. Five mixed composites passed R1's
 leading-digit condition at every prime factor. Each then failed the
 cube-cofactor condition at the displayed prime.
 
-| $n$ | $p$ | $m=n/p^{v_p(n)}$ | Reduced numerator of $F(m)$ modulo $p^3$ |
-| --- | --- | --- | --- |
-| 1027 | 13 | 79 | 1038 |
-| 55225 | 5 | 2209 | 7 |
-| 7260125 | 5 | 58081 | 9 |
-| 33671875 | 5 | 431 | 73 |
+| $n$ | $p$ | $m=n/p^{v_p(n)}$ | Modulus $p^{d+3}$ | Residue of $p^dF(m)$ |
+| --- | --- | --- | --- | --- |
+| 1027 | 13 | 79 | 28561 | 18239 |
+| 55225 | 5 | 2209 | 78125 | 1775 |
+| 7260125 | 5 | 58081 | 1953125 | 1665465 |
+| 33671875 | 5 | 431 | 15625 | 12750 |
+| 563398933 | 3463 | 162691 | 143816914232161 | 117608618825349 |
 
-The sieve uses exact modular arithmetic with denominators cancelled
-by scaling. The four witnesses were also checked by independently
-computing the reduced rational using its odd-index binomial form.
-Together with R1, this establishes the conjecture in the finite
-interval by arithmetic computation.
+Here $d=\lfloor\log_p m\rfloor$, so scaling by $p^d$ lets us
+cancel all powers of $p$ from denominators before taking residues.
+The witnesses were verified independently using the odd-index
+binomial formula for the same rational. Together with R1, this
+establishes the conjecture in the finite interval by arithmetic computation.
 
     c++ -O3 -std=c++17 -Wall -Wextra sieve.cc -o sieve
-    ./sieve 100000000
+    ./sieve 1000000000
     python3 verify_witnesses.py
 
-See [the sieve output](sieve-100m.tsv) and the
-[independent witness residues](sieve-witnesses.tsv).
+See [the sieve output](sieve-1b.tsv) and the
+[independent witness residues](sieve-witnesses-1b.tsv).
+The earlier [100,000,000 run](sieve-100m.tsv) has four witnesses,
+whose [reduced numerators](sieve-witnesses.tsv) were also verified
+by exact rational addition.

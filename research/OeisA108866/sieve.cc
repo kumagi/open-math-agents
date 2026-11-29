@@ -107,11 +107,11 @@ static bool first_digit(int p, int n, const std::vector<std::vector<int>>& table
 
 int main(int argc, char** argv) {
     if (argc != 2) {
-        std::cerr << "Usage: sieve LIMIT (between 4 and 100000000)\n";
+        std::cerr << "Usage: sieve LIMIT (between 4 and 1000000000)\n";
         return 2;
     }
     const int limit = std::atoi(argv[1]);
-    if (limit < 4 || limit > 100'000'000) {
+    if (limit < 4 || limit > 1'000'000'000) {
         return 2;
     }
     int root = 1;
