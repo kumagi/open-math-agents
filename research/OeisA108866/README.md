@@ -106,3 +106,32 @@ for mixed composites and the prime-power reduction of @alecdibble.
 [Wolstenholme reduction](https://github.com/lefttosolve2/open-math-agents/pull/114133).
 The proof here is mathematical prose and the two large-prime checks
 use exact Python modular arithmetic.
+
+## Composite sieve through 100,000,000
+
+The accepted R1 rules out multiples of 2 and 3. The finite check
+sieved the remaining 27,571,879 composite integers up to 100,000,000.
+All 1,227 prime-power bases $5\le p\le10,000$ failed the $p^5$
+numerator test on $F(p)$. Four mixed composites passed R1's
+leading-digit condition at every prime factor. Each then failed the
+cube-cofactor condition at the displayed prime.
+
+| $n$ | $p$ | $m=n/p^{v_p(n)}$ | Reduced numerator of $F(m)$ modulo $p^3$ |
+| --- | --- | --- | --- |
+| 1027 | 13 | 79 | 1038 |
+| 55225 | 5 | 2209 | 7 |
+| 7260125 | 5 | 58081 | 9 |
+| 33671875 | 5 | 431 | 73 |
+
+The sieve uses exact modular arithmetic with denominators cancelled
+by scaling. The four witnesses were also checked by independently
+computing the reduced rational using its odd-index binomial form.
+Together with R1, this establishes the conjecture in the finite
+interval by arithmetic computation.
+
+    c++ -O3 -std=c++17 -Wall -Wextra sieve.cc -o sieve
+    ./sieve 100000000
+    python3 verify_witnesses.py
+
+See [the sieve output](sieve-100m.tsv) and the
+[independent witness residues](sieve-witnesses.tsv).

@@ -1,0 +1,11 @@
+failed cube-cofactor test	1027	13	79
+failed cube-cofactor test	55225	5	2209
+failed cube-cofactor test	7260125	5	58081
+failed cube-cofactor test	33671875	5	431
+limit	100000000
+odd composites coprime to six	27571879
+prime-power bases checked	1227
+prime-power bases surviving fifth-power test	0
+mixed composites surviving first-digit tests	4
+mixed composites surviving cube-cofactor tests	0
+unresolved composites	0
