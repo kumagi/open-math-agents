@@ -38,10 +38,26 @@ For an explicit instance using the paper's asymptotic expansion, take `g=g_{3,1}
 The simple pole tower of the Gevrey tail of g in Eqs. (55)–(59) has residues proportional to the multiplicative coefficients
 `b_m=Σ_{d|m} χ(d)/d` for `m>0`, with the same parity on the negative side as in Eq. (57). Rescaling τ rescales the pole locations inversely and preserves these residues in the paper's Borel convention. In the refined tower with one fourth the spacing, the residues for G are proportional to
 `b_m−2[2|m]b_(m/2)+[4|m]b_(m/4)`. For `m=2^e u` with u odd, write `r=−1/2`. The factor multiplying the nonzero odd part `b_u` is 1 for `e=0`, `r−1` for `e=1`, and `r^(e−1)(r−1)` thereafter. Thus the new tower has no gaps. The Dirichlet series of its residues is
-`(1−2·2^(−s)+4^(−s))L(s,χ at s+1)ζ(s)`, a linear combination of scaled L-functions as in Eq. (38). This supplies the Definition 2.5 hypotheses for G in the paper's convention. Both G and G+h are admissible, with median direction π/2.
+`(1−2·2^(−s)+4^(−s))L(s+1,χ)ζ(s)`, a linear combination of scaled L-functions as in Eq. (38). This supplies the Definition 2.5 hypotheses for G in the paper's convention. Both G and G+h are admissible, with median direction π/2.
 
 The obstruction concerns the printed class of L-functions and the printed condition on formal Gevrey coefficients. It does not assert that the same perturbation satisfies an additional prescribed functional equation or a uniform Gevrey bound on remainders. Neither additional condition is present in the stated reconstruction conjecture.
 
 ## The subgroup in Conjecture 4
 
 Definition 2.2 and Conjecture 4 allow an arbitrary subgroup of the modular group. The identity subgroup makes the cocycle zero for every holomorphic vector. For integer-exponent q-series, the infinite translation subgroup also makes the weight-zero cocycle with identity multiplier zero. A specification such as a particular subgroup containing a matrix with nonzero lower-left entry would be an extra condition.
+
+## Lean verification
+
+[Flat.lean](Flat.lean) verifies the absolute moments, their vanishing, the
+uniform flatness bound and nonvanishing at a point, prime-index injectivity,
+the absolute Euler product, and holomorphy of both series. The Mellin
+integral and the application to the paper's seed and conjectures are
+proved above in mathematical prose.
+
+With this repository's pinned FormalConjectures toolchain and Mathlib,
+run the following from the repository root after `tools/oma.sh setup`.
+
+```sh
+cd .oma/formal-conjectures
+lake env lean ../../research/arxiv-2608.08902/Flat.lean
+```
