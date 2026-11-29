@@ -583,6 +583,87 @@ private theorem square_odd_coeff (u : Polynomial (ZMod 2)) (j : ℕ) (hj : ¬ 2 
     (u^2).coeff j = 0 := by
   rw [← map_frobenius_expand 2 u, coeff_map, coeff_expand (by decide), if_neg hj, map_zero]
 
+private theorem equal_half_factors {F H A B : Polynomial ℤ} {m : ℕ} {c : ℤ}
+    (hm : 2 ≤ m) (hdeg : F.natDegree = 2*m)
+    (hshape : F = X^(2*m) + C (2*c)*X^(2*m-1) + C 4*H)
+    (hconst : ¬ (8:ℤ) ∣ F.coeff 0)
+    (hA : A.Monic) (hB : B.Monic) (hprod : A*B = F)
+    (ha : A.natDegree ≠ 0) (hb : B.natDegree ≠ 0) :
+    ∃ U V : Polynomial ℤ, A.natDegree = m ∧ B.natDegree = m ∧
+      A = X^m + C 2*U ∧ B = X^m + C 2*V ∧
+      (¬ (2:ℤ) ∣ U.coeff 0) ∧ (¬ (2:ℤ) ∣ V.coeff 0) ∧
+      X^m*(U+V) + C 2*(U*V) = C c*X^(2*m-1) + C 2*H := by
+  let a := A.natDegree
+  let b := B.natDegree
+  have hsumdeg : a+b = 2*m := by rw [← hdeg, ← hprod, hA.natDegree_mul hB]
+  have h2 : modTwo 2 = 0 := by decide
+  have h4 : modTwo 4 = 0 := by decide
+  have h2c : modTwo (2*c) = 0 := by rw [map_mul, h2, zero_mul]
+  have hredF : F.map modTwo = X^(2*m) := by
+    rw [hshape]
+    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_X, map_C,
+      h2c, h4, C_0, zero_mul, add_zero]
+  obtain ⟨U, hU⟩ := decompose_at_two hA (2*m)
+    (hredF ▸ map_dvd modTwo ⟨B, hprod.symm⟩)
+  obtain ⟨V, hV⟩ := decompose_at_two hB (2*m) (hredF ▸
+    map_dvd modTwo ⟨A, by rw [mul_comm B A, hprod]⟩)
+  change A = X^a + C 2 * U at hU
+  change B = X^b + C 2 * V at hV
+  change a ≠ 0 at ha
+  change b ≠ 0 at hb
+  have hU0V0 : F.coeff 0 = 4 * (U.coeff 0 * V.coeff 0) := by
+    rw [← hprod, mul_coeff_zero, hU, hV]
+    simp [coeff_add, coeff_X_pow, Ne.symm ha, Ne.symm hb]
+    ring
+  have hOddU : ¬ (2:ℤ) ∣ U.coeff 0 := by
+    rintro ⟨z, hz⟩
+    apply hconst
+    refine ⟨z * V.coeff 0, ?_⟩
+    rw [hU0V0, hz]
+    ring
+  have hOddV : ¬ (2:ℤ) ∣ V.coeff 0 := by
+    rintro ⟨z, hz⟩
+    apply hconst
+    refine ⟨U.coeff 0 * z, ?_⟩
+    rw [hU0V0, hz]
+    ring
+  let u := U.map modTwo
+  let v := V.map modTwo
+  have hu : u.coeff 0 ≠ 0 := by
+    simpa [u, ZMod.intCast_zmod_eq_zero_iff_dvd] using hOddU
+  have hv : v.coeff 0 ≠ 0 := by
+    simpa [v, ZMod.intCast_zmod_eq_zero_iff_dvd] using hOddV
+  have hnorm : X^a*V + X^b*U + C 2*(U*V) = C c*X^(2*m-1) + C 2*H := by
+    apply mul_left_cancel₀ (show C (2:ℤ) ≠ 0 by simp)
+    apply add_left_cancel (a := (X:Polynomial ℤ)^(2*m))
+    calc
+      _ = A * B := by rw [hU, hV, ← hsumdeg, pow_add]; ring
+      _ = F := hprod
+      _ = _ := by
+        rw [hshape, C_mul, show C (4:ℤ) = C 2 * C 2 by rw [← C_mul]; norm_num]
+        ring
+  have hred : X^a*v + X^b*u = C (modTwo c)*X^(2*m-1) := by
+    have h := congrArg (map modTwo) hnorm
+    simpa only [u, v, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_X,
+      map_C, h2, C_0, zero_mul, add_zero] using h
+  have hab_eq : a = b := by
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with h | h
+    · have hh := congrArg (fun P : Polynomial (ZMod 2) => P.coeff a) hred
+      have he : a ≠ 2*m-1 := by omega
+      have hlt : ¬ b ≤ a := by omega
+      exact hv (by simpa [coeff_add, coeff_X_pow_mul', coeff_X_pow, he, hlt] using hh)
+    · have hh := congrArg (fun P : Polynomial (ZMod 2) => P.coeff b) hred
+      have he : b ≠ 2*m-1 := by omega
+      have hlt : ¬ a ≤ b := by omega
+      exact hu (by simpa [coeff_add, coeff_X_pow_mul', coeff_X_pow, he, hlt] using hh)
+  have ham : a = m := by omega
+  have hbm : b = m := by omega
+  rw [ham] at hU
+  rw [hbm] at hV
+  rw [ham, hbm, ← mul_add, add_comm V U] at hnorm
+  exact ⟨U, V, ham, hbm, hU, hV, hOddU, hOddV, hnorm⟩
+
 /-- A mod-2 and mod-4 obstruction for the reciprocal of the second family. -/
 theorem irreducible_two_adic_Q_shape {F H : Polynomial ℤ} {m : ℕ} (hm : 2 ≤ m)
     (heven : 2 ∣ m) (hmonic : F.Monic) (hdeg : F.natDegree = 2*m)
@@ -597,80 +678,26 @@ theorem irreducible_two_adic_Q_shape {F H : Polynomial ℤ} {m : ℕ} (hm : 2 �
   · intro A B hA hB hprod
     by_contra! hab
     obtain ⟨ha, hb⟩ := hab
-    let a := A.natDegree
-    let b := B.natDegree
-    have hsumdeg : a+b = 2*m := by rw [← hdeg, ← hprod, hA.natDegree_mul hB]
+    obtain ⟨U, V, _, _, _, _, hOddU, _, hnorm⟩ :=
+      equal_half_factors (c := 1) hm hdeg (by simpa using hshape) hconst hA hB hprod ha hb
     have h2 : modTwo 2 = 0 := by decide
-    have h4 : modTwo 4 = 0 := by decide
-    have hredF : F.map modTwo = X^(2*m) := by
-      rw [hshape]
-      simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_X, map_C,
-        h2, h4, C_0, zero_mul, add_zero]
-    obtain ⟨U, hU⟩ := decompose_at_two hA (2*m)
-      (hredF ▸ map_dvd modTwo ⟨B, hprod.symm⟩)
-    obtain ⟨V, hV⟩ := decompose_at_two hB (2*m) (hredF ▸
-      map_dvd modTwo ⟨A, by rw [mul_comm B A, hprod]⟩)
-    change A = X^a + C 2 * U at hU
-    change B = X^b + C 2 * V at hV
-    change a ≠ 0 at ha
-    change b ≠ 0 at hb
-    have hU0V0 : F.coeff 0 = 4 * (U.coeff 0 * V.coeff 0) := by
-      rw [← hprod, mul_coeff_zero, hU, hV]
-      simp [coeff_add, coeff_X_pow, Ne.symm ha, Ne.symm hb]
-      ring
-    have hOddU : ¬ (2:ℤ) ∣ U.coeff 0 := by
-      rintro ⟨z, hz⟩
-      apply hconst
-      refine ⟨z * V.coeff 0, ?_⟩
-      rw [hU0V0, hz]
-      ring
-    have hOddV : ¬ (2:ℤ) ∣ V.coeff 0 := by
-      rintro ⟨z, hz⟩
-      apply hconst
-      refine ⟨U.coeff 0 * z, ?_⟩
-      rw [hU0V0, hz]
-      ring
     let u := U.map modTwo
     let v := V.map modTwo
     have hu : u.coeff 0 ≠ 0 := by
       simpa [u, ZMod.intCast_zmod_eq_zero_iff_dvd] using hOddU
-    have hv : v.coeff 0 ≠ 0 := by
-      simpa [v, ZMod.intCast_zmod_eq_zero_iff_dvd] using hOddV
-    have hnorm : X^a*V + X^b*U + C 2*(U*V) = X^(2*m-1) + C 2*H := by
-      apply mul_left_cancel₀ (show C (2:ℤ) ≠ 0 by simp)
-      apply add_left_cancel (a := (X:Polynomial ℤ)^(2*m))
-      calc
-        _ = A * B := by rw [hU, hV, ← hsumdeg, pow_add]; ring
-        _ = F := hprod
-        _ = _ := by
-          rw [hshape, show C (4:ℤ) = C 2 * C 2 by rw [← C_mul]; norm_num]
-          ring
-    have hred : X^a*v + X^b*u = X^(2*m-1) := by
+    have hred : X^m * (u+v) = X^(2*m-1) := by
       have h := congrArg (map modTwo) hnorm
       simpa only [u, v, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow, map_X,
-        map_C, h2, C_0, zero_mul, add_zero] using h
-    have hab_eq : a = b := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with h | h
-      · have hh := congrArg (fun P : Polynomial (ZMod 2) => P.coeff a) hred
-        have he : a ≠ 2*m-1 := by omega
-        have hlt : ¬ b ≤ a := by omega
-        exact hv (by simpa [coeff_add, coeff_X_pow_mul', coeff_X_pow, he, hlt] using hh)
-      · have hh := congrArg (fun P : Polynomial (ZMod 2) => P.coeff b) hred
-        have he : b ≠ 2*m-1 := by omega
-        have hlt : ¬ a ≤ b := by omega
-        exact hu (by simpa [coeff_add, coeff_X_pow_mul', coeff_X_pow, he, hlt] using hh)
-    have ham : a = m := by omega
-    have hbm : b = m := by omega
+        map_C, map_one, C_1, one_mul, h2, C_0, zero_mul, add_zero] using h
     have hsum : u+v = X^(m-1) := by
-      rw [ham, hbm, add_comm (X^m*v), ← mul_add, show 2*m-1 = m+(m-1) by omega, pow_add] at hred
+      rw [show 2*m-1 = m+(m-1) by omega, pow_add] at hred
       exact mul_left_cancel₀ (pow_ne_zero _ X_ne_zero) hred
     have huv_int : (U*V).coeff (m-1) = H.coeff (m-1) := by
       have hh := congrArg (fun P : Polynomial ℤ => P.coeff (m-1)) hnorm
       have hle : ¬ m ≤ m-1 := by omega
       have hne : m-1 ≠ 2*m-1 := by omega
-      simp only [ham, hbm, coeff_add, coeff_X_pow_mul', if_neg hle, coeff_C_mul,
-        coeff_X_pow, if_neg hne, add_zero, zero_add] at hh
+      simp only [coeff_add, coeff_X_pow_mul', if_neg hle, coeff_C_mul,
+        coeff_X_pow, if_neg hne, C_1, one_mul, zero_add] at hh
       omega
     have huv : (u*v).coeff (m-1) = 0 := by
       rw [show u*v = (U*V).map modTwo by simp [u, v], coeff_map, huv_int]
@@ -765,7 +792,7 @@ theorem irreducible_Q_at_pow (s : ℕ) (hs : 2 ≤ s) : Irreducible (polyQ (2^(s
       · by_cases hj : i = 2*m-1
         · subst i
           rw [show 2*m-(2*m-1)=1 by omega]
-          norm_num [Ne.symm (Nat.ne_of_gt hmid), coefficient] <;> decide
+          norm_num [Ne.symm (Nat.ne_of_gt hmid), coefficient]; decide
         · simp only [if_neg he, if_neg hj, mul_zero, sub_zero]
           exact_mod_cast Q_divisible_four (2*m-i) (by omega)
   obtain ⟨H, hH⟩ := hdiv
@@ -807,6 +834,323 @@ theorem irreducible_Q_at_pow (s : ℕ) (hs : 2 ≤ s) : Irreducible (polyQ (2^(s
 end A115257NoRoots
 
 #print axioms A115257NoRoots.irreducible_Q_at_pow
+
+namespace A115257NoRoots
+
+open Polynomial
+
+private theorem two_dvd_of_map_zero {p : ℤ[X]} (h : p.map modTwo = 0) : C (2:ℤ) ∣ p := by
+  apply (C_dvd_iff_dvd_coeff _ _).mpr
+  intro i
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mp
+  change modTwo (p.coeff i) = 0
+  rw [← coeff_map, h, coeff_zero]
+
+private theorem C_four : C (4:ℤ) = C 2 * C 2 := by rw [← C_mul]; norm_num
+
+private theorem sub_low_of_monic_factor {f u : ℤ[X]} {m : ℕ} (hf : f.Monic)
+    (hdeg : f.natDegree = m) (he : f = X^m + C 2*u) (i : ℕ) (hi : m ≤ i) :
+    u.coeff i = 0 := by
+  have h := congrArg (fun p : ℤ[X] => p.coeff i) he
+  change f.coeff i = _ at h
+  simp only [coeff_add, coeff_X_pow, coeff_C_mul] at h
+  rcases eq_or_lt_of_le hi with heq | hlt
+  · subst i
+    have hf1 : f.coeff m = 1 := by rw [← hdeg, hf.coeff_natDegree]
+    rw [hf1, if_pos rfl] at h
+    omega
+  · rw [coeff_eq_zero_of_natDegree_lt (hdeg ▸ hlt), if_neg (Nat.ne_of_gt hlt)] at h
+    omega
+
+local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
+/-- The first family uses the mod-4 condition on the low coefficients
+and an odd coefficient in the final reduction modulo 2. -/
+theorem irreducible_two_adic_P_shape {F W : ℤ[X]} {m : ℕ} (hm : 2 ≤ m)
+    (heven : 2 ∣ m) (hmonic : F.Monic) (hdeg : F.natDegree = 2*m)
+    (hshape : F = X^(2*m) + C 4*W)
+    (hconst : ¬ (8:ℤ) ∣ F.coeff 0)
+    (hw0 : W.coeff 0 % 4 = 1)
+    (hwlow : ∀ i, 0 < i → i < m → (4:ℤ) ∣ W.coeff i)
+    (hwtop : ¬ (2:ℤ) ∣ W.coeff (2*m-1)) : Irreducible F := by
+  apply hmonic.irreducible_iff_natDegree.mpr
+  constructor
+  · intro h
+    rw [h, natDegree_one] at hdeg
+    omega
+  · intro A B hA hB hprod
+    by_contra! hab
+    obtain ⟨ha, hb⟩ := hab
+    obtain ⟨U,V,hda,hdb,hU,hV,hOddU,_,hnorm⟩ :=
+      equal_half_factors (c := 0) hm hdeg (by simpa using hshape) hconst hA hB hprod ha hb
+    simp only [C_0, zero_mul, zero_add] at hnorm
+    let u := U.map modTwo
+    let v := V.map modTwo
+    let w := W.map modTwo
+    have h2 : modTwo 2 = 0 := by decide
+    have hu0 : u.coeff 0 ≠ 0 := by
+      simpa [u, ZMod.intCast_zmod_eq_zero_iff_dvd] using hOddU
+    have huv_zero : u+v = 0 := by
+      have hh := congrArg (map modTwo) hnorm
+      have hh' : X^m*(u+v) = 0 := by
+        simpa only [u, v, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
+          map_X, map_C, h2, C_0, zero_mul, add_zero] using hh
+      exact (mul_eq_zero.mp hh').resolve_left (pow_ne_zero _ X_ne_zero)
+    have hvu : v = u := by
+      have hneg := eq_neg_of_add_eq_zero_right huv_zero
+      have hsum : u+u = 0 := by
+        rw [← two_mul, show (2 : (ZMod 2)[X]) = 0 by exact CharP.cast_eq_zero _ 2, zero_mul]
+      exact hneg.trans (eq_neg_of_add_eq_zero_right hsum).symm
+    obtain ⟨T, hT⟩ := two_dvd_of_map_zero (show (U+V).map modTwo = 0 by simpa only
+      [Polynomial.map_add, u, v] using huv_zero)
+    have hW : W = X^m*T+U*V := by
+      apply mul_left_cancel₀ (show C (2:ℤ) ≠ 0 by simp)
+      rw [hT] at hnorm
+      linear_combination -hnorm
+    let t := T.map modTwo
+    have hw : w = X^m*t+u^2 := by
+      have hh := congrArg (map modTwo) hW
+      simpa only [w, t, u, ← hvu, Polynomial.map_add, Polynomial.map_mul,
+        Polynomial.map_pow, map_X, pow_two] using hh
+    have hSmallEven (i : ℕ) (hi0 : 0 < i) (hi : i < m/2) : u.coeff i = 0 := by
+      have hdiv := dvd_trans (show (2:ℤ) ∣ 4 by decide) (hwlow (2*i) (by omega) (by omega))
+      have hzero : w.coeff (2*i) = 0 := by
+        rw [show w = W.map modTwo by rfl, coeff_map]
+        exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hdiv
+      rw [hw, coeff_add, coeff_X_pow_mul', if_neg (show ¬ m ≤ 2*i by omega),
+        zero_add, ← map_frobenius_expand 2 u, coeff_map, coeff_expand_mul' (by decide)] at hzero
+      change (u.coeff i)^2 = 0 at hzero
+      by_contra h
+      exact (pow_ne_zero 2 h) hzero
+    let Y := U - C (U.coeff 0)
+    have hYdiv : (X:(ZMod 2)[X])^(m/2) ∣ Y.map modTwo := by
+      apply X_pow_dvd_iff.mpr
+      intro i hi
+      rw [show Y = U-C (U.coeff 0) by rfl, Polynomial.map_sub, map_C, coeff_sub, coeff_C]
+      by_cases h0 : i = 0
+      · subst i
+        simp [coeff_map]
+      · rw [if_neg h0, sub_zero]
+        exact hSmallEven i (by omega) hi
+    let M := Y /ₘ X^(m/2)
+    have hYmod : (Y %ₘ X^(m/2)).map modTwo = 0 := by
+      rw [map_modByMonic _ (monic_X_pow _), Polynomial.map_pow, map_X]
+      exact (modByMonic_eq_zero_iff_dvd (monic_X_pow _)).mpr hYdiv
+    obtain ⟨L, hL⟩ := two_dvd_of_map_zero hYmod
+    have hY : Y = C 2*L + X^(m/2)*M := by
+      rw [← hL]
+      exact (modByMonic_add_div _ _).symm
+    have hYsq : Y^2 = C 4*(L^2 + X^(m/2)*(L*M)) + X^m*M^2 := by
+      rw [hY, C_four, show X^m = (X:ℤ[X])^(m/2)*(X:ℤ[X])^(m/2) by rw [← pow_add]; congr 1; omega]
+      norm_num
+      ring
+    have hYsqd (i : ℕ) (hi : i < m) : (4:ℤ) ∣ (Y^2).coeff i := by
+      rw [hYsq, coeff_add, coeff_C_mul, coeff_X_pow_mul', if_neg (Nat.not_le_of_gt hi), add_zero]
+      exact dvd_mul_right _ _
+    have hWsub (i : ℕ) (hi : i < m) : (4:ℤ) ∣ (W-C (U.coeff 0)^2).coeff i := by
+      rw [coeff_sub]
+      by_cases hz : i = 0
+      · subst i
+        rw [show C (U.coeff 0)^2 = C (U.coeff 0)^2 by rfl, ← C_pow, coeff_C_zero]
+        have hu : U.coeff 0 % 4 = 1 ∨ U.coeff 0 % 4 = 3 := by omega
+        have hs : U.coeff 0 ^ 2 % 4 = 1 := by
+          rw [pow_two, Int.mul_emod]
+          rcases hu with h | h <;> rw [h] <;> decide
+        rw [Int.dvd_iff_emod_eq_zero, Int.sub_emod, hw0, hs]
+        decide
+      · rw [← C_pow, coeff_C, if_neg hz, sub_zero]
+        exact hwlow i (by omega) hi
+    have hV' : V = C 2*T-U := by linear_combination hT
+    have heq : C 2*(U*(T-C (U.coeff 0))) = W-C (U.coeff 0)^2-X^m*T+Y^2 := by
+      rw [hW, hV', show Y = U-C (U.coeff 0) by rfl, show C (2:ℤ) = 2 by simp]
+      ring
+    let c := modTwo (U.coeff 0)
+    have hdivprod : (X:(ZMod 2)[X])^m ∣ u*(t-C c) := by
+      apply X_pow_dvd_iff.mpr
+      intro i hi
+      have hc := congrArg (fun p : ℤ[X] => p.coeff i) heq
+      simp only [coeff_C_mul, coeff_sub, coeff_add, coeff_X_pow_mul',
+        if_neg (show ¬ m ≤ i by omega), sub_zero] at hc
+      obtain ⟨k,hk⟩ := hWsub i hi
+      simp only [coeff_sub] at hk
+      obtain ⟨j,hj⟩ := hYsqd i hi
+      have hh : (2:ℤ) ∣ (U*(T-C (U.coeff 0))).coeff i := ⟨k+j, by omega⟩
+      rw [show u*(t-C c) = (U*(T-C (U.coeff 0))).map modTwo by
+          simp only [u, t, c, Polynomial.map_mul, Polynomial.map_sub, map_C],
+        coeff_map]
+      exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hh
+    have hnot : ¬ (X:(ZMod 2)[X]) ∣ u := by
+      intro hp
+      exact hu0 (X_dvd_iff.mp hp)
+    have htdiv : (X:(ZMod 2)[X])^m ∣ t-C c :=
+      prime_X.pow_dvd_of_dvd_mul_left m hnot hdivprod
+    have ht_eq : t = C c := by
+      ext i
+      by_cases hi : i < m
+      · have hz := (X_pow_dvd_iff.mp htdiv) i hi
+        exact sub_eq_zero.mp (by simpa only [coeff_sub] using hz)
+      · have hi' : m ≤ i := by omega
+        have hh := congrArg (fun p : ℤ[X] => p.coeff i) hT
+        simp only [coeff_add, coeff_C_mul, sub_low_of_monic_factor hA hda hU i hi',
+          sub_low_of_monic_factor hB hdb hV i hi', zero_add] at hh
+        have hTi : T.coeff i = 0 := by omega
+        simp [t, hTi, coeff_C, show i ≠ 0 by omega]
+    have htop : w.coeff (2*m-1) = 0 := by
+      rw [hw, ht_eq, coeff_add, square_odd_coeff _ _ (by omega), add_zero,
+        coeff_X_pow_mul', if_pos (by omega), coeff_C, if_neg (by omega)]
+    apply hwtop
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
+    change modTwo (W.coeff (2*m-1)) = 0
+    simpa only [w, coeff_map] using htop
+
+end A115257NoRoots
+
+#print axioms A115257NoRoots.irreducible_two_adic_P_shape
+
+namespace A115257NoRoots
+
+open Polynomial
+open OeisA115257 (polyP)
+
+local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
+private theorem binaryWeight_one (k : ℕ) (h : binaryWeight k = 1) :
+    ∃ j : ℕ, k = 2^j := by
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    have hk : 0 < k := by
+      by_contra! hz
+      have : k = 0 := by omega
+      subst k
+      have h0 : binaryWeight 0 = 0 := rfl
+      omega
+    by_cases he : 2 ∣ k
+    · have heq : k = 2*(k/2) := by omega
+      have hw := h
+      conv_lhs at hw => rw [heq,binaryWeight_double]
+      obtain ⟨j,hj⟩ := ih (k/2) (by omega) hw
+      exact ⟨j+1, by rw [heq,hj,pow_succ']⟩
+    · have heq : k = 2*(k/2)+1 := by omega
+      have hw := h
+      conv_lhs at hw => rw [heq,binaryWeight_double_add_one]
+      have h0 : k/2 = 0 := by
+        by_contra! hv
+        have hp := binaryWeight_pos (k/2) (by omega)
+        omega
+      exact ⟨0,by norm_num; omega⟩
+
+private theorem binaryWeight_between (s k : ℕ) (hlo : 2^s < k) (hhi : k < 2^(s+1)) :
+    2 ≤ binaryWeight k := by
+  have hw := binaryWeight_pos k (by omega)
+  by_contra! h
+  obtain ⟨j,hj⟩ := binaryWeight_one k (by omega)
+  have ht : s < j := by
+    by_contra! hs
+    have hp : (2:ℕ)^j ≤ 2^s := Nat.pow_le_pow_right (by decide) hs
+    omega
+  have hp : (2:ℕ)^(s+1) ≤ 2^j := Nat.pow_le_pow_right (by decide) (by omega)
+  omega
+
+private theorem odd_square_mod_four (z : ℤ) (hz : ¬ (2:ℤ) ∣ z) :
+    z^2 % 4 = 1 := by
+  have hr : z % 4 = 1 ∨ z % 4 = 3 := by omega
+  rw [pow_two, Int.mul_emod]
+  rcases hr with h | h <;> rw [h] <;> decide
+
+/-- The first family is irreducible in every power-of-two degree at least four. -/
+theorem irreducible_P_at_pow (s : ℕ) (hs : 1 ≤ s) : Irreducible (polyP (2^(s+1))) := by
+  let m := (2:ℕ)^s
+  have hpow : 2^(s+1) = 2*m := by simp [m,pow_succ']
+  rw [hpow]
+  let f := integralPoly false (2*m)
+  let F := f.reverse
+  have hm : 2 ≤ m := by
+    exact Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) hs
+  have hEven : 2 ∣ m := dvd_pow_self _ (by omega)
+  have hfdeg : f.natDegree = 2*m := integralPoly_degree false _
+  have hf0 : f.coeff 0 = 1 := integralPoly_constant false _
+  have hcoeff (j : ℕ) (hj : j ≤ 2*m) :
+      F.coeff j = (coefficient false (2*m-j) : ℤ) := by
+    rw [show F = f.reverse by rfl, coeff_reverse, hfdeg, revAt_le hj]
+    exact integralPoly_coeff false _ _ (by omega)
+  have hFtop : F.coeff (2*m) = 1 := by rw [hcoeff _ le_rfl, Nat.sub_self]; rfl
+  have hFdeg : F.natDegree = 2*m := natDegree_eq_of_le_of_coeff_ne_zero
+    (by simpa [F,hfdeg] using f.reverse_natDegree_le) (by simp [hFtop])
+  have hFmonic : F.Monic := by rw [Monic,leadingCoeff,hFdeg,hFtop]
+  have hdiv : C (4:ℤ) ∣ F-X^(2*m) := by
+    apply (C_dvd_iff_dvd_coeff _ _).mpr
+    intro j
+    rw [coeff_sub,coeff_X_pow]
+    rcases lt_trichotomy j (2*m) with hj | hj | hj
+    · rw [hcoeff j hj.le, if_neg hj.ne, sub_zero]
+      have h : 2^2 ∣ coefficient false (2*m-j) := by
+        rw [padicValNat_dvd_iff_le (coefficient_pos false _).ne', P_valuation]
+        have := binaryWeight_pos (2*m-j) (by omega)
+        omega
+      exact_mod_cast h
+    · subst j; simp [hFtop]
+    · rw [coeff_eq_zero_of_natDegree_lt (hFdeg ▸ hj), if_neg hj.ne', sub_zero]
+      exact dvd_zero _
+  obtain ⟨W,hW⟩ := hdiv
+  have hshape : F = X^(2*m)+C 4*W := by linear_combination hW
+  have hwcoeff (j : ℕ) (hj : j < 2*m) : F.coeff j = 4 * W.coeff j := by
+    rw [hshape, coeff_add,coeff_X_pow,if_neg hj.ne,zero_add,coeff_C_mul]
+  have hconst : ¬ (8:ℤ) ∣ F.coeff 0 := by
+    rw [hcoeff 0 (by omega), Nat.sub_zero]
+    intro h
+    have hh : 2^3 ∣ coefficient false (2*m) := by exact_mod_cast h
+    have hval := (padicValNat_dvd_iff_le (coefficient_pos false _).ne').mp hh
+    rw [← hpow, P_valuation_at_pow] at hval
+    omega
+  have hw0 : W.coeff 0 % 4 = 1 := by
+    have hb : 2 ∣ (2*m).centralBinom := Nat.two_dvd_centralBinom_of_one_le (by omega)
+    obtain ⟨b,hb'⟩ := hb
+    have hbodd : ¬ (2:ℤ) ∣ (b:ℤ) := by
+      intro hh
+      have hh' : 2 ∣ b := by exact_mod_cast hh
+      obtain ⟨c,hc⟩ := hh'
+      apply hconst
+      refine ⟨2*(c:ℤ)^2,?_⟩
+      rw [hcoeff 0 (by omega),Nat.sub_zero]
+      simp only [coefficient, Bool.false_eq_true, if_false, hb', hc,Nat.cast_pow,Nat.cast_mul]
+      ring
+    have h : F.coeff 0 = 4 * (b:ℤ)^2 := by
+      rw [hcoeff 0 (by omega), Nat.sub_zero]
+      simp only [coefficient,Bool.false_eq_true,if_false,hb',Nat.cast_pow,Nat.cast_mul]
+      ring
+    have he : W.coeff 0 = (b:ℤ)^2 := by
+      rw [hwcoeff 0 (by omega)] at h
+      omega
+    rw [he]
+    exact odd_square_mod_four _ hbodd
+  have hwlow (i : ℕ) (hi0 : 0 < i) (hi : i < m) : (4:ℤ) ∣ W.coeff i := by
+    have hb := binaryWeight_between s (2*m-i) (by change m < 2*m-i; omega) (by rw [hpow]; omega)
+    have hdvd : 2^4 ∣ coefficient false (2*m-i) := by
+      rw [padicValNat_dvd_iff_le (coefficient_pos false _).ne', P_valuation]
+      omega
+    have h : (16:ℤ) ∣ F.coeff i := by rw [hcoeff i (by omega)]; exact_mod_cast hdvd
+    obtain ⟨k,hk⟩ := h
+    rw [hwcoeff i (by omega)] at hk
+    exact ⟨k,by omega⟩
+  have hwtop : ¬ (2:ℤ) ∣ W.coeff (2*m-1) := by
+    have h := hcoeff (2*m-1) (by omega)
+    rw [show 2*m-(2*m-1) = 1 by omega, hwcoeff (2*m-1) (by omega)] at h
+    change 4 * W.coeff (2*m-1) = 4 at h
+    omega
+  have hF := irreducible_two_adic_P_shape hm hEven hFmonic hFdeg hshape hconst hw0 hwlow hwtop
+  have hi := reverse_irreducible_imp_of_constant_one hf0 hF (show 0 < f.natDegree by rw [hfdeg]; omega)
+  have hp : f.IsPrimitive := by
+    apply isPrimitive_iff_isUnit_of_C_dvd.mpr
+    intro r hr
+    apply isUnit_iff_dvd_one.mpr
+    simpa [hf0] using (C_dvd_iff_dvd_coeff _ _).mp hr 0
+  have hz : Irreducible (f.map (algebraMap ℤ ℚ)) := hp.irreducible_iff_irreducible_map_fraction_map.mp hi
+  change Irreducible ((integralPoly false (2*m)).map (Int.castRingHom ℚ)) at hz
+  simpa [integralPoly_map,family] using hz
+
+end A115257NoRoots
+
+#print axioms A115257NoRoots.irreducible_P_at_pow
 
 namespace A115257NoRoots
 
@@ -965,6 +1309,22 @@ theorem irreducible_degree_four : Irreducible (polyP 4) ∧ Irreducible (polyQ 4
     simpa [integralPoly_map] using hz
   exact ⟨h false, h true⟩
 
+/-- Both conjectured irreducibilities hold for every power-of-two degree. -/
+theorem irreducible_at_power_of_two (s : ℕ) :
+    Irreducible (polyP (2^s)) ∧ Irreducible (polyQ (2^s)) := by
+  by_cases hs : 3 ≤ s
+  · let r := s-1
+    have hr : 2 ≤ r := by dsimp [r]; omega
+    have he : s = r+1 := by dsimp [r]; omega
+    rw [he]
+    exact ⟨irreducible_P_at_pow r (by omega), irreducible_Q_at_pow r hr⟩
+  · interval_cases s
+    · exact irreducible_through_three 1 (by decide) (by decide)
+    · exact irreducible_through_three 2 (by decide) (by decide)
+    · exact irreducible_degree_four
+
 end A115257NoRoots
 
 #print axioms A115257NoRoots.irreducible_degree_four
+
+#print axioms A115257NoRoots.irreducible_at_power_of_two
