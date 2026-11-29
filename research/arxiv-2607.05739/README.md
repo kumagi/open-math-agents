@@ -1,7 +1,7 @@
 # A certified phase-window check for the arctangent conjecture
 
 This verifies the Amdeberhan–Medina–Moll conjecture for
-$5\le n\le 10^{10000}$. It applies to the original Gaussian-coordinate
+$5\le n\le 10^{100000}$. It applies to the original Gaussian-coordinate
 divisibility statement and to the ordinary real tangent. The unbounded
 conjecture remains open.
 
@@ -55,12 +55,20 @@ cannot give $n\ge64$. Once $L_j\ge S(N+1)$, monotonicity excludes
 all later phases from $n\le N$.
 
     python3.13 -m pip install python-flint==0.8.0
-    python3.13 bound_constants.py 40256 > reproduced.json
-    cmp constants-40256.json reproduced.json
+    python3.13 bound_constants.py 400256 > reproduced.json
+    cmp constants-400256.json reproduced.json
+    python3.13 verify_window.py constants-400256.json 100000 --flint-integers
+
+The [main run](verification-100000.tsv) checked $j=0,\ldots,146587$
+and excluded all 146,585 windows in the retained range. At $j=146588$
+the lower endpoint was above the bound. The optional flag uses exact
+FLINT integers for speed. The same checker also accepts Python's
+built-in integers.
+
+The [smaller run](verification-10000.tsv) used built-in Python integers
+and excluded 14,656 windows through $10^{10000}$.
+
     python3 verify_window.py constants-40256.json 10000
 
-The [run](verification-10000.tsv) checked $j=0,\ldots,14658$
-and excluded all 14,656 windows in the retained range. At $j=14659$
-the lower endpoint was above the bound. The window checker uses only
-integer arithmetic. The ball computation of the two constants is its
-numerical input.
+The window checker uses only integer arithmetic. The ball computation
+of the two constants is its numerical input.
