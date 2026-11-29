@@ -72,3 +72,35 @@ and excluded 14,656 windows through $10^{10000}$.
 
 The window checker uses only integer arithmetic. The ball computation
 of the two constants is its numerical input.
+
+## Lean verification of the window checker
+
+[Window.lean](Window.lean) proves that the integer recurrence encloses
+the real phases and that the exact integer window test excludes the
+original Gaussian divisibility target. It imports the merged R3 theorem
+and takes the two real enclosures as explicit hypotheses.
+
+The generated certificate through $10^{10000}$ was accepted using
+`decide +kernel`. Its `numeric_certificate` and `no_integer_in_range`
+use only `propext`, `Classical.choice`, and `Quot.sound`.
+The larger run through $10^{100000}$ uses the integer checker in Python.
+Arb supplies the real enclosures for both ranges.
+
+Run the following from a checkout of this branch after the repository's
+Lean setup.
+
+```sh
+task_source=Arxiv.2607.05739.tan_arctan_sum_not_integer.R3.lean
+task_module=R_Arxiv_2607_05739_tan_arctan_sum_not_integer_R3
+mkdir -p .oma/formal-conjectures/OMAReductions
+cp "reductions/$task_source" ".oma/formal-conjectures/OMAReductions/$task_module.lean"
+if ! rg -q '^name = "OMAReductions"$' .oma/formal-conjectures/lakefile.toml; then
+  printf '\n[[lean_lib]]\nname = "OMAReductions"\nglobs = ["OMAReductions.+"]\n' \
+    >> .oma/formal-conjectures/lakefile.toml
+fi
+python3 research/arxiv-2607.05739/emit_lean_certificate.py \
+  research/arxiv-2607.05739/constants-40256.json 10000 14659 > .oma/ArctanCertificate.lean
+cd .oma/formal-conjectures
+lake build "OMAReductions.$task_module"
+lake env lean ../ArctanCertificate.lean
+```
