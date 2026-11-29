@@ -24,3 +24,23 @@ Expected output
 ```text
 Verified 36 representatives, 348 transitions, and target exclusion.
 ```
+
+## Lean certificate
+
+`Obstruction.lean` checks the permutation profile data and proves
+`SquareTiledObstruction.obstruction`: no sequence of the stated moves and
+simultaneous relabelings takes S to T. The checker tests candidate cylinder
+membership using alternating walks, verifies each transition's relabeling,
+and then uses induction on arbitrary move sequences. The five-color word
+red, green, blue, red, blue has exactly one fixed label at T and either zero
+or two at every certificate representative. This excludes T up to relabeling.
+
+In the project's pinned Lean 4.33.1 and Mathlib environment, run this command.
+
+```sh
+lake env lean /absolute/path/to/research/arxiv-2501.15978/Obstruction.lean
+```
+
+The file reports the axioms of the profile and obstruction theorems.
+The use of the quadratic differential stratum and its connectedness is the
+mathematical argument given above.
