@@ -250,7 +250,7 @@ private theorem interval_coverage : cover.all (fun w =>
   decide +kernel
 
 /-- Prime bases still outstanding in the finite checked interval. -/
-private def upperExceptions : List ℕ := [50129, 66569, 77681, 78121, 80489, 86561, 87721, 88129, 88817, 89041, 92489, 94049, 95009]
+private def upperExceptions : List ℕ := [66569, 77681, 78121, 80489, 86561, 88129, 88817, 89041, 92489, 94049]
 
 private theorem witness_at (q : ℕ) (hq : q.Prime) (hlo : 10000 < q) (hmod : q % 8 = 1)
     (hhi : q ≤ 20000) : ∃ w ∈ witnesses, w.1 = q := by
@@ -1186,7 +1186,7 @@ private def checkUpperInterval (row : ℕ × ℕ × ℕ × ℕ × ℕ) : Bool :=
   if q ∈ upperExceptions then true
   else if d = 1 then
     (x % 3 == 2) &&
-      ((decide (0 < k ∧ k ≤ 90 ∧ 2*q^k < 16^f) &&
+      ((decide (0 < k ∧ k ≤ 468 ∧ 2*q^k < 16^f) &&
         (modPower (5*x) f 2 (2*q^k) + 1) % (5*x) == 0) &&
         (Nat.gcd x ((modPower x f 2 (2*q^(k-1)) + 1) % x) == 1 &&
          Nat.gcd x (((modPower (x*x) f 2 (2*q^k) + 1) % (x*x)) / x) == 1))
@@ -1534,7 +1534,7 @@ private def upperRows4 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (1252, 11, 0, 0, 0), (1253, 3, 0, 0, 0), (1254, 1, 6, 62747908734547935117637471877, 24), (1255, 163, 0, 0, 0),
   (1256, 3, 0, 0, 0), (1257, 7, 0, 0, 0), (1258, 5, 0, 0, 0), (1259, 3, 0, 0, 0),
   (1260, 61, 0, 0, 0), (1261, 13, 0, 0, 0), (1262, 3, 0, 0, 0), (1263, 5, 0, 0, 0),
-  (1264, 7, 0, 0, 0), (1265, 3, 0, 0, 0), (1266, 1, 0, 0, 0), (1267, 181, 0, 0, 0),
+  (1264, 7, 0, 0, 0), (1265, 3, 0, 0, 0), (1266, 1, 468, 86044732174987693276629316324477164061758457013461166640652685010902088674860882729349766759340883403736510329118582297650770305526001418195735884386936704018295723215388133605045962968235900787584503847033940800404917285500119239828176102101828159963409537429830418408227775390900645458562072860229132494331684133176435112986839050929321450633830147961986013432252911169968780837470765363247496474084015674198356662342146313467412900498982633993994722797832733777925570282925994496276520837672873189791817272711738635549506619341222181726218089999644727776532499904026651155550812399520340801149106100456066546650849827321455206874926807191766113074201210312108781328514512463903027510596702253699867337938371935427200362499142575489203162644036126927577931826060303689023473917628106499172569818637847448079608668102328290785188266178206212429516930062232686336596128323020711788798784049748367180369764948216920185689012608249473208972025710180807586888417351078169368068223667465986271508650212871135839792678186485326218053593711065834832132534936157545481948198319474406915254600272438013935809156548088640201599323812027127653554207494620048669348527158045913963231237140255267287289184143044644803942188372008691546537113083689319589186698367776084321152597168442474990292232233439451748336014327450497592470556435224241492089940135256480647290027140102281344134903614775740980611240744843021157873680930200977074942792505124881170586235724900736446515612340402406833012033001496164895392204689355666842141555336583701552393011922763757251345982198655932587475891922088517650123602253190804770449275505370703762248014571044230994738739936318392551648703764180010674649293504701484303760691326076335936552812569854980249517891471486929203441531073703479399991391118123966400079956082623091886543576451772025369123614802409799964163107920373534196361428394668591284935310574835577625486121567962574907942935358112097077491096229869258515601960416884165378309586398677038740862636853503426234610796540399060763073219411352434094330820966434873453457667729687272949874387882352923087159960286702063055093161318062651042210627470410573067827653419483525201209510748860726940948951014749421377305948597, 1828), (1267, 181, 0, 0, 0),
   (1268, 3, 0, 0, 0), (1269, 1, 4, 1619674074077025607937, 16), (1270, 103, 0, 0, 0), (1271, 3, 0, 0, 0),
   (1272, 1, 1, 401417, 5), (1273, 5, 0, 0, 0), (1274, 3, 0, 0, 0), (1275, 17, 0, 0, 0),
   (1276, 23, 0, 0, 0), (1277, 3, 0, 0, 0), (1278, 5, 0, 0, 0), (1279, 191, 0, 0, 0),
@@ -2797,7 +2797,7 @@ private def upperRows15 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (5952, 41, 0, 0, 0), (5953, 5, 0, 0, 0), (5954, 3, 0, 0, 0), (5955, 1, 4, 109262285218706112906173, 17),
   (5956, 1, 7, 17803556728184410457973806368023189953, 29), (5957, 3, 0, 0, 0), (5958, 5, 0, 0, 0), (5959, 73, 0, 0, 0),
   (5960, 3, 0, 0, 0), (5961, 7, 0, 0, 0), (5962, 1, 1, 350789, 5), (5963, 3, 0, 0, 0),
-  (5964, 239, 0, 0, 0), (5965, 1, 0, 0, 0), (5966, 3, 0, 0, 0), (5967, 13, 0, 0, 0),
+  (5964, 239, 0, 0, 0), (5965, 1, 1, 2752357956113, 5), (5966, 3, 0, 0, 0), (5967, 13, 0, 0, 0),
   (5968, 5, 0, 0, 0), (5969, 3, 0, 0, 0), (5970, 19, 0, 0, 0), (5971, 11, 0, 0, 0),
   (5972, 3, 0, 0, 0), (5973, 5, 0, 0, 0), (5974, 1, 2, 215813103773, 9), (5975, 3, 0, 0, 0),
   (5976, 277, 0, 0, 0), (5977, 137, 0, 0, 0), (5978, 3, 0, 0, 0), (5979, 1, 1, 82914353, 5),
@@ -3049,7 +3049,7 @@ private def upperRows18 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (6864, 7, 0, 0, 0), (6865, 23, 0, 0, 0), (6866, 3, 0, 0, 0), (6867, 139, 0, 0, 0),
   (6868, 5, 0, 0, 0), (6869, 3, 0, 0, 0), (6870, 1, 2, 793548053849, 9), (6871, 7, 0, 0, 0),
   (6872, 3, 0, 0, 0), (6873, 5, 0, 0, 0), (6874, 1, 2, 36094680197, 9), (6875, 3, 0, 0, 0),
-  (6876, 1, 0, 0, 0), (6877, 13, 0, 0, 0), (6878, 3, 0, 0, 0), (6879, 29, 0, 0, 0),
+  (6876, 1, 1, 6699407620601, 5), (6877, 13, 0, 0, 0), (6878, 3, 0, 0, 0), (6879, 29, 0, 0, 0),
   (6880, 101, 0, 0, 0), (6881, 3, 0, 0, 0), (6882, 19, 0, 0, 0), (6883, 5, 0, 0, 0),
   (6884, 3, 0, 0, 0), (6885, 7, 0, 0, 0), (6886, 1, 2, 73492708861889, 9), (6887, 3, 0, 0, 0),
   (6888, 5, 0, 0, 0), (6889, 227, 0, 0, 0), (6890, 3, 0, 0, 0), (6891, 251, 0, 0, 0),
@@ -3308,7 +3308,7 @@ private theorem upper_checks : upperRows.all checkUpperInterval = true := upperL
 
 private theorem upperCertificateAt (q : ℕ) (hq : q.Prime) (hlo : 40000 < q)
     (hmod : q % 8 = 1) (hhi : q ≤ 100000) (hskip : q ∉ upperExceptions) :
-    ∃ k x f : ℕ, x % 3 = 2 ∧ (0 < k ∧ k ≤ 90 ∧ 2*q^k < 16^f) ∧
+    ∃ k x f : ℕ, x % 3 = 2 ∧ (0 < k ∧ k ≤ 468 ∧ 2*q^k < 16^f) ∧
       (modPower (5*x) f 2 (2*q^k) + 1) % (5*x) = 0 ∧
       Nat.gcd x ((modPower x f 2 (2*q^(k-1)) + 1) % x) = 1 ∧
       Nat.gcd x (((modPower (x*x) f 2 (2*q^k) + 1) % (x*x)) / x) = 1 := by
@@ -3339,7 +3339,7 @@ theorem verified_upper_extension : H3 := by
 /-- The same certificate gives two new primes of residue two modulo three. -/
 theorem verified_upper_two_new_factors (q : ℕ) (hq : q.Prime) (hlo : 40000 < q)
     (hmod : q % 8 = 1) (hhi : q ≤ 100000) (hskip : q ∉ upperExceptions) :
-    ∃ k p r : ℕ, 0 < k ∧ k ≤ 90 ∧ p.Prime ∧ r.Prime ∧ p ≠ r ∧ p % 3 = 2 ∧ r % 3 = 2 ∧
+    ∃ k p r : ℕ, 0 < k ∧ k ≤ 468 ∧ p.Prime ∧ r.Prime ∧ p ≠ r ∧ p % 3 = 2 ∧ r % 3 = 2 ∧
       p ∣ 4^(q^k)+1 ∧ r ∣ 4^(q^k)+1 ∧ ¬ p ∣ 4^(q^(k-1))+1 ∧ ¬ r ∣ 4^(q^(k-1))+1 := by
   obtain ⟨k,x,f,hx,hk,hzero,hl,hr⟩ := upperCertificateAt q hq hlo hmod hhi hskip
   cases k with
@@ -3348,6 +3348,76 @@ theorem verified_upper_two_new_factors (q : ℕ) (hq : q.Prime) (hlo : 40000 < q
     simp only [Nat.succ_sub_one] at hl
     obtain ⟨p,r,h⟩ := coprime_pair_in_layer hq (by omega) hx hk.2.2 hzero hl hr
     exact ⟨j+1,p,r,Nat.succ_pos _,hk.2.1,h⟩
+
+/-- A prime dividing the current layer and missing the previous layer
+has maximal order at that height. -/
+private theorem new_factor_order {q k r : ℕ} (qPrime : q.Prime) (positive : 0<k)
+    (rPrime : r.Prime) (hit : r∣4^(q^k)+1) (old : ¬r∣4^(q^(k-1))+1) :
+    orderOf (2:ZMod r) = 4*q^k := by
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero positive.ne'
+  simp only [Nat.succ_sub_one] at old
+  have r2 : r≠2 := by
+    intro eq
+    subst r
+    have two : 2∣4^(q^(j+1)) := (by decide : 2∣4).trans
+      (dvd_pow_self _ (pow_ne_zero _ qPrime.ne_zero))
+    exact Nat.prime_two.not_dvd_one ((Nat.dvd_add_iff_right two).mpr hit)
+  let _ : Fact r.Prime := ⟨rPrime⟩
+  have z2 : (2:ZMod r)≠0 := by
+    change (↑(2:ℕ):ZMod r) ≠ 0
+    intro zero
+    have le := Nat.le_of_dvd (by decide : 0<2) ((ZMod.natCast_eq_zero_iff _ _).mp zero)
+    have two := rPrime.two_le
+    omega
+  have negOne : (-1:ZMod r)≠1 := by
+    intro eq
+    apply z2
+    linear_combination -eq
+  have e (l : ℕ) : (2:ℕ)^(2*q^l)=4^(q^l) := by rw [pow_mul]; norm_num
+  have neg : (2:ZMod r)^(2*q^(j+1)) = -1 := by
+    have d : r∣(2:ℕ)^(2*q^(j+1))+1 := by rwa [e]
+    have h := (ZMod.natCast_eq_zero_iff _ _).mpr d
+    push_cast at h
+    exact eq_neg_of_add_eq_zero_left h
+  have full : (2:ZMod r)^(4*q^(j+1))=1 := by
+    rw [show 4*q^(j+1)=(2*q^(j+1))*2 by ring,pow_mul,neg]
+    norm_num
+  apply orderOf_eq_of_pow_and_pow_div_prime (Nat.mul_pos (by decide) (pow_pos qPrime.pos _)) full
+  intro p hp hd
+  rcases (hp.dvd_mul.mp hd) with four | main
+  · have hpow : p∣(2:ℕ)^2 := by
+      change p∣4
+      exact four
+    have primeTwo : p=2 :=
+      (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hpow)
+    subst p
+    rw [show 4*q^(j+1)/2=2*q^(j+1) by omega,neg]
+    exact negOne
+  · have eq : p=q := (Nat.prime_dvd_prime_iff_eq hp qPrime).mp (hp.dvd_of_dvd_pow main)
+    subst p
+    rw [pow_succ,←Nat.mul_assoc,Nat.mul_div_cancel _ qPrime.pos]
+    intro prev
+    have sq : ((2:ZMod r)^(2*q^j))^2=1 := by
+      rw [←pow_mul,show 2*q^j*2=4*q^j by ring,prev]
+    have notOne : (2:ZMod r)^(2*q^j)≠1 := fun h => by
+      rw [pow_succ,←Nat.mul_assoc,pow_mul,h,one_pow] at neg
+      exact negOne neg.symm
+    have oldNeg := (sq_eq_one_iff.mp sq).resolve_left notOne
+    apply old
+    rw [←e]
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    push_cast
+    rw [oldNeg,neg_add_cancel]
+
+/-- Both certified primes have exact order at the same level. -/
+theorem verified_upper_primitive_orders (q : ℕ) (hq : q.Prime) (hlo : 40000 < q)
+    (hmod : q % 8 = 1) (hhi : q ≤ 100000) (hskip : q ∉ upperExceptions) :
+    ∃ k p r : ℕ, 0<k ∧ k≤468 ∧ p.Prime ∧ r.Prime ∧ p≠r ∧ p%3=2 ∧ r%3=2 ∧
+      orderOf (2:ZMod p)=4*q^k ∧ orderOf (2:ZMod r)=4*q^k := by
+  obtain ⟨k,p,r,hk,limit,pp,rp,ne,pm,rm,pd,rd,po,ro⟩ :=
+    verified_upper_two_new_factors q hq hlo hmod hhi hskip
+  exact ⟨k,p,r,hk,limit,pp,rp,ne,pm,rm,
+    new_factor_order hq hk pp pd po,new_factor_order hq hk rp rd ro⟩
 
 /-- The listed exceptions and the unbounded tail. -/
 def H4 : Prop := ∀ q : ℕ, q.Prime → 1200 < q → q % 8 = 1 → (q ∈ upperExceptions ∨ 100000 < q) →
