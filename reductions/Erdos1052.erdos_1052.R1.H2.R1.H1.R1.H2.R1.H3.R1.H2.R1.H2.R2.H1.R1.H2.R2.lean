@@ -4,8 +4,8 @@ import Mathlib
 /-!
 Finite exclusions for primes of the form `2 * 5^w - 1` dividing `1 + 5^e`.
 A proper divisor, a Fermat witness, or a failed necessary order test
-certifies each even width through 600. The remaining question is a
-uniform upper bound for widths exceeding 600.
+certifies each even width through 1200. The remaining question is a
+uniform upper bound for widths exceeding 1200.
 -/
 
 namespace OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R1_H2_R1_H2_R2_H1_R1_H2_R2
@@ -234,7 +234,46 @@ private def divisorRows : List (ℕ × ℕ) := [
   (540, 431), (542, 7), (546, 2383), (548, 7), (550, 1049), (554, 7),
   (556, 79), (560, 7), (562, 137), (564, 127), (566, 7), (568, 73),
   (570, 17), (572, 7), (578, 7), (580, 47), (584, 7), (586, 17),
-  (590, 7), (592, 23), (596, 7), (600, 1777)
+  (590, 7), (592, 23), (596, 7), (600, 1777), (602, 7), (604, 4391),
+  (606, 127), (608, 7), (610, 3761), (612, 89), (614, 7), (618, 17),
+  (620, 7), (624, 167), (626, 7), (628, 1249), (630, 383), (632, 7),
+  (634, 17), (636, 23), (638, 7), (640, 73), (644, 7), (646, 1423),
+  (648, 127), (650, 7), (654, 223), (656, 7), (658, 23), (662, 7),
+  (666, 17), (668, 7), (670, 103), (672, 47), (674, 7), (680, 7),
+  (682, 17), (684, 113), (686, 7), (688, 257), (690, 127), (692, 7),
+  (698, 7), (700, 89), (702, 23), (704, 7), (710, 7), (712, 73),
+  (714, 17), (716, 7), (718, 47), (720, 2113), (722, 7), (724, 23),
+  (726, 281), (728, 7), (730, 17), (732, 127), (734, 7), (738, 1831),
+  (740, 7), (744, 89), (746, 7), (748, 311), (750, 1999), (752, 7),
+  (754, 1201), (758, 7), (760, 3583), (762, 17), (764, 7), (768, 23),
+  (770, 7), (772, 103), (774, 127), (776, 7), (778, 17), (780, 439),
+  (782, 7), (784, 73), (786, 433), (788, 7), (790, 23), (794, 7),
+  (796, 113), (800, 7), (802, 503), (806, 7), (810, 17), (812, 7),
+  (816, 127), (818, 7), (820, 617), (824, 7), (826, 17), (828, 593),
+  (830, 7), (832, 89), (834, 23), (836, 7), (840, 2833), (842, 7),
+  (844, 607), (846, 3767), (848, 7), (854, 7), (856, 23), (858, 17),
+  (860, 7), (862, 359), (864, 4513), (866, 7), (868, 79), (872, 7),
+  (874, 17), (876, 89), (878, 7), (884, 7), (890, 7), (896, 7),
+  (898, 857), (900, 23), (902, 7), (906, 17), (908, 7), (912, 919),
+  (914, 7), (920, 7), (922, 17), (924, 2393), (926, 7), (928, 73),
+  (932, 7), (934, 457), (936, 233), (938, 7), (942, 127), (944, 7),
+  (946, 79), (948, 47), (950, 7), (954, 17), (956, 7), (960, 3343),
+  (962, 7), (964, 89), (966, 23), (968, 7), (970, 17), (974, 7),
+  (976, 103), (980, 7), (984, 127), (986, 7), (988, 23), (992, 7),
+  (994, 47), (998, 7), (1000, 73), (1002, 17), (1004, 7), (1006, 281),
+  (1008, 89), (1010, 7), (1012, 383), (1014, 2423), (1016, 7), (1018, 17),
+  (1020, 113), (1022, 7), (1024, 79), (1026, 127), (1028, 7), (1032, 23),
+  (1034, 7), (1038, 5953), (1040, 7), (1042, 463), (1044, 5081), (1046, 7),
+  (1050, 17), (1052, 7), (1054, 23), (1058, 7), (1062, 3271), (1064, 7),
+  (1066, 17), (1068, 127), (1070, 7), (1072, 73), (1074, 1049), (1076, 7),
+  (1078, 103), (1082, 7), (1086, 47), (1088, 7), (1094, 7), (1096, 89),
+  (1098, 17), (1100, 7), (1102, 79), (1106, 7), (1110, 127), (1112, 7),
+  (1114, 17), (1118, 7), (1120, 23), (1122, 167), (1124, 7), (1130, 7),
+  (1132, 47), (1134, 647), (1136, 7), (1140, 89), (1142, 7), (1144, 73),
+  (1146, 17), (1148, 7), (1152, 127), (1154, 7), (1160, 7), (1162, 17),
+  (1164, 23), (1166, 7), (1168, 233), (1172, 7), (1174, 239), (1178, 7),
+  (1180, 79), (1184, 7), (1186, 23), (1188, 8543), (1190, 7), (1194, 17),
+  (1196, 7), (1200, 257)
 ]
 
 
@@ -606,6 +645,346 @@ set_option maxHeartbeats 4000000 in
 private theorem fermat_598 : ¬ (candidate 598).Prime :=
   fermat_check (f:=348) (by decide +kernel) (by decide +kernel)
 
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_616 : ¬ (candidate 616).Prime :=
+  fermat_check (f:=358) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_622 : ¬ (candidate 622).Prime :=
+  fermat_check (f:=362) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_642 : ¬ (candidate 642).Prime :=
+  fermat_check (f:=373) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_652 : ¬ (candidate 652).Prime :=
+  fermat_check (f:=379) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_660 : ¬ (candidate 660).Prime :=
+  fermat_check (f:=384) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_664 : ¬ (candidate 664).Prime :=
+  fermat_check (f:=386) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_676 : ¬ (candidate 676).Prime :=
+  fermat_check (f:=393) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_678 : ¬ (candidate 678).Prime :=
+  fermat_check (f:=394) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_694 : ¬ (candidate 694).Prime :=
+  fermat_check (f:=404) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_696 : ¬ (candidate 696).Prime :=
+  fermat_check (f:=405) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_706 : ¬ (candidate 706).Prime :=
+  fermat_check (f:=411) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_708 : ¬ (candidate 708).Prime :=
+  fermat_check (f:=412) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_736 : ¬ (candidate 736).Prime :=
+  fermat_check (f:=428) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_742 : ¬ (candidate 742).Prime :=
+  fermat_check (f:=431) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_756 : ¬ (candidate 756).Prime :=
+  fermat_check (f:=440) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_766 : ¬ (candidate 766).Prime :=
+  fermat_check (f:=445) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_792 : ¬ (candidate 792).Prime :=
+  fermat_check (f:=460) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_798 : ¬ (candidate 798).Prime :=
+  fermat_check (f:=464) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_804 : ¬ (candidate 804).Prime :=
+  fermat_check (f:=467) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_808 : ¬ (candidate 808).Prime :=
+  fermat_check (f:=470) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_814 : ¬ (candidate 814).Prime :=
+  fermat_check (f:=473) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_822 : ¬ (candidate 822).Prime :=
+  fermat_check (f:=478) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_838 : ¬ (candidate 838).Prime :=
+  fermat_check (f:=487) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_850 : ¬ (candidate 850).Prime :=
+  fermat_check (f:=494) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_852 : ¬ (candidate 852).Prime :=
+  fermat_check (f:=495) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_870 : ¬ (candidate 870).Prime :=
+  fermat_check (f:=506) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_880 : ¬ (candidate 880).Prime :=
+  fermat_check (f:=512) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_882 : ¬ (candidate 882).Prime :=
+  fermat_check (f:=513) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_886 : ¬ (candidate 886).Prime :=
+  fermat_check (f:=515) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_888 : ¬ (candidate 888).Prime :=
+  fermat_check (f:=516) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_892 : ¬ (candidate 892).Prime :=
+  fermat_check (f:=519) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_894 : ¬ (candidate 894).Prime :=
+  fermat_check (f:=520) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_904 : ¬ (candidate 904).Prime :=
+  fermat_check (f:=526) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_910 : ¬ (candidate 910).Prime :=
+  fermat_check (f:=529) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_916 : ¬ (candidate 916).Prime :=
+  fermat_check (f:=532) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_918 : ¬ (candidate 918).Prime :=
+  fermat_check (f:=534) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_930 : ¬ (candidate 930).Prime :=
+  fermat_check (f:=541) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_940 : ¬ (candidate 940).Prime :=
+  fermat_check (f:=546) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_952 : ¬ (candidate 952).Prime :=
+  fermat_check (f:=553) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_958 : ¬ (candidate 958).Prime :=
+  fermat_check (f:=557) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_972 : ¬ (candidate 972).Prime :=
+  fermat_check (f:=565) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_978 : ¬ (candidate 978).Prime :=
+  fermat_check (f:=568) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_982 : ¬ (candidate 982).Prime :=
+  fermat_check (f:=571) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_990 : ¬ (candidate 990).Prime :=
+  fermat_check (f:=575) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_996 : ¬ (candidate 996).Prime :=
+  fermat_check (f:=579) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1030 : ¬ (candidate 1030).Prime :=
+  fermat_check (f:=599) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1036 : ¬ (candidate 1036).Prime :=
+  fermat_check (f:=602) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1048 : ¬ (candidate 1048).Prime :=
+  fermat_check (f:=609) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1056 : ¬ (candidate 1056).Prime :=
+  fermat_check (f:=614) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1060 : ¬ (candidate 1060).Prime :=
+  fermat_check (f:=616) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1080 : ¬ (candidate 1080).Prime :=
+  fermat_check (f:=628) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1084 : ¬ (candidate 1084).Prime :=
+  fermat_check (f:=630) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1090 : ¬ (candidate 1090).Prime :=
+  fermat_check (f:=633) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1092 : ¬ (candidate 1092).Prime :=
+  fermat_check (f:=635) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1104 : ¬ (candidate 1104).Prime :=
+  fermat_check (f:=642) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1108 : ¬ (candidate 1108).Prime :=
+  fermat_check (f:=644) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1116 : ¬ (candidate 1116).Prime :=
+  fermat_check (f:=649) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1126 : ¬ (candidate 1126).Prime :=
+  fermat_check (f:=654) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1128 : ¬ (candidate 1128).Prime :=
+  fermat_check (f:=656) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1138 : ¬ (candidate 1138).Prime :=
+  fermat_check (f:=661) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1150 : ¬ (candidate 1150).Prime :=
+  fermat_check (f:=668) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1156 : ¬ (candidate 1156).Prime :=
+  fermat_check (f:=672) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1158 : ¬ (candidate 1158).Prime :=
+  fermat_check (f:=673) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1170 : ¬ (candidate 1170).Prime :=
+  fermat_check (f:=680) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1176 : ¬ (candidate 1176).Prime :=
+  fermat_check (f:=683) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1182 : ¬ (candidate 1182).Prime :=
+  fermat_check (f:=687) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1192 : ¬ (candidate 1192).Prime :=
+  fermat_check (f:=693) (by decide +kernel) (by decide +kernel)
+
+set_option maxRecDepth 24000 in
+set_option maxHeartbeats 4000000 in
+private theorem fermat_1198 : ¬ (candidate 1198).Prime :=
+  fermat_check (f:=696) (by decide +kernel) (by decide +kernel)
+
 private def fermatWidths0 : List ℕ := [
   34, 36, 48, 66, 70, 76, 78, 82, 94, 112,
   114, 132
@@ -713,12 +1092,12 @@ private theorem fermat_chunk4 {w : ℕ} (h : w ∈ fermatWidths4) : ¬ (candidat
 
 private def fermatWidths5 : List ℕ := [
   520, 532, 544, 552, 558, 574, 576, 582, 588, 594,
-  598
+  598, 616
 ]
 
 private theorem fermat_chunk5 {w : ℕ} (h : w ∈ fermatWidths5) : ¬ (candidate w).Prime := by
   simp only [fermatWidths5,List.mem_cons,List.mem_nil_iff,or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact fermat_520
   · exact fermat_532
   · exact fermat_544
@@ -730,18 +1109,145 @@ private theorem fermat_chunk5 {w : ℕ} (h : w ∈ fermatWidths5) : ¬ (candidat
   · exact fermat_588
   · exact fermat_594
   · exact fermat_598
+  · exact fermat_616
 
-private def fermatWidths : List ℕ := fermatWidths0 ++ (fermatWidths1 ++ (fermatWidths2 ++ (fermatWidths3 ++ (fermatWidths4 ++ (fermatWidths5)))))
+private def fermatWidths6 : List ℕ := [
+  622, 642, 652, 660, 664, 676, 678, 694, 696, 706,
+  708, 736
+]
+
+private theorem fermat_chunk6 {w : ℕ} (h : w ∈ fermatWidths6) : ¬ (candidate w).Prime := by
+  simp only [fermatWidths6,List.mem_cons,List.mem_nil_iff,or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact fermat_622
+  · exact fermat_642
+  · exact fermat_652
+  · exact fermat_660
+  · exact fermat_664
+  · exact fermat_676
+  · exact fermat_678
+  · exact fermat_694
+  · exact fermat_696
+  · exact fermat_706
+  · exact fermat_708
+  · exact fermat_736
+
+private def fermatWidths7 : List ℕ := [
+  742, 756, 766, 792, 798, 804, 808, 814, 822, 838,
+  850, 852
+]
+
+private theorem fermat_chunk7 {w : ℕ} (h : w ∈ fermatWidths7) : ¬ (candidate w).Prime := by
+  simp only [fermatWidths7,List.mem_cons,List.mem_nil_iff,or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact fermat_742
+  · exact fermat_756
+  · exact fermat_766
+  · exact fermat_792
+  · exact fermat_798
+  · exact fermat_804
+  · exact fermat_808
+  · exact fermat_814
+  · exact fermat_822
+  · exact fermat_838
+  · exact fermat_850
+  · exact fermat_852
+
+private def fermatWidths8 : List ℕ := [
+  870, 880, 882, 886, 888, 892, 894, 904, 910, 916,
+  918, 930
+]
+
+private theorem fermat_chunk8 {w : ℕ} (h : w ∈ fermatWidths8) : ¬ (candidate w).Prime := by
+  simp only [fermatWidths8,List.mem_cons,List.mem_nil_iff,or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact fermat_870
+  · exact fermat_880
+  · exact fermat_882
+  · exact fermat_886
+  · exact fermat_888
+  · exact fermat_892
+  · exact fermat_894
+  · exact fermat_904
+  · exact fermat_910
+  · exact fermat_916
+  · exact fermat_918
+  · exact fermat_930
+
+private def fermatWidths9 : List ℕ := [
+  940, 952, 958, 972, 978, 982, 990, 996, 1030, 1036,
+  1048, 1056
+]
+
+private theorem fermat_chunk9 {w : ℕ} (h : w ∈ fermatWidths9) : ¬ (candidate w).Prime := by
+  simp only [fermatWidths9,List.mem_cons,List.mem_nil_iff,or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact fermat_940
+  · exact fermat_952
+  · exact fermat_958
+  · exact fermat_972
+  · exact fermat_978
+  · exact fermat_982
+  · exact fermat_990
+  · exact fermat_996
+  · exact fermat_1030
+  · exact fermat_1036
+  · exact fermat_1048
+  · exact fermat_1056
+
+private def fermatWidths10 : List ℕ := [
+  1060, 1080, 1084, 1090, 1092, 1104, 1108, 1116, 1126, 1128,
+  1138, 1150
+]
+
+private theorem fermat_chunk10 {w : ℕ} (h : w ∈ fermatWidths10) : ¬ (candidate w).Prime := by
+  simp only [fermatWidths10,List.mem_cons,List.mem_nil_iff,or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact fermat_1060
+  · exact fermat_1080
+  · exact fermat_1084
+  · exact fermat_1090
+  · exact fermat_1092
+  · exact fermat_1104
+  · exact fermat_1108
+  · exact fermat_1116
+  · exact fermat_1126
+  · exact fermat_1128
+  · exact fermat_1138
+  · exact fermat_1150
+
+private def fermatWidths11 : List ℕ := [
+  1156, 1158, 1170, 1176, 1182, 1192, 1198
+]
+
+private theorem fermat_chunk11 {w : ℕ} (h : w ∈ fermatWidths11) : ¬ (candidate w).Prime := by
+  simp only [fermatWidths11,List.mem_cons,List.mem_nil_iff,or_false] at h
+  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact fermat_1156
+  · exact fermat_1158
+  · exact fermat_1170
+  · exact fermat_1176
+  · exact fermat_1182
+  · exact fermat_1192
+  · exact fermat_1198
+
+private def fermatWidths : List ℕ := fermatWidths0 ++ (fermatWidths1 ++ (fermatWidths2 ++ (fermatWidths3 ++ (fermatWidths4 ++ (fermatWidths5 ++ (fermatWidths6 ++ (fermatWidths7 ++ (fermatWidths8 ++ (fermatWidths9 ++ (fermatWidths10 ++ (fermatWidths11)))))))))))
 
 private theorem fermat_row {w : ℕ} (h : w ∈ fermatWidths) : ¬ (candidate w).Prime := by
   simp only [fermatWidths,List.mem_append] at h
-  rcases h with h | h | h | h | h | h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h
   · exact fermat_chunk0 h
   · exact fermat_chunk1 h
   · exact fermat_chunk2 h
   · exact fermat_chunk3 h
   · exact fermat_chunk4 h
   · exact fermat_chunk5 h
+  · exact fermat_chunk6 h
+  · exact fermat_chunk7 h
+  · exact fermat_chunk8 h
+  · exact fermat_chunk9 h
+  · exact fermat_chunk10 h
+  · exact fermat_chunk11 h
 
 private def orderWidths : List ℕ := [
   4, 16, 24, 30, 54, 96, 178, 274, 6
@@ -767,13 +1273,13 @@ private theorem order_row {w e : ℕ} (h : w ∈ orderWidths) (he : e%8=4)
 set_option maxRecDepth 24000 in
 set_option maxHeartbeats 4000000 in
 private theorem coverage :
-    ((List.range 300).map (fun j => 2*(j+1))).all
+    ((List.range 600).map (fun j => 2*(j+1))).all
       (fun w => ((divisorRows.map Prod.fst ++ fermatWidths) ++ orderWidths).contains w) = true := by
   decide +kernel
 
 /-- Above the certified finite range, the surviving prime must obey both order tests. -/
 private def candidateConditions (w e : ℕ) : Prop :=
-  Even w ∧ 600 < w ∧
+  Even w ∧ 1200 < w ∧
     (∀ k m, candidate w-1=2^k*m → Odd m → (5:ZMod (candidate w))^(4*m) = -1) ∧
     (∀ q j m, q.Prime → q≠2 → q≤70 → candidate w-1=q^j*m →
       (5:ZMod (candidate w))^m = 1)
@@ -789,7 +1295,7 @@ theorem verified_H1 : H1 := by
   refine ⟨evenW,?_,?_,?_⟩
   · by_contra! upperW
     have hwmod := Nat.even_iff.mp evenW
-    have hw : w ∈ (List.range 300).map (fun j => 2*(j+1)) :=
+    have hw : w ∈ (List.range 600).map (fun j => 2*(j+1)) :=
       List.mem_map.mpr ⟨w/2-1,List.mem_range.mpr (by omega),by omega⟩
     have hm := List.contains_iff_mem.mp (List.all_eq_true.mp coverage w hw)
     rcases List.mem_append.mp hm with h | h
