@@ -74,3 +74,11 @@ The argument concerns simultaneous validity over all integer positions
 in the finite-coefficient Zariski topology. The accompanying Python
 script checks the word shape and the matrix-power identity for
 $d=1,\ldots,12$ with exact integer arithmetic.
+
+## Lean verification
+
+The exact disproof is in `proofs/arxiv-2605.20383.lean`. It proves the
+negation of the linked Lean statement using the two-slot block matrix,
+row insertion, and the polynomial slice argument. The project checker
+accepted it against the statement at the head of PR #117834, using
+`propext`, `Classical.choice`, and `Quot.sound`.
