@@ -855,6 +855,159 @@ theorem valuation_recurrence (p n : ℕ) [Fact p.Prime] (hp3 : 3 < p) (hn : 0 < 
   · exact Or.inl (by exact_mod_cast hz)
   · exact Or.inr (by simpa only [Padic.valuation_ratCast] using hv)
 
+
+private noncomputable def scaled (p : ℕ) [Fact p.Prime] (n : ℕ) : ℚ_[p] :=
+  (n : ℚ_[p]) * (ratExpression n : ℚ_[p])
+
+private theorem valAtLeast_neg {p : ℕ} [Fact p.Prime] {r : ℤ} {x : ℚ_[p]}
+    (h : ValAtLeast p r x) : ValAtLeast p r (-x) := by
+  rw [← neg_one_mul, ← zero_add r]
+  apply valAtLeast_mul _ h
+  right
+  rw [show (-1 : ℚ_[p]) = ((-1 : ℤ) : ℚ_[p]) by simp, Padic.valuation_intCast]
+  simp [padicValInt]
+
+private theorem power_difference (p m c b : ℕ) [hp : Fact p.Prime]
+    (hp3 : 3 < p) (hm : 0 < m) :
+    ValAtLeast p (3 * (c+1) : ℤ)
+      (scaled p (m * p^(c+b)) - scaled p (m * p^c)) := by
+  induction b with
+  | zero => exact Or.inl (by simp)
+  | succ b ih =>
+    let n := m * p^(c+b+1)
+    have hn : 0 < n := Nat.mul_pos hm (pow_pos hp.out.pos _)
+    have hpN : p ∣ n := dvd_mul_of_dvd_right (dvd_pow_self p (by omega)) m
+    have hPow : p^(c+b+1) ∣ n := dvd_mul_left _ _
+    have hiv : c+b+1 ≤ padicValNat p n := (padicValNat_dvd_iff_le hn.ne').mp hPow
+    have hdiv : n/p = m*p^(c+b) := by
+      unfold n
+      rw [pow_succ, ← mul_assoc]
+      simp [hp.out.pos]
+    have h : ValAtLeast p (3 * (c+1) : ℤ)
+        (scaled p n - scaled p (n/p)) :=
+      valAtLeast_mono (by omega) (valuation_recurrence_padic p n hp3 hn hpN)
+    rw [hdiv] at h
+    simpa only [sub_add_sub_cancel, n, Nat.add_succ] using valAtLeast_add h ih
+
+private lemma val_num_iff {p : ℕ} [Fact p.Prime] {x : ℚ} (hx : x ≠ 0) {e : ℕ} (he : 0 < e) : p^e ∣ x.num.natAbs ↔ (e:ℤ) ≤ padicValRat p x := by
+  have hp : p.Prime := Fact.out
+  have hnum : x.num.natAbs ≠ 0 := by simpa using (Rat.num_ne_zero.mpr hx)
+  rw [Nat.pow_dvd_iff_le_padicValNat hp.ne_one hnum, padicValRat_def, padicValInt]
+  by_cases hden : p ∣ x.den
+  · have hu : ¬ p ∣ x.num.natAbs := fun d => hp.not_dvd_one
+      ((Nat.dvd_gcd d hden).trans (by simp [x.reduced.gcd_eq_one]))
+    rw [padicValNat.eq_zero_of_not_dvd hu]
+    omega
+  · rw [padicValNat.eq_zero_of_not_dvd hden]
+    omega
+
+
+private theorem valAtLeast_rat_num_iff {p r : ℕ} [Fact p.Prime] (hr : 0 < r) (x : ℚ) :
+    ValAtLeast p (r : ℤ) (x : ℚ_[p]) ↔ p^r ∣ x.num.natAbs := by
+  by_cases hx : x = 0
+  · simp [hx, ValAtLeast]
+  have hx' : (x : ℚ_[p]) ≠ 0 := by exact_mod_cast hx
+  simp only [ValAtLeast, hx', false_or, Padic.valuation_ratCast]
+  exact (val_num_iff hx hr).symm
+
+private theorem earlier_scaled_of_passing (p m c b : ℕ) [hp : Fact p.Prime]
+    (hp3 : 3 < p) (hm : 0 < m) (hb : 0 < b)
+    (hpass : p^(2*(c+b)) ∣ (ratExpression (m*p^(c+b))).num.natAbs) :
+    ValAtLeast p (3*(c+1) : ℤ) (scaled p (m*p^c)) := by
+  let n := m*p^(c+b)
+  have hn : 0 < n := Nat.mul_pos hm (pow_pos hp.out.pos _)
+  have hd : p^(c+b) ∣ n := dvd_mul_left _ _
+  have hv : c+b ≤ padicValNat p n := (padicValNat_dvd_iff_le hn.ne').mp hd
+  have hvn : ValAtLeast p ((c+b:ℕ) : ℤ) (n : ℚ_[p]) := by
+    right
+    rw [Padic.valuation_natCast]
+    exact_mod_cast hv
+  have hFx := (valAtLeast_rat_num_iff (p:=p) (by omega : 0 < 2*(c+b)) (ratExpression n)).mpr hpass
+  have hS : ValAtLeast p (3*(c+1) : ℤ) (scaled p n) :=
+    valAtLeast_mono (by push_cast; omega) (valAtLeast_mul hvn hFx)
+  have hD := valAtLeast_neg (power_difference p m c b hp3 hm)
+  convert valAtLeast_add hS hD using 1
+  change _ = scaled p n + -(scaled p n - scaled p (m*p^c))
+  ring
+
+/-- A passing local test at p forces the cube cofactor test, even when
+the cofactor is greater than p. -/
+theorem cofactor_obstruction (p m e : ℕ) [Fact p.Prime] (hp3 : 3 < p)
+    (hm : 0 < m) (hpm : ¬ p ∣ m) (he : 0 < e)
+    (h : p^(2*e) ∣ (ratExpression (m*p^e)).num.natAbs) :
+    p^3 ∣ (ratExpression m).num.natAbs := by
+  have hh := earlier_scaled_of_passing p m 0 e hp3 hm he (by simpa using h)
+  have hS : ValAtLeast p (3 : ℤ) (scaled p m) := by simpa using hh
+  have hF := valAtLeast_div_nat m hS
+  rw [padicValNat.eq_zero_of_not_dvd hpm, Nat.cast_zero, sub_zero] at hF
+  have hmQ : (m : ℚ_[p]) ≠ 0 := by exact_mod_cast hm.ne'
+  have hEq : scaled p m / m = (ratExpression m : ℚ_[p]) := by
+    unfold scaled
+    field_simp
+  rw [hEq] at hF
+  exact (valAtLeast_rat_num_iff (by decide : 0 < 3) _).mp hF
+
+/-- For a proper prime power to pass, the weighted numerator at the
+base prime must be divisible by its fifth power. -/
+theorem prime_power_obstruction (p e : ℕ) [hp : Fact p.Prime] (hp3 : 3 < p) (he : 2 ≤ e)
+    (h : p^(2*e) ∣ (ratExpression (p^e)).num.natAbs) :
+    p^5 ∣ (ratExpression p).num.natAbs := by
+  obtain ⟨b,hb⟩ := Nat.exists_eq_add_of_le (by omega : 1 ≤ e)
+  have hb0 : 0 < b := by omega
+  have hh := earlier_scaled_of_passing p 1 1 b hp3 (by decide) hb0 (by simpa [← hb] using h)
+  have hS : ValAtLeast p (6 : ℤ) (scaled p p) := by simpa using hh
+  have hv := valAtLeast_div_nat p hS
+  rw [padicValNat_self, Nat.cast_one, show (6 : ℤ) - 1 = 5 by decide] at hv
+  have hpQ : (p : ℚ_[p]) ≠ 0 := by exact_mod_cast hp.out.ne_zero
+  have hEq : scaled p p / p = (ratExpression p : ℚ_[p]) := by
+    unfold scaled
+    field_simp
+  rw [hEq] at hv
+  exact (valAtLeast_rat_num_iff (by decide : 0 < 5) _).mp hv
+
+
+/-- Removing one factor p tests the entire required local precision.
+The exponent of p in the original index is e+1. -/
+theorem local_test_iff_previous (p m e : ℕ) [hp : Fact p.Prime]
+    (hp3 : 3 < p) (hm : 0 < m) (hpm : ¬ p ∣ m) :
+    p^(2*(e+1)) ∣ (ratExpression (m*p^(e+1))).num.natAbs ↔
+      p^(3*(e+1)) ∣ (((m*p^e : ℕ) : ℚ) * ratExpression (m*p^e)).num.natAbs := by
+  let n := m*p^(e+1)
+  let l := m*p^e
+  let q := (l : ℚ) * ratExpression l
+  have hq : (q : ℚ_[p]) = scaled p l := by
+    simp [q, scaled]
+  constructor
+  · intro h
+    have hV := earlier_scaled_of_passing p m e 1 hp3 hm (by decide) h
+    apply (valAtLeast_rat_num_iff (p:=p) (by omega : 0 < 3*(e+1)) q).mp
+    rw [hq]
+    exact_mod_cast hV
+  · intro h
+    have hV := (valAtLeast_rat_num_iff (p:=p) (by omega : 0 < 3*(e+1)) q).mpr h
+    rw [hq] at hV
+    push_cast at hV
+    have hD := power_difference p m e 1 hp3 hm
+    have hSum := valAtLeast_add hD hV
+    have hBig : ValAtLeast p (3*(e+1) : ℤ) (scaled p n) := by
+      simpa only [sub_add_cancel, n, l] using hSum
+    have hvn : padicValNat p n = e+1 := by
+      unfold n
+      rw [padicValNat.mul hm.ne' (pow_ne_zero _ hp.out.ne_zero),
+        padicValNat.pow, padicValNat_self, padicValNat.eq_zero_of_not_dvd hpm, mul_one, zero_add]
+    have hn0 : (n : ℚ_[p]) ≠ 0 := by
+      exact_mod_cast (Nat.mul_pos hm (pow_pos hp.out.pos (e+1))).ne'
+    have hF := valAtLeast_div_nat n hBig
+    rw [hvn] at hF
+    have heq : scaled p n / n = (ratExpression n : ℚ_[p]) := by
+      unfold scaled
+      field_simp
+    rw [heq] at hF
+    apply (valAtLeast_rat_num_iff (p:=p) (by omega : 0 < 2*(e+1)) (ratExpression n)).mp
+    apply valAtLeast_mono _ hF
+    push_cast
+    omega
+
 end A108866Core
 
 #print axioms A108866Core.squareZeroProd
@@ -868,3 +1021,6 @@ end A108866Core
 #print axioms A108866Core.pow_dvd_product_reflect
 #print axioms A108866Core.binomial_factorization
 #print axioms A108866Core.valuation_recurrence
+#print axioms A108866Core.cofactor_obstruction
+#print axioms A108866Core.prime_power_obstruction
+#print axioms A108866Core.local_test_iff_previous

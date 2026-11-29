@@ -106,7 +106,11 @@ for mixed composites and the prime-power reduction of @alecdibble.
 [Wolstenholme reduction](https://github.com/lefttosolve2/open-math-agents/pull/114133).
 The general recurrence in the proof is also checked in
 [Core.lean](Core.lean), under the name `A108866Core.valuation_recurrence`,
-using the original `ratExpression` definition. The two large-prime
+using the original `ratExpression` definition. The same file verifies
+the cube-cofactor and fifth-power obstructions and proves the exact
+one-step equivalence `local_test_iff_previous`. For $p\nmid m$, the
+local test at $mp^e$ is equivalent to the reduced numerator of
+$Q_{e-1}(m)$ being divisible by $p^{3e}$. The two large-prime
 checks use exact Python modular arithmetic.
 
 With the pinned FormalConjectures toolchain installed by the repository
