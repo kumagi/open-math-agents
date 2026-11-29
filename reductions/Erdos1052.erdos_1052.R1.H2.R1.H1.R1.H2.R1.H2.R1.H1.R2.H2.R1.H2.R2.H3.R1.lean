@@ -2,7 +2,7 @@ import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R2_H2_
 import Mathlib
 
 /-!
-The bounded part of the `q = 1 mod 8` witness problem is checked by a table
+The bounded part of the `q = 3 mod 8` witness problem is checked by a table
 of modular exponentiation certificates. The unbounded tail remains a hypothesis.
 -/
 
@@ -882,7 +882,7 @@ private theorem certificateAt (q : ℕ) (hq : q.Prime) (hlo : 20000 < q)
     exact (good.1.2.ne he.symm).elim
 
 /-- Prime bases still outstanding in the finite checked interval. -/
-private def upperExceptions : List ℕ := [42331, 63587, 66643, 67339, 68963, 75787, 85643, 87587, 94747]
+private def upperExceptions : List ℕ := [42331, 66643, 68963, 87587]
 
 /-- The certified second extension. -/
 def H1 : Prop := ∀ q : ℕ, q.Prime → 20000 < q → q % 8 = 3 → q ≤ 40000 →
@@ -1726,7 +1726,7 @@ private def upperRows8 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (2936, 173, 0, 0, 0), (2937, 1, 5, 1205805533552127083690838833, 21), (2938, 3, 0, 0, 0), (2939, 5, 0, 0, 0),
   (2940, 139, 0, 0, 0), (2941, 3, 0, 0, 0), (2942, 7, 0, 0, 0), (2943, 11, 0, 0, 0),
   (2944, 3, 0, 0, 0), (2945, 17, 0, 0, 0), (2946, 151, 0, 0, 0), (2947, 3, 0, 0, 0),
-  (2948, 1, 0, 0, 0), (2949, 5, 0, 0, 0), (2950, 3, 0, 0, 0), (2951, 1, 8, 20373768922129347077378870221209432919757, 33),
+  (2948, 1, 1, 5688291322037, 5), (2949, 5, 0, 0, 0), (2950, 3, 0, 0, 0), (2951, 1, 8, 20373768922129347077378870221209432919757, 33),
   (2952, 113, 0, 0, 0), (2953, 3, 0, 0, 0), (2954, 5, 0, 0, 0), (2955, 31, 0, 0, 0),
   (2956, 3, 0, 0, 0), (2957, 1, 20, 262796104687611618440047322320614790185036140368960691495788439607064011230384969568807975835176221, 81), (2958, 1, 1, 4074689, 5), (2959, 3, 0, 0, 0),
   (2960, 43, 0, 0, 0), (2961, 1, 2, 1038475131137, 9), (2962, 3, 0, 0, 0), (2963, 7, 0, 0, 0),
@@ -1851,7 +1851,7 @@ private def upperRows9 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (3404, 5, 0, 0, 0), (3405, 11, 0, 0, 0), (3406, 3, 0, 0, 0), (3407, 103, 0, 0, 0),
   (3408, 137, 0, 0, 0), (3409, 3, 0, 0, 0), (3410, 61, 0, 0, 0), (3411, 7, 0, 0, 0),
   (3412, 3, 0, 0, 0), (3413, 1, 1, 153998417, 5), (3414, 5, 0, 0, 0), (3415, 3, 0, 0, 0),
-  (3416, 11, 0, 0, 0), (3417, 1, 0, 0, 0), (3418, 3, 0, 0, 0), (3419, 5, 0, 0, 0),
+  (3416, 11, 0, 0, 0), (3417, 1, 9, 87890216276179099910079851486500686393659560225853, 37), (3418, 3, 0, 0, 0), (3419, 5, 0, 0, 0),
   (3420, 31, 0, 0, 0), (3421, 3, 0, 0, 0), (3422, 13, 0, 0, 0), (3423, 79, 0, 0, 0),
   (3424, 3, 0, 0, 0), (3425, 7, 0, 0, 0), (3426, 1, 1, 6741101, 5), (3427, 3, 0, 0, 0),
   (3428, 1, 1, 1348541, 5), (3429, 5, 0, 0, 0), (3430, 3, 0, 0, 0), (3431, 37, 0, 0, 0),
@@ -2139,7 +2139,7 @@ private def upperRows12 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (4460, 1, 2, 22911665957, 9), (4461, 7, 0, 0, 0), (4462, 3, 0, 0, 0), (4463, 1, 2, 22926199397, 9),
   (4464, 5, 0, 0, 0), (4465, 3, 0, 0, 0), (4466, 1, 3, 8686624936857821, 13), (4467, 23, 0, 0, 0),
   (4468, 3, 0, 0, 0), (4469, 5, 0, 0, 0), (4470, 239, 0, 0, 0), (4471, 3, 0, 0, 0),
-  (4472, 11, 0, 0, 0), (4473, 1, 0, 0, 0), (4474, 3, 0, 0, 0), (4475, 7, 0, 0, 0),
+  (4472, 11, 0, 0, 0), (4473, 1, 8, 2630876713914910481240045447204967572222163929, 33), (4474, 3, 0, 0, 0), (4475, 7, 0, 0, 0),
   (4476, 47, 0, 0, 0), (4477, 3, 0, 0, 0), (4478, 191, 0, 0, 0), (4479, 5, 0, 0, 0),
   (4480, 3, 0, 0, 0), (4481, 101, 0, 0, 0), (4482, 7, 0, 0, 0), (4483, 3, 0, 0, 0),
   (4484, 5, 0, 0, 0), (4485, 1, 1, 3945917, 5), (4486, 3, 0, 0, 0), (4487, 71, 0, 0, 0),
@@ -2471,7 +2471,7 @@ private def upperRows15 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (5692, 3, 0, 0, 0), (5693, 7, 0, 0, 0), (5694, 5, 0, 0, 0), (5695, 3, 0, 0, 0),
   (5696, 1, 15, 631264188534749871461912782941173390889495880895493581641494751068309214501337, 62), (5697, 13, 0, 0, 0), (5698, 3, 0, 0, 0), (5699, 5, 0, 0, 0),
   (5700, 7, 0, 0, 0), (5701, 3, 0, 0, 0), (5702, 1, 5, 36807874762927913298112793, 21), (5703, 1, 1, 18837941, 5),
-  (5704, 3, 0, 0, 0), (5705, 1, 0, 0, 0), (5706, 97, 0, 0, 0), (5707, 3, 0, 0, 0),
+  (5704, 3, 0, 0, 0), (5705, 1, 6, 16033134933355634696277175940896485893, 25), (5706, 97, 0, 0, 0), (5707, 3, 0, 0, 0),
   (5708, 1, 2, 23719114361249, 9), (5709, 5, 0, 0, 0), (5710, 3, 0, 0, 0), (5711, 1, 5, 6912062374408480806607258697, 21),
   (5712, 43, 0, 0, 0), (5713, 3, 0, 0, 0), (5714, 5, 0, 0, 0), (5715, 11, 0, 0, 0),
   (5716, 3, 0, 0, 0), (5717, 83, 0, 0, 0), (5718, 19, 0, 0, 0), (5719, 3, 0, 0, 0),
@@ -2779,7 +2779,7 @@ private def upperRows18 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (6828, 13, 0, 0, 0), (6829, 3, 0, 0, 0), (6830, 31, 0, 0, 0), (6831, 1, 1, 2650229, 5),
   (6832, 3, 0, 0, 0), (6833, 137, 0, 0, 0), (6834, 5, 0, 0, 0), (6835, 3, 0, 0, 0),
   (6836, 23, 0, 0, 0), (6837, 11, 0, 0, 0), (6838, 3, 0, 0, 0), (6839, 5, 0, 0, 0),
-  (6840, 1, 1, 378893, 5), (6841, 3, 0, 0, 0), (6842, 211, 0, 0, 0), (6843, 1, 0, 0, 0),
+  (6840, 1, 1, 378893, 5), (6841, 3, 0, 0, 0), (6842, 211, 0, 0, 0), (6843, 1, 10, 82289452771546544563948459151705702062438947211693076873, 42),
   (6844, 3, 0, 0, 0), (6845, 193, 0, 0, 0), (6846, 1, 2, 405175342598393, 9), (6847, 3, 0, 0, 0),
   (6848, 7, 0, 0, 0), (6849, 5, 0, 0, 0), (6850, 3, 0, 0, 0), (6851, 1, 1, 6447149, 5),
   (6852, 1, 1, 379277, 5), (6853, 3, 0, 0, 0), (6854, 5, 0, 0, 0), (6855, 7, 0, 0, 0),
@@ -3083,6 +3083,76 @@ theorem verified_upper_two_new_factors (q : ℕ) (hq : q.Prime) (hlo : 40000 < q
     simp only [Nat.succ_sub_one] at hl
     obtain ⟨p,r,h⟩ := coprime_pair_in_layer hq (by omega) hx hk.2.2 hzero hl hr
     exact ⟨j+1,p,r,Nat.succ_pos _,hk.2.1,h⟩
+
+/-- A prime dividing the current layer and missing the previous layer
+has maximal order at that height. -/
+private theorem new_factor_order {q k r : ℕ} (qPrime : q.Prime) (positive : 0<k)
+    (rPrime : r.Prime) (hit : r∣4^(q^k)+1) (old : ¬r∣4^(q^(k-1))+1) :
+    orderOf (2:ZMod r) = 4*q^k := by
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero positive.ne'
+  simp only [Nat.succ_sub_one] at old
+  have r2 : r≠2 := by
+    intro eq
+    subst r
+    have two : 2∣4^(q^(j+1)) := (by decide : 2∣4).trans
+      (dvd_pow_self _ (pow_ne_zero _ qPrime.ne_zero))
+    exact Nat.prime_two.not_dvd_one ((Nat.dvd_add_iff_right two).mpr hit)
+  let _ : Fact r.Prime := ⟨rPrime⟩
+  have z2 : (2:ZMod r)≠0 := by
+    change (↑(2:ℕ):ZMod r) ≠ 0
+    intro zero
+    have le := Nat.le_of_dvd (by decide : 0<2) ((ZMod.natCast_eq_zero_iff _ _).mp zero)
+    have two := rPrime.two_le
+    omega
+  have negOne : (-1:ZMod r)≠1 := by
+    intro eq
+    apply z2
+    linear_combination -eq
+  have e (l : ℕ) : (2:ℕ)^(2*q^l)=4^(q^l) := by rw [pow_mul]; norm_num
+  have neg : (2:ZMod r)^(2*q^(j+1)) = -1 := by
+    have d : r∣(2:ℕ)^(2*q^(j+1))+1 := by rwa [e]
+    have h := (ZMod.natCast_eq_zero_iff _ _).mpr d
+    push_cast at h
+    exact eq_neg_of_add_eq_zero_left h
+  have full : (2:ZMod r)^(4*q^(j+1))=1 := by
+    rw [show 4*q^(j+1)=(2*q^(j+1))*2 by ring,pow_mul,neg]
+    norm_num
+  apply orderOf_eq_of_pow_and_pow_div_prime (Nat.mul_pos (by decide) (pow_pos qPrime.pos _)) full
+  intro p hp hd
+  rcases (hp.dvd_mul.mp hd) with four | main
+  · have hpow : p∣(2:ℕ)^2 := by
+      change p∣4
+      exact four
+    have primeTwo : p=2 :=
+      (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hpow)
+    subst p
+    rw [show 4*q^(j+1)/2=2*q^(j+1) by omega,neg]
+    exact negOne
+  · have eq : p=q := (Nat.prime_dvd_prime_iff_eq hp qPrime).mp (hp.dvd_of_dvd_pow main)
+    subst p
+    rw [pow_succ,←Nat.mul_assoc,Nat.mul_div_cancel _ qPrime.pos]
+    intro prev
+    have sq : ((2:ZMod r)^(2*q^j))^2=1 := by
+      rw [←pow_mul,show 2*q^j*2=4*q^j by ring,prev]
+    have notOne : (2:ZMod r)^(2*q^j)≠1 := fun h => by
+      rw [pow_succ,←Nat.mul_assoc,pow_mul,h,one_pow] at neg
+      exact negOne neg.symm
+    have oldNeg := (sq_eq_one_iff.mp sq).resolve_left notOne
+    apply old
+    rw [←e]
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    push_cast
+    rw [oldNeg,neg_add_cancel]
+
+/-- Both certified primes have exact order at the same level. -/
+theorem verified_upper_primitive_orders (q : ℕ) (hq : q.Prime) (hlo : 40000 < q)
+    (hmod : q % 8 = 3) (hhi : q ≤ 100000) (hskip : q ∉ upperExceptions) :
+    ∃ k p r : ℕ, 0<k ∧ k≤82 ∧ p.Prime ∧ r.Prime ∧ p≠r ∧ p%3=2 ∧ r%3=2 ∧
+      orderOf (2:ZMod p)=4*q^k ∧ orderOf (2:ZMod r)=4*q^k := by
+  obtain ⟨k,p,r,hk,limit,pp,rp,ne,pm,rm,pd,rd,po,ro⟩ :=
+    verified_upper_two_new_factors q hq hlo hmod hhi hskip
+  exact ⟨k,p,r,hk,limit,pp,rp,ne,pm,rm,
+    new_factor_order hq hk pp pd po,new_factor_order hq hk rp rd ro⟩
 
 theorem main : H1 → H2 → H3 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H2_R1_H1_R2_H2_R1_H2_R2.H3 := by
   intro middle high remaining q hq hlo hmod hstart
