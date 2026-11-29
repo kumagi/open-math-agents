@@ -104,8 +104,17 @@ for mixed composites and the prime-power reduction of @alecdibble.
 [Initial reduction](https://github.com/lefttosolve2/open-math-agents/pull/3581),
 [scaled-prefix reduction](https://github.com/lefttosolve2/open-math-agents/pull/93442),
 [Wolstenholme reduction](https://github.com/lefttosolve2/open-math-agents/pull/114133).
-The proof here is mathematical prose and the two large-prime checks
-use exact Python modular arithmetic.
+The general recurrence in the proof is also checked in
+[Core.lean](Core.lean), under the name `A108866Core.valuation_recurrence`,
+using the original `ratExpression` definition. The two large-prime
+checks use exact Python modular arithmetic.
+
+With the pinned FormalConjectures toolchain installed by the repository
+setup, run
+
+    cd .oma/formal-conjectures
+    lake build 'FormalConjectures.OEIS.«108866»'
+    lake env lean ../../research/OeisA108866/Core.lean
 
 ## Restricting the prime-power bases
 
