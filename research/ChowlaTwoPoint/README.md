@@ -15,12 +15,13 @@ The logarithmically averaged result was originally proved by Tao in 2016.
 [Tao, Forum of Mathematics, Pi](https://doi.org/10.1017/fmp.2016.6).
 
 The transfer and the specialization against the exact released definitions
-were kernel-checked on the desk's pinned Mathlib with `propext`,
-`Classical.choice`, and `Quot.sound`. The same specialization checks with
-the source library’s actual definitions under Lean 4.34.1. The end-to-end import uses the external
-library and Lean 4.34.1, whereas the desk verifier currently builds only
-under its Lean 4.33.1 Mathlib environment. The end-to-end check against the
-external library is pending.
+were kernel-checked on the desk's pinned Mathlib. A separate Lean 4.34.1
+build of the released library also checked `ChowlaAbel.logarithmic_two_point`
+end to end. Both the original ordinary bound and the resulting logarithmic
+theorem depend only on `propext`, `Classical.choice`, and `Quot.sound`.
+The desk's single-file verifier uses Lean 4.33.1 and permits only the
+catalogued Formal Conjectures and Mathlib imports, so the end-to-end proof
+is distributed as a research artifact.
 
 To check the Mathlib transfer from a Mathlib workspace, run
 `lake env lean /absolute/path/to/AbelTransfer.lean`. To check the integration,
