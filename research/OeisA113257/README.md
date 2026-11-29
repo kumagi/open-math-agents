@@ -19,7 +19,10 @@ index 320. This package independently reproduces the four remaining
 witnesses through 320 and adds the witnesses at 330 and 358, recorded in
 `fermat-gmp.tsv`. Together with the Lean-checked results, these exact GMP
 computations exclude every index from 3 through 400 except 334 and 397.
-In particular, they exclude all indices from 3 through 333.
+The theorem `not_prime_extra` excludes 96 of the 100 indices from 401
+through 500 by kernel-checked proper divisors. Across 3 through 500, the
+remaining indices are 334, 397, 406, 430, 493, and 498. The contiguous
+excluded interval remains 3 through 333.
 The existence and value of the next prime term remain open.
 
 ## Checking
@@ -44,7 +47,7 @@ certificates in hexadecimal for the witnesses at 118 and 137.
 
 ```sh
 c++ -O3 -std=c++17 search-factors.cpp -lgmpxx -lgmp -o search-factors
-./search-factors 400 11813441
+./search-factors 500 11813441
 c++ -O3 -std=c++17 check-fermat.cpp -lgmpxx -lgmp -o check-fermat
 ./check-fermat 57 106
 ./check-fermat 217 221 266 282 330 358

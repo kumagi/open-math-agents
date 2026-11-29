@@ -470,13 +470,13 @@ private def residue (p n : ℕ) : ℕ → ℕ
   | 0 => 0
   | j + 1 => (residue p n j + modPower p 5 (j + 1) (2 * (n - j)^2)) % p
 
-private theorem residue_cast (p n : ℕ) (hn : n ≤ 400) (k : ℕ) :
+private theorem residue_cast (p n : ℕ) (hn : n ≤ 500) (k : ℕ) :
     (residue p n k : ZMod p) = ∑ j ∈ range k, ((j + 1 : ℕ) : ZMod p) ^ (2 * (n - j)^2) := by
   induction k with
   | zero => simp [residue]
   | succ k ih =>
     have hexp : 2 * (n - k)^2 < 16^5 := calc
-      2 * (n - k)^2 ≤ 2 * 400^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
+      2 * (n - k)^2 ≤ 2 * 500^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
       _ < 16^5 := by decide
     rw [residue, ZMod.natCast_mod, Nat.cast_add, modPower_eq _ _ _ _ hexp,
       ZMod.natCast_mod, Nat.cast_pow, ih, sum_range_succ]
@@ -493,9 +493,11 @@ private theorem large_value (n : ℕ) (hn : 5 ≤ n) : 11813441 < a n := by
 /-- The rows left without a divisor by the bounded factor search. -/
 def missing : List ℕ := [57, 106, 118, 137, 217, 221, 266, 282, 330, 334, 358, 397]
 
-private def rowOK : ℕ × ℕ → Bool
-  | (d, n) => if d = 0 then decide (n ∈ missing) else
-      decide (1 < d ∧ d ≤ 11813441 ∧ n ≤ 400 ∧ residue d n n = 0 ∧ (5 ≤ n ∨ d = 2))
+private def rowOKWith (limit : ℕ) (gaps : List ℕ) : ℕ × ℕ → Bool
+  | (d, n) => if d = 0 then decide (n ∈ gaps) else
+      decide (1 < d ∧ d ≤ 11813441 ∧ n ≤ limit ∧ residue d n n = 0 ∧ (5 ≤ n ∨ d = 2))
+
+private def rowOK := rowOKWith 400 missing
 
 private def rows0 : List (ℕ × ℕ) := ([2, 2, 11, 13, 2, 2, 3, 64667, 2, 2, 3, 7, 2, 2, 3, 3, 2, 2, 61, 3] : List ℕ).zipIdx 3
 set_option maxRecDepth 8192 in
@@ -691,6 +693,21 @@ private theorem checked_row : ∀ x ∈ table, rowOK x = true :=
 set_option maxRecDepth 8192 in
 private theorem tableIndices : table.map Prod.snd = List.range' 3 398 := by decide
 
+private theorem not_prime_of_proper_divisor_row {d n : ℕ} (hlo : 3 ≤ n) (hn : n ≤ 500)
+    (hd1 : 1 < d) (hdlt : d ≤ 11813441) (hres : residue d n n = 0)
+    (hsmall : 5 ≤ n ∨ d = 2) : ¬ (a n).Prime := by
+  have hdvd : d ∣ a n := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    rw [cast_sum, ← residue_cast d n hn, hres, Nat.cast_zero]
+  have hlt : d < a n := by
+    rcases hsmall with hl | rfl
+    · exact hdlt.trans_lt (large_value n hl)
+    · by_cases hh : 5 ≤ n
+      · exact hdlt.trans_lt (large_value n hh)
+      · interval_cases n <;> simp [OeisA113257.a_3, OeisA113257.a_4]
+  intro hp
+  exact (Nat.ne_of_lt hlt) ((hp.dvd_iff_eq (by omega)).mp hdvd).symm
+
 /-- Every index from 3 to 400 outside `missing` has a kernel-verified proper divisor. -/
 theorem not_prime_bounded (n : ℕ) (hn : 3 ≤ n) (hn' : n ≤ 400) (he : n ∉ missing) : ¬ (a n).Prime := by
   have hmem : n ∈ table.map Prod.snd := by
@@ -700,21 +717,11 @@ theorem not_prime_bounded (n : ℕ) (hn : 3 ≤ n) (hn' : n ≤ 400) (he : n ∉
   change k = n at hk
   subst k
   have hcheck := checked_row _ hrow
-  simp only [rowOK] at hcheck
+  simp only [rowOK, rowOKWith] at hcheck
   split_ifs at hcheck with hd
   · exact False.elim (he (of_decide_eq_true hcheck))
   obtain ⟨hd1, hdlt, _, hres, hsmall⟩ := of_decide_eq_true hcheck
-  have hdvd : d ∣ a n := by
-    apply (ZMod.natCast_eq_zero_iff _ _).mp
-    rw [cast_sum, ← residue_cast d n hn', hres, Nat.cast_zero]
-  have hlt : d < a n := by
-    rcases hsmall with hl | rfl
-    · exact hdlt.trans_lt (large_value n hl)
-    · by_cases hh : 5 ≤ n
-      · exact hdlt.trans_lt (large_value n hh)
-      · interval_cases n <;> simp [OeisA113257.a_3, OeisA113257.a_4]
-  intro hp
-  exact (Nat.ne_of_lt hlt) ((hp.dvd_iff_eq (by omega)).mp hdvd).symm
+  exact not_prime_of_proper_divisor_row hn (hn'.trans (by decide)) hd1 hdlt hres hsmall
 
 set_option exponentiation.threshold 4000 in
 set_option maxRecDepth 100000 in
@@ -873,4 +880,67 @@ theorem not_prime_initial (n : ℕ) (hn : 3 ≤ n) (hn' : n ≤ 216) : ¬ (a n).
   simp only [List.mem_cons, List.not_mem_nil, or_false]
   omega
 
+/-- No proper divisor was found for these indices in the second interval. -/
+def extraMissing : List ℕ := [406, 430, 493, 498]
+
+private def extraRowOK := rowOKWith 500 extraMissing
+
+private def extraRows0 : List (ℕ × ℕ) := ([7, 5, 2, 2, 3, 0, 2, 2, 3, 7, 2, 2, 3, 3, 2, 2, 1223, 3, 2, 2] : List ℕ).zipIdx 401
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+private theorem extraRows0_ok : extraRows0.all extraRowOK = true := by decide +kernel
+
+private def extraRows1 : List (ℕ × ℕ) := ([11, 3, 2, 2, 5, 7, 2, 2, 16871, 0, 2, 2, 911, 23, 2, 2, 23, 5, 2, 2] : List ℕ).zipIdx 421
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+private theorem extraRows1_ok : extraRows1.all extraRowOK = true := by decide +kernel
+
+private def extraRows2 : List (ℕ × ℕ) := ([3, 37, 2, 2, 3, 476059, 2, 2, 3, 3, 2, 2, 17, 3, 2, 2, 9769, 3, 2, 2] : List ℕ).zipIdx 441
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+private theorem extraRows2_ok : extraRows2.all extraRowOK = true := by decide +kernel
+
+private def extraRows3 : List (ℕ × ℕ) := ([5, 563, 2, 2, 1753, 31, 2, 2, 7, 68507, 2, 2, 73, 5, 2, 2, 3, 23, 2, 2] : List ℕ).zipIdx 461
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+private theorem extraRows3_ok : extraRows3.all extraRowOK = true := by decide +kernel
+
+private def extraRows4 : List (ℕ × ℕ) := ([3, 13, 2, 2, 3, 3, 2, 2, 79, 3, 2, 2, 0, 3, 2, 2, 19, 0, 2, 2] : List ℕ).zipIdx 481
+
+set_option maxRecDepth 16384 in
+set_option maxHeartbeats 0 in
+private theorem extraRows4_ok : extraRows4.all extraRowOK = true := by decide +kernel
+
+private def extraTable :=
+  extraRows0 ++ extraRows1 ++ extraRows2 ++ extraRows3 ++ extraRows4
+
+private theorem extraTableOK : extraTable.all extraRowOK = true := by
+  simp [extraTable, List.all_append, extraRows0_ok, extraRows1_ok, extraRows2_ok,
+    extraRows3_ok, extraRows4_ok]
+
+set_option maxRecDepth 16384 in
+private theorem extraTableIndices : extraTable.map Prod.snd = List.range' 401 100 := by decide
+
+/-- A kernel-checked proper divisor for each of the 96 listed terms from 401 to 500. -/
+theorem not_prime_extra (n : ℕ) (hn : 401 ≤ n) (hn' : n ≤ 500)
+    (he : n ∉ extraMissing) : ¬ (a n).Prime := by
+  have hmem : n ∈ extraTable.map Prod.snd := by
+    rw [extraTableIndices, List.mem_range']
+    exact ⟨n - 401, by omega, by omega⟩
+  obtain ⟨⟨d, k⟩, hrow, hk⟩ := List.mem_map.mp hmem
+  change k = n at hk
+  subst k
+  have hcheck := (List.all_eq_true (p := extraRowOK)).mp extraTableOK _ hrow
+  simp only [extraRowOK, rowOKWith] at hcheck
+  split_ifs at hcheck with hd
+  · exact False.elim (he (of_decide_eq_true hcheck))
+  obtain ⟨hd1, hdlt, _, hres, hsmall⟩ := of_decide_eq_true hcheck
+  exact not_prime_of_proper_divisor_row (by omega) hn' hd1 hdlt hres hsmall
+
 end A113257Sieve
+
+#print axioms A113257Sieve.not_prime_extra
