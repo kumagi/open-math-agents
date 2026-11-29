@@ -20,9 +20,17 @@ witnesses through 320 and adds the witnesses at 330, 334, 358, and 397,
 recorded in `fermat-gmp.tsv`. Together with the Lean-checked results, these
 exact GMP computations exclude every index from 3 through 400.
 The theorem `not_prime_extra` excludes 96 of the 100 indices from 401
-through 500 by kernel-checked proper divisors. In particular all indices
-from 3 through 405 are excluded. Across 3 through 500, the remaining
-indices are 406, 430, 493, and 498.
+through 500 by kernel-checked proper divisors. The new base-two Fermat
+witness at 406 then excludes every index from 3 through 406. Across
+3 through 500, 495 of the 498 terms are confirmed composite. The
+remaining indices are 430, 493, and 498.
+
+The term at 406 has 1,439,750 bits. Independent construction by summing
+the integer powers in Python gives SHA-256
+`699d7be994f2a8fdc0be5f6342dbb61e446b921091e7c87b6a9281684a2be062`
+for the minimal unsigned big-endian encoding, and remainder 688057436
+modulo 1000000007. The full GMP Fermat remainder reduces to 68130543
+modulo 1000000007, which rules out a full remainder of one.
 The existence and value of the next prime term remain open.
 
 ## Checking
@@ -50,7 +58,7 @@ c++ -O3 -std=c++17 search-factors.cpp -lgmpxx -lgmp -o search-factors
 ./search-factors 500 11813441
 c++ -O3 -std=c++17 check-fermat.cpp -lgmpxx -lgmp -o check-fermat
 ./check-fermat 57 106
-./check-fermat 217 221 266 282 330 334 358 397
+./check-fermat 217 221 266 282 330 334 358 397 406
 c++ -O3 -std=c++17 fermat-prefix.cpp -lgmpxx -lgmp -o fermat-prefix
 ./fermat-prefix 118 2659
 ./fermat-prefix 137 3762
