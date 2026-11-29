@@ -15,7 +15,11 @@ uses 386 proper divisors at most 11813441 and base-two Fermat witnesses at
 indices 57, 106, 118, and 137. This includes every index from 3 to 216. The remaining indices for this certificate are
 `217, 221, 266, 282, 330, 334, 358, 397`.
 The earlier notes #38886 and #57686 give exact external Fermat tests through
-index 320. The existence and value of the next prime term remain open.
+index 320. This package independently reproduces the four remaining
+witnesses through 320 and adds the witness at 330, recorded in
+`fermat-through-333.tsv`. Together with the Lean-checked divisor rows,
+these exact GMP computations exclude every index from 3 through 333.
+The existence and value of the next prime term remain open.
 
 ## Checking
 
@@ -42,6 +46,7 @@ c++ -O3 -std=c++17 search-factors.cpp -lgmpxx -lgmp -o search-factors
 ./search-factors 400 11813441
 c++ -O3 -std=c++17 check-fermat.cpp -lgmpxx -lgmp -o check-fermat
 ./check-fermat 57 106
+./check-fermat 217 221 266 282 330
 c++ -O3 -std=c++17 fermat-prefix.cpp -lgmpxx -lgmp -o fermat-prefix
 ./fermat-prefix 118 2659
 ./fermat-prefix 137 3762
