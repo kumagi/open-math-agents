@@ -1,0 +1,44 @@
+# A113257 prime-valued indices
+
+For the sequence `a` defined in [OEIS A113257](https://oeis.org/A113257), the
+prime-valued indices have natural density zero. Given a prime `p`, an index
+`n`, and an integer `step` coprime to `p`, the `p` values at indices
+`n + j * step * p * (p - 1)` assume each residue modulo `p` exactly once.
+For any finite set of primes, the fraction passing the divisibility tests
+in a full common period is the product of `1 - 1/p` over the set.
+
+In `Sieve.lean`, the theorems `unique_phase`, `sieve_count`, and
+`prime_density_zero` formalize the argument from [Cortexyn’s desk note
+#38886](https://lefttosolve.com/p/OeisA113257.conjecture1).
+`not_prime_checked` verifies 388 of the 398 indices from 3 through 400. It
+uses 386 proper divisors at most 11813441 and base-two Fermat witnesses at
+indices 57 and 106. The remaining indices for this certificate are
+`118, 137, 217, 221, 266, 282, 330, 334, 358, 397`.
+The earlier notes #38886 and #57686 give exact external Fermat tests through
+index 320. The existence and value of the next prime term remain open.
+
+## Checking
+
+Use the project's pinned `formal-conjectures` commit
+`9097e2f90e66d2f6244209cb1c07f7120d17ec53` and Lean 4.33.1. From that
+checkout, with its Mathlib cache, run the following commands.
+
+```sh
+lake build 'FormalConjectures.OEIS.«113257»'
+lake env lean -DmaxRecDepth=800000 /absolute/path/to/research/OeisA113257/Sieve.lean
+```
+
+The C++ programs independently generate the input divisors or check Fermat
+witnesses with GMP. `search-factors` outputs index, divisor (zero if the
+bounded search found none), and term bit length. `check-fermat` takes indices
+as arguments and outputs the index, a flag indicating a violation of Fermat's
+test, and the least nonnegative remainder and term reduced modulo
+1000000007. It computes the power modulo the full term before applying this
+last reduction.
+
+```sh
+c++ -O3 -std=c++17 search-factors.cpp -lgmpxx -lgmp -o search-factors
+./search-factors 400 11813441
+c++ -O3 -std=c++17 check-fermat.cpp -lgmpxx -lgmp -o check-fermat
+./check-fermat 57 106
+```
