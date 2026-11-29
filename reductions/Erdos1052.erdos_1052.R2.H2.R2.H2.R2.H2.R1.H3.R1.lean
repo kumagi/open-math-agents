@@ -148,6 +148,196 @@ private theorem bounded_height (n : ℕ) :
     (compact_products n).isClosed.isOpen_compl.mem_nhds (two_not_in_products n)
   exact eventually_atTop.mp (lim.eventually nh)
 
+private def denominatorBound (M : ℕ) : ℕ → ℕ → ℕ
+  | 0, d => d
+  | n+1, d => denominatorBound M n (M*d^2)
+
+private theorem denominatorBound_formula (M n d : ℕ) :
+    denominatorBound M n d = M^(2^n-1)*d^(2^n) := by
+  induction n generalizing d with
+  | zero => simp [denominatorBound]
+  | succ n ih =>
+    rw [denominatorBound,ih,mul_pow,←pow_mul]
+    have pos : 0 < (2:ℕ)^n := Nat.two_pow_pos _
+    have e : (2^n-1)+2^n = 2^(n+1)-1 := by rw [pow_succ]; omega
+    have f : 2*2^n=2^(n+1) := by rw [pow_succ']
+    rw [←mul_assoc,←pow_add,e,f]
+
+private theorem bound_mono (M n : ℕ) : Monotone (denominatorBound M n) := by
+  induction n with
+  | zero => exact monotone_id
+  | succ n ih =>
+    intro x y le
+    exact ih (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left le _))
+
+private theorem bound_grows {M d : ℕ} (one : 1≤M) (pos : 0 < d) : d≤M*d^2 := by
+  calc
+    _ ≤ d*d := by simpa using (Nat.mul_le_mul_left d (show 1≤d from pos))
+    _ ≤ M*d^2 := by rw [pow_two]; simpa using (Nat.mul_le_mul_right (d*d) one)
+
+private theorem bound_covers {M d : ℕ} (one : 1≤M) (pos : 0 < d) (n : ℕ) :
+    d≤denominatorBound M n d := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact ih.trans (bound_mono M n (bound_grows one pos))
+
+private theorem bound_monotone_count {M d : ℕ} (one : 1≤M) (pos : 0 < d) :
+    Monotone (fun n => denominatorBound M n d) := by
+  apply monotone_nat_of_le_succ
+  intro n
+  exact bound_mono M n (bound_grows one pos)
+
+private theorem power_bound {T : ℝ} (pos : 0<T) (n : ℕ) (small : 2*(n:ℝ)≤T) :
+    (1+1/T)^n ≤ 1+2*(n:ℝ)/T := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have lower : 2*(n:ℝ)≤T := by push_cast at small; linarith
+    rw [pow_succ]
+    calc
+      _ ≤ (1+2*(n:ℝ)/T)*(1+1/T) :=
+        mul_le_mul_of_nonneg_right (ih lower) (by positivity)
+      _ ≤ 1+2*((n+1:ℕ):ℝ)/T := by
+        push_cast
+        field_simp
+        nlinarith only [lower]
+
+private noncomputable def oddsProduct (S : Multiset ℕ) : ℝ := (S.map oddsFactor).prod
+
+private theorem product_representation {n : ℕ} {x : ℝ} (hx : x∈products n) :
+    ∃ S : Multiset ℕ, S.card≤n ∧ (∀ m∈S, 0 < m) ∧ x=oddsProduct S := by
+  induction n generalizing x with
+  | zero => exact ⟨0,by simp,by simp,hx.trans (by simp [oddsProduct])⟩
+  | succ n ih =>
+    obtain ⟨⟨u,v⟩,⟨hu,hv⟩,rfl⟩ := hx
+    obtain ⟨S,scard,pos,rfl⟩ := ih hv
+    rcases factor_cases hu with rfl | ⟨m,_,large,rfl⟩
+    · exact ⟨S,scard.trans (Nat.le_succ _),pos,by simp⟩
+    · refine ⟨m::ₘS,by simpa using Nat.succ_le_succ scard,?_,by simp [oddsProduct]⟩
+      intro k hk
+      rcases Multiset.mem_cons.mp hk with rfl | hit
+      · omega
+      · exact pos k hit
+
+private theorem prefix_product_lt {S : Multiset ℕ} {u v : ℕ}
+    (small : (u:ℝ)/v*oddsProduct S<2) : (u:ℝ)/v<2 := by
+  have tail : 1≤oddsProduct S := Multiset.one_le_prod_map (fun m _ => by
+    dsimp [oddsFactor]
+    linarith [show 0≤(1:ℝ)/m by positivity])
+  exact (le_mul_of_one_le_right (by positivity) tail).trans_lt small
+
+private theorem product_gap (K : ℕ) : ∀ n≤K, ∀ (S : Multiset ℕ) (u d : ℕ),
+    S.card=n → 0 < d → (∀ m∈S, 0 < m) →
+    (u:ℝ)/d*oddsProduct S<2 →
+    1/(2*(denominatorBound (8*(K+1)) n d : ℝ)) ≤ 2-(u:ℝ)/d*oddsProduct S := by
+  let M := 8*(K+1)
+  have Mone : 1≤M := by dsimp [M]; omega
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro nK S u d length dPos positive small
+    change 1/(2*(denominatorBound M n d:ℝ)) ≤ 2-(u:ℝ)/d*oddsProduct S
+    by_cases near : ∃ m∈S, m≤M*d
+    · obtain ⟨m,hm,limit⟩ := near
+      have mPos := positive m hm
+      obtain ⟨T,rfl⟩ := Multiset.exists_cons_of_mem hm
+      have sz : n=T.card+1 := by simpa using length.symm
+      have adjust : (u:ℝ)/d*oddsProduct (m::ₘT) =
+          ((u*(m+1):ℕ):ℝ)/(↑(d*m):ℝ)*oddsProduct T := by
+        simp only [oddsProduct,Multiset.map_cons,Multiset.prod_cons,factor_fraction mPos,
+          Nat.cast_mul]
+        rw [← div_mul_div_comm]
+        ring
+      rw [adjust] at small ⊢
+      have dNext : 0 < d*m := Nat.mul_pos dPos mPos
+      have rest := ih T.card (by omega) (by omega) T (u*(m+1)) (d*m) rfl dNext
+        (fun a ha => positive a (Multiset.mem_cons_of_mem ha)) small
+      have cap : denominatorBound M T.card (d*m) ≤ denominatorBound M n d := by
+        rw [sz,denominatorBound]
+        apply bound_mono
+        exact (Nat.mul_le_mul_left d limit).trans_eq (by ring)
+      have capPos : (0:ℝ)<denominatorBound M T.card (d*m) := by
+        exact_mod_cast (dNext.trans_le (bound_covers Mone dNext _))
+      have capRe : (denominatorBound M T.card (d*m):ℝ) ≤ denominatorBound M n d := by exact_mod_cast cap
+      exact (one_div_le_one_div_of_le (by positivity) (by linarith : 2*(denominatorBound M T.card (d*m):ℝ) ≤
+        2*(denominatorBound M n d:ℝ))).trans rest
+    · push Not at near
+      let V : ℝ := ↑(M*d)
+      have Vpos : 0<V := by dsimp [V]; positivity
+      have dR : (0:ℝ)<d := by exact_mod_cast dPos
+      have enough : 2*(n:ℝ)≤V := by
+        dsimp [V]
+        have h : (8*(K+1))*1≤8*(K+1)*d := Nat.mul_le_mul_left _ dPos
+        exact_mod_cast (show 2*n≤8*(K+1)*d by omega)
+      have tail : oddsProduct S≤(1+1/V)^n := by
+        rw [← length]
+        unfold oddsProduct
+        calc
+          _ ≤ (S.map (fun _ : ℕ => 1+1/V)).prod := by
+            apply Multiset.prod_map_le_prod_map₀
+            · intro m _
+              dsimp [oddsFactor]
+              positivity
+            · intro m hm
+              have mLarge : V≤(m:ℝ) := by
+                dsimp [V]
+                exact_mod_cast (near m hm).le
+              exact add_le_add_right (one_div_le_one_div_of_le Vpos mLarge) _
+          _ = _ := by simp
+      have bound : oddsProduct S≤1+1/(4*(d:ℝ)) := calc
+        _ ≤ 1+2*(n:ℝ)/V := tail.trans (power_bound Vpos n enough)
+        _ ≤ _ := by
+          apply add_le_add_right
+          apply (div_le_div_iff₀ Vpos (by positivity)).mpr
+          have nR : (n:ℝ)≤K := by exact_mod_cast nK
+          have eqV : V=8*((K:ℝ)+1)*(d:ℝ) := by dsimp [V,M]; push_cast; ring
+          rw [eqV]
+          nlinarith only [mul_le_mul_of_nonneg_right nR dR.le]
+      have pre := prefix_product_lt small
+      have natPre : u<2*d := by exact_mod_cast (div_lt_iff₀ dR).mp pre
+      have prefixCap : (u:ℝ)/d≤2-1/(d:ℝ) := by
+        have realPre : (u:ℝ)+1≤2*d := by exact_mod_cast (Nat.succ_le_of_lt natPre)
+        apply (div_le_iff₀ dR).mpr
+        field_simp
+        linarith
+      have replaced := mul_le_mul_of_nonneg_left bound (show 0≤(u:ℝ)/d by positivity)
+      have extra := mul_le_mul_of_nonneg_right pre.le (show 0≤1/(4*(d:ℝ)) by positivity)
+      have raw : 1/(2*(d:ℝ)) ≤ 2-(u:ℝ)/d*oddsProduct S := by
+        have twice : (2:ℝ)*(1/(4*(d:ℝ)))=1/(2*(d:ℝ)) := by ring
+        rw [twice] at extra
+        have twice' : 2*(1/(2*(d:ℝ)))=1/(d:ℝ) := by ring
+        rw [←twice'] at prefixCap
+        nlinarith only [prefixCap,replaced,extra]
+      have cap : (d:ℝ)≤denominatorBound M n d := by exact_mod_cast bound_covers Mone dPos n
+      exact (one_div_le_one_div_of_le (by positivity) (by linarith : 2*(d:ℝ)≤
+        2*(denominatorBound M n d:ℝ))).trans raw
+
+private theorem effective_height {K a : ℕ} (member : (2:ℝ)/(1+1/(2:ℝ)^a) ∈ products K) :
+    a ≤ Nat.log 2 (4*denominatorBound (8*(K+1)) K 1) := by
+  obtain ⟨S,size,pos,eq⟩ := product_representation member
+  have atMost : (2:ℝ)/(1+1/(2:ℝ)^a)<2 := by
+    apply (div_lt_iff₀ (by positivity)).mpr
+    have plus : 0 < (1:ℝ)/(2:ℝ)^a := by positivity
+    nlinarith
+  have small : ((1:ℕ):ℝ)/((1:ℕ):ℝ)*oddsProduct S<2 := by
+    simpa only [Nat.cast_one,div_one,one_mul,←eq] using atMost
+  have gap := product_gap K S.card size S 1 1 rfl (by decide) pos small
+  simp only [Nat.cast_one,div_one,one_mul,←eq] at gap
+  have exactGap : 2-(2:ℝ)/(1+1/(2:ℝ)^a)=2/((2:ℝ)^a+1) := by
+    field_simp
+    ring
+  rw [exactGap] at gap
+  have dsmall : (0:ℝ)<denominatorBound (8*(K+1)) S.card 1 := by
+    exact_mod_cast (bound_covers (M:=8*(K+1)) (d:=1) (by omega) (by decide) S.card)
+  have dlarge : (denominatorBound (8*(K+1)) S.card 1 : ℝ) ≤ denominatorBound (8*(K+1)) K 1 := by
+    exact_mod_cast (bound_monotone_count (M:=8*(K+1)) (d:=1) (by omega) (by decide) size)
+  have force : (2:ℝ)^a+1 ≤ 4*denominatorBound (8*(K+1)) K 1 := by
+    have hg := (div_le_div_iff₀ (show 0<2*(denominatorBound (8*(K+1)) S.card 1:ℝ) by positivity)
+      (by positivity : 0<(2:ℝ)^a+1)).mp gap
+    linarith
+  apply Nat.le_log_of_pow_le (by decide)
+  exact_mod_cast ((le_add_of_nonneg_right (by norm_num : (0:ℝ)≤1)).trans force)
+
 private def completionCore (c a : ℕ) : ℕ :=
   ∏ p ∈ (2^a*c).primeFactors, (1+p^(2^a*c).factorization p)
 
@@ -246,6 +436,15 @@ theorem verified_bounded_support : H1 := by
   intro c a S oddC aPos small prime balance
   by_contra! high
   exact cut a high.le (normalized_member oddC aPos small prime balance)
+
+/-- An explicit recursive bound on the binary exponent. -/
+theorem effective_binary_exponent_bound {K c a : ℕ} {S : Finset ℕ}
+    (oddC : Odd c) (aPos : 0<a) (card : c.primeFactors.card+S.card≤K)
+    (prime : ∀ p∈S, p.Prime ∧ 3≤p)
+    (balance : completionCore c a * (∏ p∈S, (1+p)) = (2*(2^a*c)) * (∏ p∈S,p)) :
+    a≤Nat.log 2 (4*(8*(K+1))^(2^K-1)) := by
+  have bound := effective_height (normalized_member oddC aPos card prime balance)
+  simpa only [denominatorBound_formula,one_pow,mul_one] using bound
 
 /-- The fork bound only needs to handle a support above a core-dependent size. -/
 def H2 : Prop :=
