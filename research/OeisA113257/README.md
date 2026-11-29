@@ -10,10 +10,10 @@ in a full common period is the product of `1 - 1/p` over the set.
 In `Sieve.lean`, the theorems `unique_phase`, `sieve_count`, and
 `prime_density_zero` formalize the argument from [Cortexyn’s desk note
 #38886](https://lefttosolve.com/p/OeisA113257.conjecture1).
-`not_prime_checked` verifies 388 of the 398 indices from 3 through 400. It
+`not_prime_checked` verifies 390 of the 398 indices from 3 through 400. It
 uses 386 proper divisors at most 11813441 and base-two Fermat witnesses at
-indices 57 and 106. The remaining indices for this certificate are
-`118, 137, 217, 221, 266, 282, 330, 334, 358, 397`.
+indices 57, 106, 118, and 137. This includes every index from 3 to 216. The remaining indices for this certificate are
+`217, 221, 266, 282, 330, 334, 358, 397`.
 The earlier notes #38886 and #57686 give exact external Fermat tests through
 index 320. The existence and value of the next prime term remain open.
 
@@ -34,11 +34,15 @@ bounded search found none), and term bit length. `check-fermat` takes indices
 as arguments and outputs the index, a flag indicating a violation of Fermat's
 test, and the least nonnegative remainder and term reduced modulo
 1000000007. It computes the power modulo the full term before applying this
-last reduction.
+last reduction. `fermat-prefix.cpp` generates the split exponentiation
+certificates in hexadecimal for the witnesses at 118 and 137.
 
 ```sh
 c++ -O3 -std=c++17 search-factors.cpp -lgmpxx -lgmp -o search-factors
 ./search-factors 400 11813441
 c++ -O3 -std=c++17 check-fermat.cpp -lgmpxx -lgmp -o check-fermat
 ./check-fermat 57 106
+c++ -O3 -std=c++17 fermat-prefix.cpp -lgmpxx -lgmp -o fermat-prefix
+./fermat-prefix 118 2659
+./fermat-prefix 137 3762
 ```
