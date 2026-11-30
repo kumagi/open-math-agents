@@ -48,6 +48,24 @@ count below any cutoff including an incomplete period, and
 cover the congruence identities and the asymptotic claim. The bounded
 interval is checked by the C++ search and the independent Python recount.
 
+## Quantitative sparsity
+
+The Lean theorem `squareIndexCount_le_exp_saving` proves that the count
+of square-valued indices below $N$, for $N\ge64^{64}$, is at most
+$$
+3N\exp\left(-\frac{\log N}{180\log\log N}\right).
+$$
+The proof combines the exact finite square sieve with Chebyshev's lower
+bound for the number of primes and the period bound $64^M$ for primes up
+to $M=\lfloor\log_{64} N\rfloor$. Desk note #547889 gives a sharper
+ordinary proof using the prime number theorem and the least common
+multiple of the periods. [Left to Solve square-value desk](https://lefttosolve.com/p/OeisA113257.conjecture2)
+
+[PrimePowers.md](PrimePowers.md) gives a mathematical proof that the
+sequence is eventually uniform modulo every positive integer. It extends
+the affine identity to prime powers. `PrimePowerLinearTerm.lean`
+checks the binomial sum used in that extension.
+
 ## Reproduction
 
 Use Lean 4.33.1 and the pinned Formal Conjectures checkout identified

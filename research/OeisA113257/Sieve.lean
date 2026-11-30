@@ -6,6 +6,7 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Primorial
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+import Mathlib.NumberTheory.Chebyshev
 
 /-!
 # The A113257 prime sieve
@@ -1568,6 +1569,146 @@ theorem square_density_zero :
 
 end SquareSieve
 
+section SquareSparsity
+
+open Filter
+open scoped Classical
+
+private theorem log_two_lower : (1 : ℝ) / 2 ≤ Real.log 2 := by
+  have h := Real.log_le_sub_one_of_pos (x := (2 : ℝ)⁻¹) (by positivity)
+  rw [Real.log_inv] at h
+  norm_num at h
+  linarith
+
+private theorem squareSieve_pi_lower (M : ℕ) (hM : 64 ≤ M) :
+    (M : ℝ) / (5 * Real.log M) ≤ Nat.primeCounting M := by
+  have hM64 : (64 : ℝ) ≤ M := by exact_mod_cast hM
+  have hlog4 : Real.log 4 ≤ 2 := by
+    rw [Real.log_four_eq]
+    have h := Real.log_le_sub_one_of_pos (x := (2 : ℝ)) (by norm_num)
+    linarith
+  have hlogM : 0 < Real.log M := Real.log_pos (by linarith)
+  have h := Real.log_le_sub_one_of_pos (x := ((M : ℝ) + 1) / 4) (by positivity)
+  rw [Real.log_div (by positivity) (by norm_num)] at h
+  have hbudget : Real.log ((M : ℝ) + 1) ≤ (M : ℝ) / 4 + 5 / 4 := by linarith
+  have hl := mul_le_mul_of_nonneg_left log_two_lower (Nat.cast_nonneg (α := ℝ) M)
+  have hnum : (M : ℝ) / 5 ≤ (M : ℝ) * Real.log 2 - Real.log ((M : ℝ) + 1) := by
+    linarith
+  calc
+    _ = ((M : ℝ) / 5) / Real.log M := by ring
+    _ ≤ ((M : ℝ) * Real.log 2 - Real.log ((M : ℝ) + 1)) / Real.log M :=
+      div_le_div_of_nonneg_right hnum hlogM.le
+    _ ≤ _ := Chebyshev.pi_ge M
+
+/-- A square-count bound using all odd primes up to the indicated cutoff. -/
+theorem squareIndexCount_le_of_cutoff (N M : ℕ) (hM : 64 ≤ M) :
+    (squareIndexCount N : ℝ) ≤
+      (3 / 2) * ((N : ℝ) + (64 : ℝ)^M) * Real.exp (-(M : ℝ) / (15 * Real.log M)) := by
+  let all := Nat.primesLE M
+  let s := all.erase 2
+  have h₂ : 2 ∈ all := by
+    exact Nat.mem_primesLE.mpr ⟨by omega, Nat.prime_two⟩
+  have hsub : s ⊆ all := erase_subset ..
+  have hs (p : ℕ) (hp : p ∈ s) : p.Prime ∧ p ≠ 2 := by
+    obtain ⟨hne, ha⟩ := mem_erase.mp hp
+    exact ⟨(Nat.mem_primesLE.mp ha).2, hne⟩
+  have hcard : s.card + 1 = Nat.primeCounting M := by
+    unfold s
+    rw [card_erase_add_one h₂]
+    exact Nat.primesLE_card_eq_primeCounting M
+  have hloP : sievePeriod s ≤ sievePeriod all := by
+    unfold sievePeriod
+    exact prod_le_prod_of_subset_of_one_le' hsub fun p hp _ => by
+      have hprime := (Nat.mem_primesLE.mp hp).2
+      have hpos := Nat.mul_pos hprime.pos (Nat.mul_pos hprime.pos (Nat.sub_pos_of_lt hprime.one_lt))
+      omega
+  have hP : (sievePeriod s : ℝ) ≤ (64 : ℝ)^M := by
+    have he : all = Nat.primesBelow (M + 1) := rfl
+    rw [he] at hloP
+    exact_mod_cast hloP.trans (sievePeriod_le_sixtyfour_pow M)
+  have hratio : (∏ p ∈ s, (((p + 1) / 2 : ℕ) : ℝ) / (p : ℝ)) ≤ (2 / 3 : ℝ)^s.card := by
+    rw [← prod_const]
+    exact prod_le_prod (fun _ _ => by positivity)
+      (fun p hp => square_local_proportion_le (hs p hp).1 (hs p hp).2)
+  have hlog : Real.log (2 / 3 : ℝ) ≤ -1 / 3 := by
+    have h := Real.log_le_sub_one_of_pos (x := (2 / 3 : ℝ)) (by norm_num)
+    linarith
+  have hpi : (2 / 3 : ℝ)^Nat.primeCounting M ≤
+        Real.exp (-(M : ℝ) / (15 * Real.log M)) := by
+    rw [← Real.exp_log (show (0 : ℝ) < 2 / 3 by norm_num), ← Real.exp_nat_mul]
+    apply Real.exp_le_exp.mpr
+    calc
+      _ ≤ (Nat.primeCounting M : ℝ) * (-1 / 3) :=
+        mul_le_mul_of_nonneg_left hlog (by positivity)
+      _ ≤ ((M : ℝ) / (5 * Real.log M)) * (-1 / 3) :=
+        mul_le_mul_of_nonpos_right (squareSieve_pi_lower M hM) (by norm_num)
+      _ = _ := by ring
+  have hdecay : (2 / 3 : ℝ)^s.card ≤
+      (3 / 2) * Real.exp (-(M : ℝ) / (15 * Real.log M)) := by
+    rw [← hcard, pow_succ] at hpi
+    linarith
+  calc
+    _ ≤ ((N : ℝ) + (sievePeriod s : ℝ)) *
+          ∏ p ∈ s, (((p + 1) / 2 : ℕ) : ℝ) / (p : ℝ) := squareIndexCount_le_of_primes s hs N
+    _ ≤ ((N : ℝ) + (64 : ℝ)^M) *
+          ((3 / 2) * Real.exp (-(M : ℝ) / (15 * Real.log M))) := by
+      gcongr
+      exact hratio.trans hdecay
+    _ = _ := by ring
+
+/-- An explicit exponential saving for square-valued indices. -/
+theorem squareIndexCount_le_exp_saving (N : ℕ) (hN : 64 ^ 64 ≤ N) :
+    (squareIndexCount N : ℝ) ≤
+      3 * (N : ℝ) * Real.exp (-Real.log N / (180 * Real.log (Real.log N))) := by
+  let M := Nat.log 64 N
+  have hm : 64 ≤ M := Nat.le_log_of_pow_le (by norm_num) hN
+  have hmR : (64 : ℝ) ≤ M := by exact_mod_cast hm
+  have hNpos : 0 < (N : ℝ) := by
+    exact_mod_cast (show 0 < N from (by positivity : 0 < (64 : ℕ)^64).trans_le hN)
+  have hlog64 : 1 ≤ Real.log 64 ∧ Real.log 64 ≤ 6 := by
+    rw [show (64 : ℝ) = 2 ^ (6 : ℕ) by norm_num, Real.log_pow]
+    norm_num only [Nat.cast_ofNat]
+    have hu := Real.log_le_sub_one_of_pos (x := (2 : ℝ)) (by norm_num)
+    constructor <;> linarith [log_two_lower]
+  have hpow : (64 : ℝ)^M ≤ N := by
+    exact_mod_cast Nat.pow_log_le_self 64 (ne_of_gt (show 0 < N by exact_mod_cast hNpos))
+  have hsmall : (N : ℝ) < (64 : ℝ) ^ (M + 1) := by
+    exact_mod_cast Nat.lt_pow_succ_log_self (b := 64) (by norm_num) N
+  have hmle : (M : ℝ) ≤ Real.log N := by
+    calc
+      _ ≤ (M : ℝ) * Real.log 64 := le_mul_of_one_le_right (by positivity) hlog64.1
+      _ = Real.log ((64 : ℝ)^M) := (Real.log_pow _ _).symm
+      _ ≤ _ := Real.log_le_log (by positivity) hpow
+  have hlogle : Real.log N ≤ 12 * (M : ℝ) := by
+    calc
+      _ ≤ Real.log ((64 : ℝ) ^ (M + 1)) := Real.log_le_log hNpos hsmall.le
+      _ = ((M : ℝ) + 1) * Real.log 64 := by rw [Real.log_pow, Nat.cast_add, Nat.cast_one]
+      _ ≤ ((M : ℝ) + 1) * 6 := mul_le_mul_of_nonneg_left hlog64.2 (by positivity)
+      _ ≤ _ := by linarith
+  have hlogM : 0 < Real.log M := Real.log_pos (by linarith)
+  have hcomp : Real.log M ≤ Real.log (Real.log N) := Real.log_le_log (by positivity) hmle
+  have hratio : Real.log N / (180 * Real.log (Real.log N)) ≤ (M : ℝ) / (15 * Real.log M) := by
+    calc
+      _ = (Real.log N / 180) / Real.log (Real.log N) := by ring
+      _ ≤ ((M : ℝ) / 15) / Real.log (Real.log N) :=
+        div_le_div_of_nonneg_right (by linarith) (hlogM.le.trans hcomp)
+      _ ≤ ((M : ℝ) / 15) / Real.log M :=
+        div_le_div_of_nonneg_left (by positivity) hlogM hcomp
+      _ = _ := by ring
+  have hexp : Real.exp (-(M : ℝ) / (15 * Real.log M)) ≤
+      Real.exp (-Real.log N / (180 * Real.log (Real.log N))) := by
+    apply Real.exp_le_exp.mpr
+    simpa only [neg_div] using neg_le_neg hratio
+  calc
+    _ ≤ (3 / 2) * ((N : ℝ) + (64 : ℝ)^M) * Real.exp (-(M : ℝ) / (15 * Real.log M)) :=
+      squareIndexCount_le_of_cutoff N M hm
+    _ ≤ (3 / 2) * ((N : ℝ) + (N : ℝ)) *
+        Real.exp (-Real.log N / (180 * Real.log (Real.log N))) := by
+      gcongr
+    _ = _ := by ring
+
+end SquareSparsity
+
 /- Kernel-checked divisor witnesses for A113257. -/
 
 private def modPower (m : ℕ) : ℕ → ℕ → ℕ → ℕ
@@ -2112,3 +2253,5 @@ end A113257Sieve
 #print axioms A113257Sieve.square_compatible_count
 #print axioms A113257Sieve.squareIndexCount_le_of_primes
 #print axioms A113257Sieve.square_density_zero
+#print axioms A113257Sieve.squareIndexCount_le_of_cutoff
+#print axioms A113257Sieve.squareIndexCount_le_exp_saving
