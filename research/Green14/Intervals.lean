@@ -70,6 +70,34 @@ theorem mul_count {N k blocks bound : ℕ} {w : ℕ → Bool}
   rw [← card_biUnion hdisj] at hcards
   exact hcards.trans (card_le_card hsubset)
 
+/-- Combine bounds on two consecutive intervals, which may have different lengths. -/
+theorem add_count {N k m left right : ℕ} {w : ℕ → Bool}
+    (hr : NoRedTriple w N) (hh : AllProgressionsHit w N) (hfit : k+m ≤ N)
+    (hleft : ∀ v : ℕ → Bool, NoRedTriple v k → AllProgressionsHit v k →
+      left ≤ (redSites v k).card)
+    (hright : ∀ v : ℕ → Bool, NoRedTriple v m → AllProgressionsHit v m →
+      right ≤ (redSites v m).card) :
+    left+right ≤ (redSites w N).card := by
+  have hzero : 0+k ≤ N := by omega
+  have hsub1 : segment w 0 k ⊆ redSites w N := segment_subset hzero
+  have hsub2 : segment w k m ⊆ redSites w N := segment_subset hfit
+  have hdis : Disjoint (segment w 0 k) (segment w k m) := segment_disjoint (by omega)
+  have hc1 : left ≤ (segment w 0 k).card := by
+    simpa [segment] using hleft _ (shifted_no_red hr hzero) (shifted_hits hh hzero)
+  have hc2 : right ≤ (segment w k m).card := by
+    simpa [segment] using hright _ (shifted_no_red hr hfit) (shifted_hits hh hfit)
+  calc
+    left+right ≤ (segment w 0 k).card+(segment w k m).card := Nat.add_le_add hc1 hc2
+    _ = (segment w 0 k ∪ segment w k m).card := (card_union_of_disjoint hdis).symm
+    _ ≤ (redSites w N).card := card_le_card (union_subset hsub1 hsub2)
+
+theorem one_in_nineteen {w : ℕ → Bool} (hh : AllProgressionsHit w 19) :
+    1 ≤ (redSites w 19).card := by
+  obtain ⟨t, hlt, ht⟩ := hh 0 1 (by decide) (by decide)
+  have ht' : w t = true := by simpa using ht
+  exact card_pos.mpr ⟨t, mem_filter.mpr ⟨mem_range.mpr hlt, ht'⟩⟩
+
 end GreenSparse
 
 #print axioms GreenSparse.mul_count
+#print axioms GreenSparse.add_count

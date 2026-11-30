@@ -23,10 +23,12 @@ For length 133, the Python checker also independently verifies all
 284,848 nodes of the refutation of a cap of eight.
 
 Consequently, two disjoint length-171 subintervals require at least 26
-red sites in any avoiding coloring of 348 or 349 sites. The length-114
-lower bound has a Lean-kernel proof. `Intervals.lean` proves the generic
+red sites in any avoiding coloring of 348 or 349 sites. The length-114 and length-133
+lower bounds both have Lean-kernel proofs. `Intervals.lean` proves the generic
 transfer to disjoint intervals, and `Consequences114.lean` uses that proof
 to require at least 21 red sites on any interval of length at least 342.
+Combining two length-133 intervals with four intervals of length 19
+strengthens this to 22 in `Consequences133.lean`.
 The published value W(3,19)=349 is due to Ahmed, Kullmann, and Snevily,
 and its overall upper bound is a separate formalization target.
 [Original paper](https://arxiv.org/abs/1102.5433)
@@ -80,4 +82,16 @@ python3 generate-chunks.py certificate-114.tsv 114 6 "$build" --fast
 python3 check-kernel.py "$fc" . "$build"
 research="$PWD"
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Consequences114.lean")
+```
+
+The full length-133 replay splits at the 19 root choices. Independent
+subtrees can be compiled in parallel. First regenerate the external
+trace as shown above.
+
+```sh
+build133=$(mktemp -d)
+python3 generate-chunks.py trace133.tsv 133 8 "$build133" \
+  --fast --parallel-root --chunk 300 --module 3500
+python3 check-kernel.py "$fc" . "$build133" --jobs 4
+(cd "$fc" && LEAN_PATH="$build133" lake env lean "$research/Consequences133.lean")
 ```
