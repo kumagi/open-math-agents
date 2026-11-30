@@ -27,7 +27,9 @@ uses 383 nested square-root steps, each enclosed by exact integer
 square inequalities. The final result uses the standard axioms.
 The separate parameter analysis and its Lean category result give
 unbounded margins and exact zero returns for a dense $G_\delta$ set
-of real parameters.
+of real parameters. Lean also proves both limit statements for the
+actual sine values on a dense $G_\delta$ set, with arbitrarily late
+values above every bound and below every positive tolerance.
 [Measure and category proof](Parameter.md)
 
 ## Replay the numerical certificate
@@ -61,7 +63,7 @@ build=$(mktemp -d)
 cp "$sources/"*.lean "$build/"
 python3 "$sources/generate-lean.py" 100 "$build"
 export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
-for file in PiCertificate PiData Digits Finite Parameter GenericDigits; do
+for file in PiCertificate PiData Digits Finite Parameter GenericDigits Oscillation; do
   lake env lean --root="$build" -o "$build/$file.olean" "$build/$file.lean"
 done
 ```
