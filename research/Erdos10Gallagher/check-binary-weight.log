@@ -1,0 +1,3 @@
+'GallagherBinaryWeight.mem_iff_binary_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GallagherBinaryWeight.odd_example_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GallagherBinaryWeight.even_example_four' depends on axioms: [propext, Classical.choice, Quot.sound]
