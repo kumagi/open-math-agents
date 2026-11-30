@@ -58,3 +58,30 @@ diff -u witnesses200000.tsv combined.tsv
 The registered prime indexing is one-based. The neighboring A247824
 uses single primes and has a separate refutation of its quadratic
 bound. [Formal Conjectures statement and refutation attribution](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/OEIS/247824.lean)
+
+## Lean verifies the first 60 least witnesses
+
+`A248197.first_sixty` establishes the stated divisibility, strict
+quadratic bound for (n>2), and minimality for every (1\le n\le60).
+The certificate checks the consecutive primes from 2 through the
+largest rank needed by the proposed witnesses. It verifies primality
+and every gap by structural trial division, then uses the prime-count
+identity to interpret the list as the exact sequence `Nat.nth Nat.Prime`.
+A second Boolean checker proves both divisibility and exclusion of
+all smaller positive witnesses. Both tables are checked with
+`decide +kernel`. The final theorem uses only the standard axioms.
+
+Use the Formal Conjectures checkout at
+`9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1 and
+its Mathlib cache. Set `sources` to this research directory and run
+the following from that checkout.
+
+```sh
+build=$(mktemp -d)
+cp "$sources/"*.lean "$build/"
+python3 "$sources/generate-lean.py" "$sources/witnesses200000.tsv" 60 "$build/PrimeData.lean"
+export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
+for file in PrimeTable Restrictions PrimeData Bounded CertPrimes CertRows Result; do
+  lake env lean --root="$build" -o "$build/$file.olean" "$build/$file.lean"
+done
+```
