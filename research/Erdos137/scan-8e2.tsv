@@ -1,0 +1,68 @@
+exception	3	47
+exception	3	349
+exception	3	9799
+exception	3	11373
+exception	3	31210
+exception	3	32797
+exception	3	48372
+exception	3	59533
+exception	3	62999
+exception	3	103245
+exception	3	118578
+exception	3	373826
+exception	3	488186
+exception	3	625973
+exception	3	629692
+exception	3	830463
+exception	3	1193982
+exception	3	1294297
+exception	3	2989438
+exception	3	3815173
+exception	3	4231247
+exception	3	5132698
+exception	3	5331247
+exception	3	6674165
+exception	3	7616949
+exception	3	7970156
+exception	3	8388222
+exception	3	8670374
+exception	3	9235519
+exception	3	9516679
+exception	3	9841093
+exception	3	11121381
+exception	3	12708358
+exception	3	14325847
+exception	3	14851997
+exception	3	15407170
+exception	3	16612497
+exception	3	18966022
+exception	3	19791998
+exception	3	19890623
+exception	3	20364382
+exception	3	24737541
+exception	3	25869157
+exception	3	28139999
+exception	3	29319999
+exception	3	29445037
+exception	3	34032189
+exception	3	38033405
+exception	3	40692423
+exception	3	42692522
+exception	3	43676575
+exception	3	44610039
+exception	3	52185847
+exception	3	54521907
+exception	3	57994207
+exception	3	65862499
+exception	3	78731188
+exception	3	85016573
+exception	3	96549407
+complete	100000000	2	8	1042048
+width	1	1042048	3	99999999
+width	2	8831	7	99979999
+width	3	59	47	96549407
+width	4	0	0	0
+width	5	0	0	0
+width	6	0	0	0
+width	7	0	0	0
+width	8	0	0	0
