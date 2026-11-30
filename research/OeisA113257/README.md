@@ -52,6 +52,32 @@ modulo 1000000007. The full GMP Fermat remainder reduces to 68130543
 modulo 1000000007, which rules out a full remainder of one.
 The existence and value of the next prime term remain open.
 
+## Composite blocks
+
+The theorem `shifted_count` gives the exact number of matches in one
+full period for arbitrary prescribed residues, with an independent index
+offset for each tested prime. When a new largest prime is added, the
+product of the earlier prime periods is coprime to it. The affine
+shift then chooses exactly one phase for the new residue while preserving
+all earlier conditions.
+
+The theorem `composite_blocks_from_primes` assigns distinct primes to
+successive offsets and prescribes residue zero. For any requested length
+$k$, there are a period $T>0$ and a start $n$ with $T\le n<2T$ such that
+all $k$ consecutive values at every start $n+jT$ are composite. Shifting
+the first period's solution by $T$ ensures every assigned prime is a proper
+divisor. `composite_blocks` supplies the required primes for every $k$.
+
+For example, a block of length 10 starts at
+$54{,}572{,}639{,}190{,}472{,}642{,}704{,}763{,}132{,}848$
+and recurs every $42{,}772{,}344{,}908{,}685{,}304{,}430{,}149{,}632{,}000$
+indices. The script constructs the start by successive affine phases and
+verifies each proper divisor by a direct modular sum within its full period.
+
+```sh
+python3 construct-block.py 10
+```
+
 ## Checking
 
 Use the project's pinned `formal-conjectures` commit

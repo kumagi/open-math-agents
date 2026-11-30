@@ -690,51 +690,66 @@ def hitsAll (s : Finset ℕ) (n : ℕ) : Prop := ∀ p ∈ s, p ∣ a n
 /-- Count the indices below N at which all the primes divide the term. -/
 noncomputable def hitCount (s : Finset ℕ) (N : ℕ) : ℕ := ((range N).filter (hitsAll s)).card
 
-private theorem hits_periodic (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (n d : ℕ)
-    (hd : sievePeriod s ∣ d) : hitsAll s (n + d) ↔ hitsAll s n := by
-  have eq (p : ℕ) (hp : p ∈ s) : (a (n + d) : ZMod p) = (a n : ZMod p) := by
-    let : Fact p.Prime := ⟨hs p hp⟩
-    obtain ⟨k, rfl⟩ := (dvd_prod_of_mem (fun x : ℕ => x * (x * (x - 1))) hp).trans hd
-    rw [Nat.mul_comm _ k, period]
-  simp only [hitsAll, ← ZMod.natCast_eq_zero_iff]
-  exact forall₂_congr fun p hp => by rw [eq p hp]
+/-- Simultaneous residue conditions, each at its own offset. -/
+def matchesShifted (s : Finset ℕ) (offset target : ℕ → ℕ) (n : ℕ) : Prop :=
+  ∀ p ∈ s, (a (n + offset p) : ZMod p) = (target p : ZMod p)
 
-private theorem hit_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
-    hitCount s (k * sievePeriod s) = k * hitCount s (sievePeriod s) := by
-  unfold hitCount
+/-- The count of starts satisfying every shifted residue condition. -/
+noncomputable def shiftedCount (s : Finset ℕ) (offset target : ℕ → ℕ) (N : ℕ) : ℕ :=
+  ((range N).filter (matchesShifted s offset target)).card
+
+private theorem shifted_periodic (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (offset target : ℕ → ℕ) (n d : ℕ) (hd : sievePeriod s ∣ d) :
+    matchesShifted s offset target (n+d) ↔ matchesShifted s offset target n := by
+  unfold matchesShifted
+  apply forall₂_congr
+  intro p hp
+  let : Fact p.Prime := ⟨hs p hp⟩
+  obtain ⟨k, rfl⟩ := (dvd_prod_of_mem (fun x : ℕ => x * (x * (x-1))) hp).trans hd
+  rw [show n + (p*(p*(p-1)))*k + offset p =
+    (n + offset p)+k*(p*(p*(p-1))) by ac_rfl, period]
+
+private theorem shifted_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (offset target : ℕ → ℕ) (k : ℕ) :
+    shiftedCount s offset target (k*sievePeriod s) =
+      k*shiftedCount s offset target (sievePeriod s) := by
+  unfold shiftedCount
   simp only [card_filter]
   rw [sum_blocks]
   calc
-    _ = ∑ _i ∈ range k, ∑ n ∈ range (sievePeriod s), if hitsAll s n then 1 else 0 := by
+    _ = ∑ _i ∈ range k, ∑ n ∈ range (sievePeriod s), if matchesShifted s offset target n then 1 else 0 := by
       apply sum_congr rfl
       intro i _
       apply sum_congr rfl
       intro n _
-      rw [Nat.add_comm, (hits_periodic s hs n _ (dvd_mul_left _ _))]
+      rw [Nat.add_comm, (shifted_periodic s hs offset target n _ (dvd_mul_left _ _))]
     _ = _ := by simp
 
-private theorem count_bad_phases {p : ℕ} [Fact p.Prime] (n P : ℕ) (hP : ¬p ∣ P) :
-    (∑ i ∈ range p, if p ∣ a (n + i * (P * (p * (p - 1)))) then 1 else 0) = 1 := by
-  let bad (i : ℕ) := p ∣ a (n + i * (P * (p * (p - 1))))
-  have hgood : (∑ i ∈ range p, if ¬bad i then 1 else 0) = p - 1 :=
-    count_good_phases n P hP
-  have sum : (∑ i ∈ range p, if bad i then 1 else 0) +
-      (∑ i ∈ range p, if ¬bad i then 1 else 0) = p := by
-    rw [← card_filter bad, ← card_filter (fun i => ¬ bad i)]
-    simpa only [card_range] using card_filter_add_card_filter_not (s := range p) bad
-  have hp := (Fact.out : p.Prime).two_le
-  rw [hgood] at sum
-  change (∑ i ∈ range p, if bad i then 1 else 0) = 1
-  omega
+private theorem count_target_phases {p : ℕ} [Fact p.Prime] (n P : ℕ) (hP : ¬p ∣ P) (r : ZMod p) :
+    (∑ i ∈ range p,
+      if (a (n+i*(P*(p*(p-1)))) : ZMod p) = r then (1 : ℕ) else 0) = 1 := by
+  let hit (i : ℕ) := (a (n+i*(P*(p*(p-1)))) : ZMod p) = r
+  obtain ⟨j, hj, hu⟩ := unique_phase p n P hP r
+  have hh : (range p).filter hit = {j.val} := by
+    ext i
+    simp only [mem_filter, mem_range, mem_singleton]
+    constructor
+    · rintro ⟨hi, h⟩
+      refine congrArg Fin.val (hu ⟨i, hi⟩ ?_)
+      simpa only [hit, Nat.mul_assoc] using h
+    · rintro rfl
+      exact ⟨j.isLt, by simpa only [hit, Nat.mul_assoc] using hj⟩
+  change (∑ i ∈ range p, if hit i then 1 else 0) = 1
+  rw [← card_filter, hh, card_singleton]
 
-/-- The simultaneous multiples in one full period have density the
-reciprocal of the product of the tested primes. -/
-theorem hit_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
-    hitCount s (sievePeriod s) = ∏ p ∈ s, p * (p - 1) := by
+/-- Every tuple of prescribed prime residues occurs equally often in a full
+period, even when the primes are tested at different offsets. -/
+theorem shifted_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (offset target : ℕ → ℕ) :
+    shiftedCount s offset target (sievePeriod s) = ∏ p ∈ s, p*(p-1) := by
   induction s using Finset.induction_on_max with
   | empty =>
-    rw [hitCount, sievePeriod, prod_empty, prod_empty, card_filter]
-    simp [hitsAll]
+    rw [shiftedCount, sievePeriod, prod_empty, prod_empty, card_filter]
+    simp [matchesShifted]
   | insert p s hl ih =>
     have hpn : p ∉ s := fun hp => (Nat.lt_irrefl p) (hl p hp)
     have hp : p.Prime := hs p (mem_insert_self ..)
@@ -761,22 +776,120 @@ theorem hit_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
       rw [sievePeriod, prod_insert hpn]
       change (p * L) * P = p * (P * L)
       ac_rfl
-    have hcount : hitCount (insert p s) (p * D) = hitCount s D := by
-      unfold hitCount
+    have hcount : shiftedCount (insert p s) offset target (p * D) = shiftedCount s offset target D := by
+      unfold shiftedCount
       rw [card_filter, sum_blocks, sum_comm, card_filter]
       apply sum_congr rfl
       intro n _
-      have hhit (i : ℕ) : hitsAll (insert p s) (i * D + n) ↔
-          p ∣ a (n + i * D) ∧ hitsAll s n := by
-        simp only [hitsAll, forall_mem_insert, Nat.add_comm (i * D) n]
-        exact and_congr_right (fun _ => hits_periodic s hsmall n _ (hD.trans (dvd_mul_left _ _)))
+      have hhit (i : ℕ) : matchesShifted (insert p s) offset target (i * D + n) ↔
+          (a ((n + offset p) + i * D) : ZMod p) = (target p : ZMod p) ∧ matchesShifted s offset target n := by
+        simp only [matchesShifted, forall_mem_insert]
+        rw [show i * D + n + offset p = (n + offset p) + i * D by ac_rfl]
+        exact and_congr_right (fun _ => by
+          change matchesShifted s offset target (i * D + n) ↔ matchesShifted s offset target n
+          rw [Nat.add_comm]
+          exact shifted_periodic s hsmall offset target n _ (hD.trans (dvd_mul_left _ _)))
       simp only [hhit]
-      by_cases h : hitsAll s n
+      by_cases h : matchesShifted s offset target n
       · simp only [h, and_true, if_true]
-        exact count_bad_phases n P hP
+        exact count_target_phases (n + offset p) P hP (target p)
       · simp [h]
     rw [hperiod, hcount, show D = L * P by exact Nat.mul_comm ..,
-      hit_count_period_mul s hsmall L, ih hsmall, prod_insert hpn]
+      shifted_count_period_mul s hsmall offset target L, ih hsmall, prod_insert hpn]
+
+
+/-- Each system of shifted congruences has a solution in the first full period. -/
+theorem exists_shift_match (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (offset target : ℕ → ℕ) :
+    ∃ n < sievePeriod s, matchesShifted s offset target n := by
+  have hprod : 0 < ∏ p ∈ s, p*(p-1) := by
+    apply prod_pos
+    intro p hp
+    exact Nat.mul_pos (hs p hp).pos (Nat.sub_pos_of_lt (hs p hp).one_lt)
+  rw [← shifted_count s hs offset target] at hprod
+  obtain ⟨n, hn⟩ := card_pos.mp hprod
+  exact ⟨n, mem_range.mp (mem_filter.mp hn).1, (mem_filter.mp hn).2⟩
+
+/-- For each length k, a whole arithmetic progression of starts gives
+consecutive composite values. The period is the product of the prime periods
+for any k distinct primes, and the first start is below twice that period. -/
+theorem composite_blocks_from_primes {k : ℕ} (p : Fin k ↪ ℕ) (hp : ∀ i, (p i).Prime) :
+    let T := sievePeriod (univ.map p)
+    ∃ n, 0 < T ∧ T ≤ n ∧ n < 2*T ∧
+      ∀ j i : ℕ, i < k → ¬ (a (n+j*T+i)).Prime := by
+  let s : Finset ℕ := univ.map p
+  let T := sievePeriod s
+  have hs (q : ℕ) (hq : q ∈ s) : q.Prime := by
+    obtain ⟨i, _, rfl⟩ := mem_map.mp hq
+    exact hp i
+  let offset (q : ℕ) : ℕ := if h : ∃ i, p i = q then h.choose.val else 0
+  have hoff (i : Fin k) : offset (p i) = i.val := by
+    have h : ∃ j, p j = p i := ⟨i, rfl⟩
+    change (if h : ∃ j, p j = p i then h.choose.val else 0) = i.val
+    rw [dif_pos h]
+    exact congrArg Fin.val (p.injective h.choose_spec)
+  obtain ⟨n, hn, hmatch⟩ := exists_shift_match s hs offset (fun _ => 0)
+  have hT : 0 < T := by
+    unfold T sievePeriod
+    exact prod_pos fun q hq => Nat.mul_pos (hs q hq).pos
+      (Nat.mul_pos (hs q hq).pos (Nat.sub_pos_of_lt (hs q hq).one_lt))
+  have hk : n + T < 2*T := by change n < T at hn; omega
+  change ∃ n, 0 < T ∧ T ≤ n ∧ n < 2*T ∧
+    ∀ j i : ℕ, i < k → ¬ (a (n+j*T+i)).Prime
+  refine ⟨n+T, hT, by omega, hk, ?_⟩
+  intro j i hi
+  let I : Fin k := ⟨i, hi⟩
+  have hmem : p I ∈ s := mem_map.mpr ⟨I, mem_univ _, rfl⟩
+  have hdvdT : p I * (p I * (p I - 1)) ∣ T :=
+    dvd_prod_of_mem (fun q : ℕ => q*(q*(q-1))) hmem
+  have hqT : p I < T := by
+    have hprod : p I < p I*(p I*(p I-1)) := by
+      have hq := (hp I).two_le
+      have hinside : p I ≤ p I*(p I-1) := by
+        simpa using Nat.mul_le_mul_left (p I) (show 1 ≤ p I-1 by omega)
+      have hinner : 1 < p I*(p I-1) := by omega
+      simpa only [Nat.mul_one] using Nat.mul_lt_mul_of_pos_left hinner (hp I).pos
+    exact hprod.trans_le (Nat.le_of_dvd hT hdvdT)
+  have hshift := (shifted_periodic s hs offset (fun _ => 0) n
+    ((j+1)*T) (dvd_mul_left T (j+1))).mpr hmatch (p I) hmem
+  have hdvd : p I ∣ a (n+T+j*T+i) := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    simpa only [hoff I, show I.val = i from rfl, Nat.cast_zero, Nat.add_mul,
+      Nat.one_mul, Nat.add_comm (j*T) T, ← Nat.add_assoc] using hshift
+  have hpg : p I < a (n+T+j*T+i) :=
+    (show p I < n+T+j*T+i by omega).trans_le (index_le_value _)
+  intro hprime
+  exact hpg.ne ((hprime.dvd_iff_eq (hp I).ne_one).mp hdvd).symm
+
+/-- Arbitrarily long composite blocks recur at all starts in an arithmetic progression. -/
+theorem composite_blocks (k : ℕ) :
+    ∃ n T : ℕ, 0 < T ∧ T ≤ n ∧ n < 2*T ∧
+      ∀ j i : ℕ, i < k → ¬ (a (n+j*T+i)).Prime := by
+  have hInf : Set.Infinite {p : ℕ | p.Prime} := Nat.infinite_setOfPred_prime
+  let : Infinite {p : ℕ // p.Prime} := hInf.to_subtype
+  let e := Infinite.natEmbedding {p : ℕ // p.Prime}
+  let f : Fin k ↪ ℕ := (Fin.valEmbedding.trans e).trans (Function.Embedding.subtype _)
+  have hf (i : Fin k) : (f i).Prime := (e i.val).property
+  obtain ⟨n, hn⟩ := composite_blocks_from_primes f hf
+  exact ⟨n, sievePeriod (univ.map f), hn⟩
+
+private theorem shifted_count_zero (s : Finset ℕ) (N : ℕ) :
+    shiftedCount s (fun _ => 0) (fun _ => 0) N = hitCount s N := by
+  have h : matchesShifted s (fun _ => 0) (fun _ => 0) = hitsAll s := by
+    funext n
+    apply propext
+    simp [matchesShifted, hitsAll, ZMod.natCast_eq_zero_iff]
+  rw [shiftedCount, hitCount, h]
+
+private theorem hit_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
+    hitCount s (k*sievePeriod s) = k*hitCount s (sievePeriod s) := by
+  simpa only [shifted_count_zero] using shifted_count_period_mul s hs (fun _ => 0) (fun _ => 0) k
+
+/-- The simultaneous multiples in one full period have density the
+reciprocal of the product of the tested primes. -/
+theorem hit_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
+    hitCount s (sievePeriod s) = ∏ p ∈ s, p*(p-1) := by
+  simpa only [shifted_count_zero] using shifted_count s hs (fun _ => 0) (fun _ => 0)
 
 /-- Over an arbitrary initial segment the discrepancy in the joint
 divisibility count is at most the square of the product of tested primes. -/
@@ -1925,7 +2038,7 @@ private theorem square_sum_half {z : ℕ} (hz : 4 ≤ z) :
     exact (add_le_add_left ih _).trans hstep
 
 private theorem tail_log_bound {L T s : ℝ}
-    (hT : 0 < T) (h : T ≤ L) (hs : 0 < s) (hscale : 1 ≤ s*T) :
+    (hT : 0 < T) (h : T ≤ L) (hscale : 1 ≤ s*T) :
     L ≤ (T/Real.exp (s*T))*Real.exp (s*L) := by
   have he := Real.add_one_le_exp (s*(L-T))
   have hm := mul_le_mul_of_nonneg_left he hT.le
@@ -1937,14 +2050,14 @@ private theorem tail_log_bound {L T s : ℝ}
       rw [mul_sub, Real.exp_sub, div_mul_eq_mul_div, mul_comm _ T, ← mul_div_assoc]
 
 private theorem scaled_tail {n c r s T : ℝ} (hn : 1 < n) (hc : 0 ≤ c)
-    (hs : 0 < s) (hrs : r+s = 1) (hT : 0 < T) (h : T ≤ Real.log n) (hscale : 1 ≤ s*T) :
+    (hrs : r+s = 1) (hT : 0 < T) (h : T ≤ Real.log n) (hscale : 1 ≤ s*T) :
     c*n^r ≤ (c*T/Real.exp (s*T))*(n/Real.log n) := by
   have hn0 := zero_lt_one.trans hn
   conv_rhs => rw [← mul_div_assoc]
   apply (le_div_iff₀ (Real.log_pos hn)).mpr
   have hb : Real.log n ≤ (T/Real.exp (s*T))*n^s := by
     rw [Real.rpow_def_of_pos hn0, mul_comm (Real.log n) s]
-    exact tail_log_bound hT h hs hscale
+    exact tail_log_bound hT h hscale
   calc
     _ ≤ c*n^r*((T/Real.exp (s*T))*n^s) := mul_le_mul_of_nonneg_left hb (by positivity)
     _ = (c*T/Real.exp (s*T))*(n^r*n^s) := by ring
@@ -2010,17 +2123,18 @@ private theorem primeCount_le_seven_large_log (N : ℕ) (hN : 2 ≤ N) (hlarge :
         norm_num
   have hrat : 0 ≤ n/Real.log n := div_nonneg hn0.le hlog.le
   have h1 : (1/4)*n^(9/10 : ℝ) ≤ (17/56)*(n/Real.log n) := by
-    apply (scaled_tail hn (c := 1/4) (s := 1/10) (by norm_num) (by norm_num)
+    apply (scaled_tail hn (c := 1/4) (s := 1/10) (by norm_num)
       (by norm_num) (by norm_num) hlarge (by norm_num)).trans
     have he : (28 : ℝ) ≤ Real.exp ((1/10)*34) := by
-      convert exp_34_tenths using 2 <;> norm_num
+      rw [show (1/10 : ℝ)*34 = 34/10 by norm_num]
+      exact exp_34_tenths
     have h := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ (1/4)*34) (by norm_num) he
     apply mul_le_mul_of_nonneg_right _ hrat
     norm_num at h ⊢
     exact h
   have h2 : (3/2)*x ≤ (1/100)*(n/Real.log n) := by
     dsimp [x]
-    apply (scaled_tail hn (c := 3/2) (s := 17/20) (by norm_num) (by norm_num)
+    apply (scaled_tail hn (c := 3/2) (s := 17/20) (by norm_num)
       (by norm_num) (by norm_num) hlarge (by norm_num)).trans
     have h := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ (3/2)*34)
       (by norm_num) exp_34_seventeen_twentieths
