@@ -1,8 +1,8 @@
 # A238585 and its four sibling conjectures
 
 The five Lean targets in the [A238585 module](https://google-deepmind.github.io/formal-conjectures/src/FormalConjectures/OEIS/%C2%AB238585%C2%BB/)
-all hold for every applicable index up to 1,000,000 by exact computation.
-The millionth prime is 15,485,863. In this range, the only indices with
+all hold for every applicable index up to 10,000,000 by exact computation.
+The ten-millionth prime is 179,424,673. In this range, the only indices with
 `a(n)=1` are the twelve in the [OEIS entry](https://oeis.org/A238585):
 4, 5, 7, 10, 11, 12, 19, 21, 22, 31, 42, and 44.
 The sequence and the related sum-of-squares question occur in
@@ -46,6 +46,8 @@ diff -u rows-500.tsv small.tsv
 python3 audit-small.py small.tsv
 ./scan 1000000 > replay.tsv
 diff -u scan-1m.tsv replay.tsv
+./scan 10000000 > replay-10m.tsv
+diff -u scan-10m.tsv replay-10m.tsv
 ```
 
 The `complete` row gives the final index, its prime value, and the number
