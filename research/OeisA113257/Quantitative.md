@@ -34,9 +34,11 @@ zero and this full count, which is at most $d^2$.
 
 ## Selberg deduction
 
-The following deduction uses the formal remainder estimate and a classical
-finite weight argument. It gives $P(N)=O(N/\log N)$. The weight
-optimization below is a mathematical proof written out here.
+The deduction uses the remainder estimate and a finite weight argument.
+In Lean, `sieveQuadratic_eq_totient_sum` diagonalizes the main term,
+`primeCount_le_of_selbergMass` verifies the explicit weight choice, and
+`harmonic_le_selbergMass` gives the lower bound on the normalizing sum.
+The resulting finite inequality is `primeCount_le_selbergLevel`.
 
 For an integer $z\ge1$, let $S(N,z)$ count the indices surviving the primes
 at most $z$. Put $Q=\prod_{p\le z} p$ and let $\mathcal D$ consist of the
@@ -79,7 +81,11 @@ only at indices $n\le z$. It follows that
 $$
 P(N)\le z+1+\frac{N}{\log(z+1)}+z^8.
 $$
-Choosing $z=\lfloor N^{1/10}\rfloor$ gives the asserted order of growth.
+Choose $z=\lfloor N^{1/10}\rfloor$ for $N\ge2$. Then
+$\log(z+1)\ge(\log N)/10$ and $z+1+z^8\le3N^{4/5}$.
+The inequality $\log N\le5N^{1/5}$ bounds the error by $15N/\log N$,
+giving $P(N)\le25N/\log N$. The theorems `primeCount_le_log` and
+`primeCount_isBigO_log` check the explicit and asymptotic forms.
 
 The finite optimization uses the usual Selberg square and quadratic-form
 diagonalization. [Koukoulopoulos, The Distribution of Prime Numbers, Chapter 21](https://dms.umontreal.ca/~koukoulo/documents/publications/primes.pdf)

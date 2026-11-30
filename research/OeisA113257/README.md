@@ -28,17 +28,19 @@ index from 3 through 492 is composite. Across indices 3 through 500,
 497 of the 498 terms are confirmed composite. Only index 493 remains.
 
 The segmented search processed all 438,800,186 primes in
-$(3\cdot10^8,10^{10}]$. The prime counts for the four subintervals agree
-with differences from the independent quotient-summation counts in
+$(3\cdot10^8,10^{10}]$. A separate pass for index 493 processed all
+844,953,415 primes in $(10^{10},3\cdot10^{10}]$ and found no divisor.
+The six subinterval totals agree with independent quotient-summation counts in
 `prime-count-endpoints.tsv`. The two factors and the scan totals appear in
 `factor-scan.tsv`.
 
-`primeCount_isBigO_loglog` verifies $P(N)=O(N/\log\log N)$ for the
-number $P(N)$ of prime-valued indices below $N$. For every positive
-squarefree $d$, `squarefree_divisor_count_remainder` proves that the count
-of indices below $N$ with $d\mid a(n)$ differs from $N/d$ by at most
-$d^2$. A mathematical proof using this remainder bound and Selberg weights
-gives $P(N)=O(N/\log N)$ in [Quantitative.md](Quantitative.md).
+In Lean, `squarefree_divisor_count_remainder` proves that for every
+positive squarefree $d$, the count of indices $n<N$ with $d\mid a(n)$
+differs from $N/d$ by at most $d^2$. The Selberg-weight argument then
+gives `primeCount_le_selbergLevel` and, for $N\ge2$,
+$P(N)\le25N/\log N$ in `primeCount_le_log`. The corresponding
+asymptotic theorem is `primeCount_isBigO_log`. See
+[Quantitative.md](Quantitative.md) for the proof in ordinary mathematical notation.
 
 The term at 406 has 1,439,750 bits. Independent construction by summing
 the integer powers in Python gives SHA-256
@@ -90,5 +92,7 @@ c++ -O3 -std=c++17 scan-segmented.cpp -lgmpxx -lgmp -o scan-segmented
 ./scan-segmented 1000000000 4000000000 430 493 498
 ./scan-segmented 4000000000 7000000000 430 493 498
 ./scan-segmented 7000000000 10000000000 430 493 498
-python3 prime-count-check.py 300000000 1000000000 4000000000 7000000000 10000000000
+./scan-segmented 10000000000 20000000000 493
+./scan-segmented 20000000000 30000000000 493
+python3 prime-count-check.py 300000000 1000000000 4000000000 7000000000 10000000000 20000000000 30000000000
 ```
