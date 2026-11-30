@@ -32,6 +32,22 @@ lower-bound witness and the two first-action cases.
 [Lean branch theorem](Five.lean) · [Axiom report](check-five.log) ·
 [Accepted five-state reduction](https://github.com/lefttosolve2/open-math-agents/blob/b00c5476badfd901046b26728efb3844c1e7feb9/reductions/BusyBeaver.BB_5.R1.lean)
 
+## Equivalence with the four incoming chain bounds
+
+Let $N\ge5$. The write-zero upper bound $N$ is equivalent to four
+checks on marked-first halting machines. At each chain length
+$j\in\{1,2,3,4\}$, bound the runtime by $N-j$ for machines whose
+initial state is reached by $j$ successive silent instructions
+from some blank starting state.
+
+The forward proof starts such a machine before its chain. It
+relabels the first two states and reflects the tape if the first
+silent move goes left. This yields a machine beginning with
+<code>0RB</code> and adds exactly $j$ steps to the runtime.
+The reverse proof removes the entire silent chain before the first
+mark and preserves its length in the relabeled machine.
+[Lean equivalence](Chains.lean) · [Axiom report](check-chains-equivalence.log)
+
 ## Exact counts of the blank rows
 
 Fixing <code>0RB</code> leaves four instructions for reading a zero.
@@ -74,6 +90,7 @@ Lean 4.33.1 and the package cache installed. From this directory:
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --root="$work" "$work/FiveCounts.lean"
+    lake env lean --root="$work" "$work/Chains.lean"
 
 The independent counts can be reproduced in the research directory
 with <code>python3 check-five-counts.py</code>.

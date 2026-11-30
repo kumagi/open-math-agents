@@ -112,28 +112,14 @@ def outcomeFrom (table : BlankRows) (q : Fin 5) (steps : ℕ) : ℕ → ℕ
     if h : next.val < 5 then outcomeFrom table ⟨next.val,h⟩ (steps+1) fuel
     else if next.val = 5 then steps else steps+4
 
-private def walkFrom (M : FiveMachine) (q : Fin 5) : ℕ → Option (Fin 5)
-  | 0 => some q
-  | n+1 => (silent M q).bind fun r => walkFrom M r n
-
-private theorem walkFrom_succ (M : FiveMachine) (q : Fin 5) (n : ℕ) :
-    walkFrom M q (n+1) = (walkFrom M q n).bind (silent M) := by
-  induction n generalizing q with
-  | zero => cases he : silent M q <;> simp [walkFrom,he]
-  | succ n ih =>
-    simp only [walkFrom,Option.bind_assoc]
-    congr 1
-    funext r
-    exact ih r
-
 private theorem none_iff_zero {M : FiveMachine} {table : BlankRows}
     (hrows : ∀ q : Fin 5, rows table q=blankKind (M q 0))
     (n : ℕ) (q : Fin 5) {steps : ℕ} (hs : 0<steps) :
-    outcomeFrom table q steps n=0 ↔ (walkFrom M q n).isSome := by
+    outcomeFrom table q steps n=0 ↔ (silentFrom M q n).isSome := by
   induction n generalizing q steps with
-  | zero => simp [walkFrom,outcomeFrom]
+  | zero => simp [silentFrom,outcomeFrom]
   | succ n ih =>
-    unfold outcomeFrom walkFrom
+    rw [outcomeFrom,silentFrom_succ_front]
     by_cases he : (rows table q).val < 5
     · let r : Fin 5 := ⟨(rows table q).val,he⟩
       have hkind : blankKind (M q 0)=silentCode r := (hrows q).symm.trans (Fin.ext rfl)
@@ -154,14 +140,14 @@ theorem table_cycle_nonhalting {M : FiveMachine} {table : BlankRows}
     (h0 : M 0 0=some (some 1,Stmt.write 0 Dir.right))
     (hrows : ∀ q : Fin 5, rows table q=blankKind (M q 0))
     (hcycle : outcomeFrom table 1 1 4=0) : ¬ M.IsHalting := by
-  have hwalk : ∀ n, prefixState M (n+1)=walkFrom M 1 n := by
+  have hwalk : ∀ n, prefixState M (n+1)=silentFrom M 1 n := by
     intro n
     induction n with
     | zero =>
-      simp [prefixState,silent,walkFrom,show (default : Fin 2)=0 from rfl,
+      simp [prefixState,silent,silentFrom,show (default : Fin 2)=0 from rfl,
         show (default : Fin 5)=0 from rfl,h0]
     | succ n ih =>
-      rw [prefixState,ih,walkFrom_succ]
+      rw [prefixState,ih,silentFrom]
   apply not_halting_of_full_blank_walk
   change (prefixState M (4+1)).isSome
   rw [hwalk]

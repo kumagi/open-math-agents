@@ -33,7 +33,7 @@ private theorem blank_preserved (d : Dir) :
       ⟨default,ListBlank.mk [],ListBlank.mk []⟩
     rw [hc]
 
-private theorem step_silent [DecidableEq Γ] {M : Machine Γ Λ} {q r : Λ}
+theorem step_silent [DecidableEq Γ] {M : Machine Γ Λ} {q r : Λ}
     (h : silent M q = some r) : M.step (blankCfg q) = some (blankCfg r) := by
   unfold silent at h
   cases he : M q default with

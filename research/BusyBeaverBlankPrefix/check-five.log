@@ -1,3 +1,4 @@
 'BlankPrefix.five_write_zero_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BlankPrefix.five_write_zero_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BlankPrefix.five_write_zero_47176870' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.five_write_zero_chain' depends on axioms: [propext, Classical.choice, Quot.sound]

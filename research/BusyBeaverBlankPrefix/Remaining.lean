@@ -13,6 +13,57 @@ def relabel (M : Machine Γ Λ) (e : Λ ≃ Λ) : Machine Γ Λ :=
 
 def relabelCfg (e : Λ ≃ Λ) (c : Cfg Γ Λ) : Cfg Γ Λ := ⟨c.q.map e,c.tape⟩
 
+def silentFrom [DecidableEq Γ] (M : Machine Γ Λ) (q : Λ) : ℕ → Option Λ
+  | 0 => some q
+  | n+1 => (silentFrom M q n).bind (silent M)
+
+theorem silentFrom_default [DecidableEq Γ] (M : Machine Γ Λ) (n : ℕ) :
+    silentFrom M default n = prefixState M n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [silentFrom,prefixState,ih]
+
+theorem silent_relabel [DecidableEq Γ] (M : Machine Γ Λ) (e : Λ ≃ Λ) (q : Λ) :
+    silent (relabel M e) (e q) = (silent M q).map e := by
+  simp only [silent,relabel,Equiv.symm_apply_apply]
+  cases he : M q default with
+  | none => rfl
+  | some p =>
+    obtain ⟨z,cmd⟩ := p
+    cases h : z <;> by_cases hs : cmd.symbol=default <;> simp [hs]
+
+theorem silentFrom_relabel [DecidableEq Γ] (M : Machine Γ Λ) (e : Λ ≃ Λ) (q : Λ) (n : ℕ) :
+    silentFrom (relabel M e) (e q) n = (silentFrom M q n).map e := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [silentFrom,silentFrom,ih]
+    cases he : silentFrom M q n with
+    | none => rfl
+    | some r => exact silent_relabel M e r
+
+theorem silentFrom_succ_front [DecidableEq Γ] (M : Machine Γ Λ) (q : Λ) (n : ℕ) :
+    silentFrom M q (n+1) = (silent M q).bind (fun r => silentFrom M r n) := by
+  induction n generalizing q with
+  | zero => cases h : silent M q <;> simp [silentFrom,h]
+  | succ n ih =>
+    have inner (r : Λ) : (silentFrom M r n).bind (silent M)=silentFrom M r (n+1) := rfl
+    rw [silentFrom,ih,Option.bind_assoc]
+    congr 1
+
+theorem multistep_of_silentFrom [DecidableEq Γ] {M : Machine Γ Λ} {q r : Λ} {n : ℕ}
+    (h : silentFrom M q n=some r) : M.multiStep (blankCfg q) n=some (blankCfg r) := by
+  induction n generalizing r with
+  | zero =>
+    have he : q=r := by simpa [silentFrom] using h
+    subst r
+    rfl
+  | succ n ih =>
+    rw [silentFrom] at h
+    obtain ⟨s,hs,ht⟩ := Option.bind_eq_some_iff.mp h
+    rw [Machine.multiStep_succ,ih hs,Option.bind_some]
+    exact step_silent ht
+
 private theorem step_relabel (M : Machine Γ Λ) (e : Λ ≃ Λ) (c : Cfg Γ Λ) :
     (relabel M e).step (relabelCfg e c) = (M.step c).map (relabelCfg e) := by
   rcases c with ⟨q,tape⟩
@@ -36,7 +87,7 @@ theorem trace_relabel (M : Machine Γ Λ) (e : Λ ≃ Λ) (c : Cfg Γ Λ) (n : �
     | none => rfl
     | some s => exact step_relabel M e s
 
-private theorem exact_halt {M : Machine Γ Λ} {s : Cfg Γ Λ}
+theorem exact_halt {M : Machine Γ Λ} {s : Cfg Γ Λ}
     (h : ∃ n, M.multiStep s n = none) :
     ∃ m, (∃ c, M.multiStep s m = some c) ∧ M.multiStep s (m+1) = none := by
   classical
