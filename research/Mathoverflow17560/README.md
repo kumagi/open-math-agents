@@ -41,10 +41,10 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Kernel check through x = 10
+## Kernel check through x = 15
 
 Lean independently verifies the two-base implication for every
-real x ≤ 10. The proof uses an explicit 24-term logarithm series
+real x ≤ 15. The proof uses an explicit 24-term logarithm series
 with a rational tail bound and integer rounding. For positive m,
 its base-two normalization puts the ratio in [1,2], so the odd
 series parameter (u−v)/(u+v) lies in [0,1/3]. Each term is enclosed
@@ -52,7 +52,7 @@ by a rounded-down integer and that integer plus one, after scaling.
 The numerical data supply suggested integer floors. The precision
 and comparison certificates are checked by the kernel.
 
-The checked theorem is `TwoBases.up_to_10`. Independent earlier
+The checked theorem is `TwoBases.up_to_15`. Independent earlier
 work verified the x ≤ 7 case with integer powers in desk note #484393.
 [Problem and prior bound](https://lefttosolve.com/p/Mathoverflow17560.mathoverflow_17560)
 
@@ -62,6 +62,24 @@ its Mathlib cache.
 
 ```sh
 build=$(mktemp -d)
-python3 generate-lean.py 10 "$build"
+python3 generate-lean.py 15 "$build" --module 16
 bash check-kernel.sh /absolute/path/to/formal-conjectures . "$build"
+```
+
+## A primitive counterexample
+
+`Primitive.lean` proves that any counterexample can be chosen with
+positive x such that at least one of 2 ∤ m or 3 ∤ n holds, for m = 2^x
+and n = 3^x. It also rules out m and n both being perfect d-th powers
+for any integer d > 1 in this minimal pair. Either condition would
+allow replacing x by x−1 or x/d while preserving a nonintegral
+exponent and reducing m. The kernel proof chooses a counterexample
+with the smallest m. This extends the common-shift descent in desk
+note #466239.
+[Problem and prior descent](https://lefttosolve.com/p/Mathoverflow17560.mathoverflow_17560)
+
+```sh
+research="$PWD"
+fc=/absolute/path/to/formal-conjectures
+(cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Primitive.lean")
 ```
