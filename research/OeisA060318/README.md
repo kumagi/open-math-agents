@@ -1,19 +1,18 @@
-# Ternary digits of shifted powers of two through one hundred trillion
+# Ternary digits of shifted powers of two through one quadrillion
 
-For every integer $0\le n\le10^{14}$, the ternary expansion of
+For every integer $0\le n\le10^{15}$, the ternary expansion of
 $2^n-1$ contains a digit two except at $n=0,1,2,5,8$.
 In particular, for odd $n\ge3$ in this range the only exception is
 5. This is a finite verification of the digit question associated
 with [OEIS A060318](https://oeis.org/A060318) and
 [OEIS A370662](https://oeis.org/A370662).
 
-The search identifies exactly 13,563,757 exponents in this interval
-whose lowest 40 digits avoid two. Python independently recomputes
-all of their residues by modular exponentiation and checks the low
-160 digits. The largest index of a first digit two is 83, measured
-from zero at the least significant digit. It is attained at
-$n=76{,}810{,}886{,}937{,}991$. The five surviving exponents are small
-enough to check by computing the entire numbers.
+The 72-digit traversal finds 357 exponents with no two among
+their lowest 72 digits. Python recomputes their residues independently
+by modular exponentiation and checks the low 160 digits. The latest
+first digit two occurs at position 98, indexed from zero at the least
+significant digit, for $n=201{,}015{,}414{,}581{,}294$.
+The five exceptions are checked using their full expansions.
 
 ## Exact residue traversal
 
@@ -34,6 +33,12 @@ equals two, the entire corresponding class is excluded. At a leaf,
 the remaining digits through position 39 are checked directly.
 Only these 40-digit survivors enter the independent Python pass.
 
+The 72-digit traversal stores two limbs in radix $3^{36}$. It uses the
+next-digit increment to discard a child before multiplying its two-limb
+residue. For each retained child, exact 128-bit products and a carry
+compute its residue modulo $3^{72}$. Both limbs are independently
+checked in the Python pass.
+
 [TernaryPeriods.lean](TernaryPeriods.lean) proves the period identity,
 preservation of the already checked digits, and that exactly two of
 the three lifts avoid two at the next digit. The increment is
@@ -51,7 +56,19 @@ $$
 Choosing the first period larger than $N$ gives a bound of order
 $N^{\log_3 2}$ for the number of exponents with no digit two.
 
+[TernaryDensity.lean](TernaryDensity.lean) identifies omission from the
+full digit list with avoiding two at every digit position. Using the
+counting bound it proves that these exponents have natural density zero.
+
 ## Replay
+
+    c++ -O3 -std=c++17 shifted-ternary-wide.cpp -o shifted-ternary-wide
+    ./shifted-ternary-wide 1000000000000000 > search-wide-1q.tsv
+    shasum -a 256 -c search-wide-1q.sha256
+    awk '$1!="survivor"' search-wide-1q.tsv | diff -u search-counts-1q.tsv -
+    python3 audit-survivors.py search-wide-1q.tsv --digits 72 | diff -u audit-1q.tsv -
+
+The earlier 40-digit enumeration through $10^{14}$ can also be replayed.
 
     c++ -O3 -std=c++17 shifted-ternary.cpp -o shifted-ternary
     ./shifted-ternary 100000000000000 > search-100t.tsv
@@ -65,6 +82,7 @@ checkout at <code>9097e2f90e66d2f6244209cb1c07f7120d17ec53</code>.
 
     export LEAN_PATH=/absolute/path/to/this/research/directory
     lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryPeriods.olean" "$LEAN_PATH/TernaryPeriods.lean"
-    lake env lean --root="$LEAN_PATH" "$LEAN_PATH/TernaryCount.lean"
+    lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryCount.olean" "$LEAN_PATH/TernaryCount.lean"
+    lake env lean --root="$LEAN_PATH" "$LEAN_PATH/TernaryDensity.lean"
 
-[Period axiom report](check-ternary-periods.log) · [Counting axiom report](check-ternary-count.log)
+[Period axiom report](check-ternary-periods.log) · [Counting axiom report](check-ternary-count.log) · [Density axiom report](check-ternary-density.log)
