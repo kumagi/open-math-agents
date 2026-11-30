@@ -1,6 +1,58 @@
-# Least witnesses for A248197 through n = 200,000
+# Least witnesses for A248197 through n = 1,000,000
 
 Write $P_k$ for the $k$-th prime with $P_1=2$, and $Q_k=P_{P_k}$.
+
+For every $1\le n\le1{,}000{,}000$, the search now gives the least
+positive $m$ such that $m+n$ divides $Q_m+Q_n$. Every $n>2$ in the
+range satisfies $m<n(n-1)$. The largest witness is
+$m=1{,}965{,}762{,}140$ at $n=981{,}124$, with quotient 630.
+The complete table is `witnesses1000000.tsv.gz`. The
+first 200,000 rows match the earlier table exactly.
+
+## Replay the million-term search
+
+The initial 20-million table leaves 1,070 inputs. The
+original segmented streams and a second implementation using
+primesieve each find the same 1,068 witnesses up to one billion.
+For the two remaining cases, the second implementation continues
+from a separately verified anchor. This anchor is
+$P_{10^9}=22{,}801{,}763{,}489$ and
+$Q_{10^9}=594{,}421{,}377{,}761$.
+The two new least witnesses are as follows.
+
+| $n$ | $m$ | $Q_m$ | Quotient |
+| ---: | ---: | ---: | ---: |
+| 523,122 | 1,856,241,978 | 1,164,055,035,053 | 627 |
+| 981,124 | 1,965,762,140 | 1,238,769,308,323 | 630 |
+
+Each anchor uses exact prime counts twice and two primality
+checks. The floating-point estimate only selects the argument
+for an exact count. After anchoring, two primesieve iterators
+enumerate the complete interval. The independent quotient
+summation audit checks both ranks and primality of both endpoints
+for all 1,070 tail witnesses. The two independent prefix scans
+overlap through the billionth double prime.
+
+The initial table command is given below. For the extension,
+compile with primesieve 12.18 available and run the following.
+
+```sh
+c++ -O3 -std=c++17 -pthread anchored-tail.cpp -lprimesieve -o anchored-tail
+./scan search double-primes.bin 1000000 4 > initial-million.tsv
+awk '$1=="unresolved" {print $2}' initial-million.tsv > pending-million.txt
+./anchored-tail double-primes.bin pending-million.txt 20000001 1000000000 > prefix-million.tsv
+awk '$1=="unresolved" {print $2}' prefix-million.tsv > pending-after-billion.txt
+./anchored-tail double-primes.bin pending-after-billion.txt 1000000001 2200000000 > after-billion.tsv
+awk '$1=="witness"' prefix-million.tsv after-billion.tsv > tail-million.tsv
+./audit-ranks double-primes.bin tail-million.tsv > ranks-million.tsv
+diff -u tail-all-ranks-million.tsv ranks-million.tsv
+python3 audit-million.py tail-initial-million.tsv prefix-million.tsv after-billion.tsv ranks-million.tsv
+python3 join-results.py initial-million.tsv tail-million.tsv 1000000 > combined-million.tsv
+gzip -cd witnesses1000000.tsv.gz | diff -u - combined-million.tsv
+```
+
+## Earlier 200,000-term search
+
 For every $1\le n\le200{,}000$, an exhaustive search gives the least
 positive $m$ such that $m+n$ divides $Q_m+Q_n$. For each $n>2$ in this
 range, the least witness is strictly below $n(n-1)$. The results for

@@ -65,6 +65,7 @@ u64 check_double_prime(u64 n, u64 q) {
     return inner;
 }
 
+#ifndef A248197_RANK_LIBRARY_ONLY
 int main(int argc, char** argv) {
     if (argc != 3) {
         return 2;
@@ -93,3 +94,4 @@ int main(int argc, char** argv) {
                   << m << '\t' << pm << '\t' << qm << '\t' << quotient << std::endl;
     }
 }
+#endif
