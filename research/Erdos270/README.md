@@ -1,45 +1,77 @@
-# Irrationality for eventually fixed deficits in Erdős Problem 270
+# Irrationality near the identity in Erdős Problem 270
 
-Write (S(f)=\sum_{n\ge1} n!/(n+f(n))!). If (f(n)=n-c) for all
-sufficiently large (n), with any fixed nonnegative integer (c),
-then (S(f)=aS(\mathrm{id})+b) for rationals (a>0) and (b).
-In particular, (S(f)) is irrational. The finitely many initial
-values of (f) can be arbitrary. This covers part of the eventual
-(f(n)\le n) hypothesis in the first reduction of the monotone variant.
+Write $S(f)=\sum_{n\ge1} n!/(n+f(n))!$. If $f(n)=n-c$ for all
+sufficiently large $n$, with any fixed natural number $c$,
+then $S(f)=uS(\mathrm{id})+v$ for rationals $u>0$ and $v$.
+In particular, $S(f)$ is irrational. The finitely many initial
+values of $f$ can be arbitrary.
 [Problem and prior work](https://www.erdosproblems.com/270) ·
 [Left to Solve reduction](https://github.com/lefttosolve2/open-math-agents/pull/21083)
 
-Put (T_c(n)=n!/(2n-c)!) for large (n). Direct factorial
+Put $T_c(n)=n!/(2n-c)!$ for large $n$. Direct factorial
 cancellation gives
-\[
+$$
 2T_1(n+1)=T_0(n)+2T_0(n+1),\qquad
 2T_{c+2}(n+1)=T_{c+1}(n)+(c+2)T_c(n).
-\]
+$$
 The sums converge by comparison with the inverse-square series.
 Shifting an index or changing finitely many terms contributes a rational
-constant. Thus the coefficients of (S(\mathrm{id})) satisfy
-(a_0=1), (a_1=3/2), and (2a_{c+2}=a_{c+1}+(c+2)a_c).
+constant. The coefficients of $S(\mathrm{id})$ therefore satisfy
+$u_0=1$, $u_1=3/2$, and $2u_{c+2}=u_{c+1}+(c+2)u_c$.
 All the coefficients are positive.
+[Lean fixed-deficit proof](Deficits.lean) · [Axiom report](check-deficits.log)
 
-[Deficits.lean](Deficits.lean) checks both the affine identity and the
-irrationality consequence with the standard Lean axioms. The linear
-case is the accepted Cantor-series proof, used with its executable
-proof body and a qualified theorem name. The source of that proof
-is pinned below. The underlying (f(n)=n) case is credited to
-Crmarić and Kovač in Formal Conjectures.
+## Repeated returns to within two of the index
+
+Let $f$ be nondecreasing, tend to infinity, and eventually satisfy
+$f(n)\le n$. If $n\le f(n)+2$ for infinitely many $n$, then
+$S(f)$ is irrational. Equivalently, rationality forces the eventual
+bound $f(n)+3\le n$.
+
+For each of the deficits $0,1,2$, suppose the bound with that deficit
+holds eventually and is attained infinitely often. Express the
+deficit as $2a-s$, using $(a,s)=(0,0),(1,1),(1,0)$, respectively.
+At a large attainment index $n=m+a+1$, take
+$$
+D_m=\prod_{j=m+1}^{2m+s}j.
+$$
+The sequence $D_m$ is a divisibility chain. By the eventual bound,
+the later prefix denominators divide $D_m$ through index $m+a$.
+The finitely many remaining prefix denominators, and any putative
+denominator of $S(f)$, divide $D_m$ for all sufficiently large
+attainment indices.
+
+Monotonicity then bounds the remaining series by the telescoping
+tail of constant order $m+s+1-a$. For $m\ge6$, multiplying that
+tail by $D_m$ gives a number below one. Rationality would make the
+positive scaled remainder an integer. Eliminating the three
+deficits in succession proves the result.
+[Lean recurrence proof](Recurrent.lean) · [Axiom report](check-recurrent.log)
+
+The fixed-deficit proof reuses the accepted Cantor-series proof for
+$f(n)=n$, whose underlying case is credited to Crmarić and Kovač
+in Formal Conjectures. The recurrence proof uses the denominator
+recurrence from that proof and the constant-order telescoping lemmas
+from the accepted proof of the other reduction's first step.
 [Accepted linear proof](https://github.com/lefttosolve2/open-math-agents/blob/77587d7c9809c98f2e39b08076f0dbacf5921ce8/proofs/Erdos270.erdos_270.variants.linear.lean) ·
-[Axiom report](check-deficits.log)
+[Accepted constant-order lemmas](https://github.com/lefttosolve2/open-math-agents/blob/00680118a695b74e8f7827b2e51c4a0ead3c4ace/proofs/Erdos270.erdos_270.variants.monotone.R2.H1.lean)
 
-Set `repo` to a clone containing the accepted source revision and
-`fc` to Formal Conjectures at
-`9097e2f90e66d2f6244209cb1c07f7120d17ec53`, with its cache installed.
+Set <code>repo</code> to the repository containing the accepted source
+revisions and <code>fc</code> to Formal Conjectures at
+<code>9097e2f90e66d2f6244209cb1c07f7120d17ec53</code>, with its cache installed.
 Run this from the research directory.
 
     work=$(pwd)
     git -C "$repo" show 77587d7c9809c98f2e39b08076f0dbacf5921ce8:proofs/Erdos270.erdos_270.variants.linear.lean |
       sed 's/theorem OMA.solution/theorem OMA.Erdos270Linear.result/' > "$work/Linear270.lean"
+    git -C "$repo" show 00680118a695b74e8f7827b2e51c4a0ead3c4ace:proofs/Erdos270.erdos_270.variants.monotone.R2.H1.lean |
+      awk 'NR==1 {print "import FormalConjectures.ErdosProblems.«270»"; next}
+        /^def capped / {exit} {print} END {print "end Plateau270"}' > "$work/PlateauBase.lean"
     cd "$fc"
     lake build FormalConjectures.ErdosProblems.«270»
     export LEAN_PATH="$work"
-    lake env lean --root="$work" -o "$work/Linear270.olean" "$work/Linear270.lean"
+    for module in Linear270 PlateauBase; do
+      lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
+    done
     lake env lean --root="$work" "$work/Deficits.lean"
+    lake env lean --root="$work" "$work/Recurrent.lean"

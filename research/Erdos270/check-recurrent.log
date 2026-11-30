@@ -1,0 +1,3 @@
+'Erdos270Records.irrational_of_recurrent_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Records.eventual_gap_of_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Records.irrational_of_frequent_near_index' depends on axioms: [propext, Classical.choice, Quot.sound]
