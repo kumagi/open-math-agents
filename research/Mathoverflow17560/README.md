@@ -5,6 +5,19 @@ then x is a nonnegative integer. The full numerical certificate
 excludes 549,755,813,848 non-powers of two among the candidate values
 of 2^x. The 40 powers of two give the integer exponents directly.
 The universal problem remains open.
+
+Lean's <code>TwoBasesClose.closest_cases_excluded</code> independently
+excludes the closest reported candidate from every one of the 1,412
+numerical shards through $x=39$. The proof validates a sixteen-entry
+table of 128-bit integer logarithm brackets and a thirteen-term
+residual expansion. It checks the rows in thirty separate theorem
+modules. The full Lean interval theorem still covers $x\le23$.
+
+To replay the closest-case proof, use the Formal Conjectures checkout
+and tools described below.
+
+    python3 prepare-fast-close-cases.py scan39-combined.tsv fast-close
+    bash check-fast-close-cases.sh /absolute/path/to/formal-conjectures fast-close
 [Original MathOverflow question](https://mathoverflow.net/questions/17560/)
 · [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
 

@@ -1,0 +1,2 @@
+'TwoBasesClose.fast_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBasesClose.close_fast_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
