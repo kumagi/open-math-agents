@@ -78,6 +78,22 @@ verifies each proper divisor by a direct modular sum within its full period.
 python3 construct-block.py 10
 ```
 
+## Every modulus
+
+The affine shift extends to modulus $p^r$, with a nonzero change in
+the last base-$p$ digit. Induction on $r$ gives exactly one phase
+for every residue. Combining the prime powers shows that A113257 is
+eventually periodic and exactly uniform modulo every positive integer.
+[Proof and discrepancy bound](PrimePowers.md)
+
+The proof is written in mathematical notation. Direct modular sums check
+333 instances of the affine shift, 32 complete prime-power phase
+permutations and four complete composite-modulus periods.
+
+```sh
+python3 verify-prime-powers.py
+```
+
 ## Checking
 
 Use the project's pinned `formal-conjectures` commit
