@@ -127,31 +127,34 @@ were rational, Niven's theorem would force this rational cosine into
 $\{-1,-1/2,0,1/2,1\}$. Thus $\alpha$ is irrational.
 *Exponent.lean* checks this argument using Mathlib's Niven theorem.
 
-## Verification scope
+## Lean verification
 
 *EmbeddedKernel.lean* checks the finite-box semigroup argument.
-*EndpointTail.lean* uses it to verify the sharper
-$64/[3(M+3)]$ tail bound on arbitrary finite rectangles. The axiom
-audits for that bound and the irrationality theorem report only
-`propext`, `Classical.choice` and `Quot.sound`. The word
-decomposition and the use of the cone limit theorem are mathematical
-arguments above. The full asymptotic is pending Lean formalization.
-*check-counts.py* compares the two enumerations and checks the tail
-bound at seven cutoffs for every $n≤24$. The 25 exact counts
-also agree with the [OEIS data file](https://oeis.org/A361190/b361190.txt).
+*EndpointTail.lean* verifies the bound with factor $64/[3(M+3)]$
+on arbitrary finite rectangles. *FromDecomposition.lean* proves the
+complete endpoint estimate used by R2 from the exact identity (1).
+
+*WordBlocks.lean* verifies the unique splitting of words at down
+steps and the local legality condition for a block. *PosBridge.lean*
+matches the word coordinates, legality and return condition to the
+registered definition of $a$. It also proves the counts of each
+step type in a closed word. *BlockCounts.lean* verifies the initial
+and final constraints and the binomial count for an intermediate
+block. The axiom audits show only standard axioms. The exact total
+count identity and the cone local limit remain to be connected in
+Lean. The derivation above establishes both mathematically.
+
+*check-counts.py* compares the enumerations and checks the tail
+bound at seven cutoffs for every $n\le24$. The 25 exact counts
+agree with the [OEIS data file](https://oeis.org/A361190/b361190.txt).
 
 Use the Formal Conjectures checkout at
-`9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1 and
+9097e2f90e66d2f6244209cb1c07f7120d17ec53 with Lean 4.33.1 and
 the Mathlib cache.
 
 ```sh
 python3 check-counts.py 24 > replay.tsv
 diff -u checked-counts.tsv replay.tsv
-research="$PWD"
 build=$(mktemp -d)
-fc=/absolute/path/to/formal-conjectures
-(cd "$fc" &&
-  LEAN_PATH="$build" lake env lean --root="$research"     -o "$build/EmbeddedKernel.olean" "$research/EmbeddedKernel.lean" &&
-  LEAN_PATH="$build" lake env lean "$research/EndpointTail.lean" &&
-  lake env lean "$research/Exponent.lean")
+bash check-lean.sh /absolute/path/to/formal-conjectures /absolute/path/to/open-math-agents "$build"
 ```
