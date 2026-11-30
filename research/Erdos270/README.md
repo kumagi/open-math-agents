@@ -121,3 +121,13 @@ The exact arithmetic script includes 19,200 additional terms from
 slope and intercept combinations in this extension.
 [Affine proof](AffineDeficits.md) ·
 [Exact arithmetic check](check-polynomial-remainders.py)
+
+## Arbitrarily late near-index returns
+
+A written proof gives irrationality for monotone orders whose
+deficit is bounded at arbitrarily late indices. It also permits
+a deficit satisfying $c\log(c+2)\le\alpha\log n$ at arbitrarily
+late indices for any fixed $\alpha<1/2$. The proof truncates
+just before a near-index return and uses a constant-order
+bound on the entire remaining infinite tail.
+[Proof](RecurringDeficits.md)
