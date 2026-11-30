@@ -176,9 +176,162 @@ theorem gap_trinomial_irreducible (k r : ℕ) (hk : 2 ≤ k) :
     2^r = 2^r*1 := (Nat.mul_one _).symm
     _ < 2^r*k := Nat.mul_lt_mul_of_pos_left (by omega) (Nat.two_pow_pos _)
 
+section PeriodicBatch
+
+open OMA.S_oeis_a369375
+
+private def fourthOrbit {R : Type*} [Monoid R] (a : R) : ℕ → R
+  | 0 => a
+  | j+1 => fourthOrbit a j ^ 4
+
+private theorem fourthOrbit_add {R : Type*} [Monoid R] (a : R) (r s : ℕ) :
+    fourthOrbit a (r+s) = fourthOrbit (fourthOrbit a r) s := by
+  induction s with
+  | zero => simp [fourthOrbit]
+  | succ s ih => rw [Nat.add_succ, fourthOrbit, fourthOrbit, ih]
+
+private theorem fourthOrbit_mod {R : Type*} [Monoid R] (a : R) {P : ℕ}
+    (hP : fourthOrbit a P = a) (r : ℕ) :
+    fourthOrbit a r = fourthOrbit a (r%P) := by
+  have hmul (q : ℕ) : fourthOrbit a (P*q) = a := by
+    induction q with
+    | zero => simp [fourthOrbit]
+    | succ q ih => rw [Nat.mul_succ, fourthOrbit_add, ih, hP]
+  have hdec : r = P*(r/P)+r%P := by
+    rw [Nat.add_comm, Nat.mod_add_div]
+  conv_lhs => rw [hdec, fourthOrbit_add, hmul]
+
+private theorem fourthOrbit_index {R : Type*} [Monoid R] (a : R) (r : ℕ) :
+    fourthOrbit (a^64) r = a^(2^(6+2*r)) := by
+  induction r with
+  | zero => rfl
+  | succ r ih =>
+    have hExp : 2^(6+2*(r+1)) = (2 : ℕ)^(6+2*r)*4 := by
+      rw [show 6+2*(r+1) = (6+2*r)+2 by omega, pow_add]
+      rfl
+    rw [fourthOrbit, ih, ← pow_mul, hExp]
+
+private theorem periodic_gap_divisor (p P c d r k : ℕ)
+    (hp : p.Coprime 2) (hk : 1 ≤ k) (hc : r%P = c) (hd : k%d = 4)
+    (hP : fourthOrbit ((2 : ZMod p)^64) P = (2 : ZMod p)^64)
+    (horder : (fourthOrbit ((2 : ZMod p)^64) c)^d = 1)
+    (hzero : (fourthOrbit ((2 : ZMod p)^64) c)^4 -
+      fourthOrbit ((2 : ZMod p)^64) c + 2 = 0) :
+    p ∣ D (6+2*r) (2^(6+2*r)*k-1) := by
+  let b := fourthOrbit ((2 : ZMod p)^64) c
+  have hb : (2 : ZMod p)^(2^(6+2*r)) = b := by
+    rw [← fourthOrbit_index, fourthOrbit_mod _ hP, hc]
+  have hpow : b^k = b^4 := by
+    conv_lhs => rw [← Nat.mod_add_div k d]
+    rw [pow_add, pow_mul, horder, one_pow, mul_one, hd]
+  have he := congrArg (fun z : ℤ => (z : ZMod p))
+    (trinomial_eval_eq_double_gap (n := 6+2*r) (k := k) (r := 0) (Nat.zero_le _) hk)
+  simp only [Nat.sub_zero, pow_zero, one_mul, eval_add, eval_sub, eval_pow, eval_X,
+    eval_C, pow_one, Int.cast_add, Int.cast_sub, Int.cast_pow, Int.cast_ofNat,
+    Int.cast_mul, Int.cast_natCast, hb] at he
+  have hz : (2 : ZMod p) * (D (6+2*r) (2^(6+2*r)*k-1) : ZMod p) = 0 := by
+    rw [← he, hpow]
+    exact hzero
+  have hdvd : p ∣ 2 * D (6+2*r) (2^(6+2*r)*k-1) :=
+    (ZMod.natCast_eq_zero_iff _ _).mp (by simpa only [Nat.cast_mul, Nat.cast_ofNat] using hz)
+  exact hp.dvd_of_dvd_mul_left hdvd
+
+private theorem gap_gt_15121 (n k : ℕ) (hn : 5 < n) (hk : 2 ≤ k) :
+    15121 < D n (2^n*k-1) := by
+  have hT : 64 ≤ 2^n := Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hn
+  have hM : 2^n-1+1 ≤ 2^n*k-1 := by
+    have h := Nat.mul_le_mul_left (2^n) hk
+    omega
+  have hA : (2 : ℤ)^14 ≤ 2^(2^n-1) :=
+    pow_le_pow_right₀ (by decide) (by omega)
+  have hB : (2 : ℤ)^(2^n-1+1) ≤ 2^(2^n*k-1) :=
+    pow_le_pow_right₀ (by decide) hM
+  rw [pow_succ] at hB
+  norm_num at hA
+  have hl := neg_le_abs ((2 : ℤ)^(2^n-1)-1-2^(2^n*k-1))
+  have hlt : (15121 : ℤ) < |(2 : ℤ)^(2^n-1)-1-2^(2^n*k-1)| := by omega
+  rw [← Int.natCast_natAbs] at hlt
+  exact_mod_cast hlt
+
+/-- For multipliers congruent to 4 modulo 945, only even index classes 18
+and 30 modulo 36 can have prime gaps. -/
+theorem prime_gap_k_mod945_four {n k : ℕ} (hn : 5 < n) (he : Even n) (hk : 2 ≤ k)
+    (h4 : k % 945 = 4) (hprime : (D n (2^n*k-1)).Prime) :
+    n%36 = 18 ∨ n%36 = 30 := by
+  obtain ⟨r, rfl⟩ : ∃ r, n = 6+2*r := by
+    obtain ⟨t, ht⟩ := he
+    exact ⟨t-3, by omega⟩
+  have hsize := gap_gt_15121 (6+2*r) k hn hk
+  have reduce {d : ℕ} (hd : d ∣ 945) (h4d : 4 < d) : k%d = 4 := by
+    calc
+      _ = k%945%d := (Nat.mod_mod_of_dvd _ hd).symm
+      _ = 4 := by rw [h4, Nat.mod_eq_of_lt h4d]
+  by_contra! hx
+  have hexclude (p : ℕ) (hp : 1 < p) (hle : p ≤ 15121)
+      (h : p ∣ D (6+2*r) (2^(6+2*r)*k-1)) : False :=
+    Nat.not_prime_of_dvd_of_lt h hp (hle.trans_lt hsize) hprime
+  by_cases h2 : r%2 = 1
+  · exact hexclude 41 (by decide) (by decide) (periodic_gap_divisor 41 2 1 5 r k
+      (by decide) (by omega) h2 (reduce (by decide) (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
+  by_cases h3 : r%3 = 2
+  · exact hexclude 127 (by decide) (by decide) (periodic_gap_divisor 127 3 2 7 r k
+      (by decide) (by omega) h3 (reduce (by decide) (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
+  by_cases h6 : r%6 = 4
+  · exact hexclude 181 (by decide) (by decide) (periodic_gap_divisor 181 6 4 45 r k
+      (by decide) (by omega) h6 (reduce (by decide) (by decide))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
+  have hzero : r%6 = 0 := by omega
+  have hmod6 : (r%18)%6 = 0 := by rw [Nat.mod_mod_of_dvd _ (by decide), hzero]
+  have hcases : r%18 = 0 ∨ r%18 = 6 ∨ r%18 = 12 := by omega
+  have h18 : r%18 = 0 := by
+    rcases hcases with h | h | h
+    · exact h
+    · have hnmod : (6+2*r)%36 = 18 := by omega
+      exact (hx.1 hnmod).elim
+    · have hnmod : (6+2*r)%36 = 30 := by omega
+      exact (hx.2 hnmod).elim
+  exact hexclude 15121 (by decide) (by decide) (periodic_gap_divisor 15121 18 0 135 r k
+    (by decide) (by omega) h18 (reduce (by decide) (by decide))
+    (by decide +kernel) (by decide +kernel) (by decide +kernel))
+
+/-- Five fixed primes eliminate all but twelve even index classes modulo 252
+for multipliers congruent to 4 modulo 6615. -/
+theorem prime_gap_k_mod6615_four {n k : ℕ} (hn : 5 < n) (he : Even n) (hk : 2 ≤ k)
+    (h4 : k % 6615 = 4) (hprime : (D n (2^n*k-1)).Prime) :
+    (n%36 = 18 ∨ n%36 = 30) ∧ ((n-6)/2)%42 ≠ 30 := by
+  have h945 : k%945 = 4 := by
+    rw [← Nat.mod_mod_of_dvd k (by decide : 945 ∣ 6615), h4]
+  refine ⟨prime_gap_k_mod945_four hn he hk h945 hprime, ?_⟩
+  intro h
+  obtain ⟨r, rfl⟩ : ∃ r, n = 6+2*r := by
+    obtain ⟨t, ht⟩ := he
+    exact ⟨t-3, by omega⟩
+  have h245 : k%245 = 4 := by
+    rw [← Nat.mod_mod_of_dvd k (by decide : 245 ∣ 6615), h4]
+  have hdvd := periodic_gap_divisor 1471 42 30 245 r k
+    (by decide) (by omega) (by
+      have hstep : (6+2*r-6)/2 = r := by omega
+      simpa only [hstep] using h) h245
+    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  have hsize := gap_gt_15121 (6+2*r) k hn hk
+  exact Nat.not_prime_of_dvd_of_lt hdvd (by decide) (by omega) hprime
+
+/-- Checked count of residual even index classes in one period. -/
+theorem remaining_k_mod6615_classes :
+    ((List.range 126).filter
+      (fun r => ((6+2*r)%36 == 18 || (6+2*r)%36 == 30) && r%42 != 30)) =
+        [6, 12, 24, 42, 48, 60, 66, 78, 84, 96, 102, 120] := by decide +kernel
+
+end PeriodicBatch
+
 end A369375
 
 #print axioms A369375.trinomial_irreducible_int
 #print axioms A369375.trinomial_irreducible_rat
 #print axioms A369375.trinomial_eval_eq_double_gap
 #print axioms A369375.gap_trinomial_irreducible
+#print axioms A369375.prime_gap_k_mod945_four
+#print axioms A369375.prime_gap_k_mod6615_four
+#print axioms A369375.remaining_k_mod6615_classes

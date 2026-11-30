@@ -62,6 +62,41 @@ constant terms would exceed one. Gauss's lemma transfers the result
 to $\mathbb Q$. The compositeness of the specialized integer gaps
 remains open.
 
+## Modular exclusions with a fixed multiplier class
+
+For even $n\ge6$, write $r=(n-6)/2$. If $k\equiv4\pmod{6615}$,
+the following five rules give proper prime divisors. Lean checks
+the period of $2^{2^{6+2r}}$ under repeated fourth powers modulo each
+prime, the exponent reduction in $k$, and each divisibility rule.
+
+| Prime divisor | Condition on $r$ |
+| ---: | --- |
+| 41 | $r\equiv1\pmod2$ |
+| 127 | $r\equiv2\pmod3$ |
+| 181 | $r\equiv4\pmod6$ |
+| 1,471 | $r\equiv30\pmod{42}$ |
+| 15,121 | $r\equiv0\pmod{18}$ |
+
+A prime gap in this multiplier class would require
+$n\equiv18$ or $30\pmod{36}$ and $r\not\equiv30\pmod{42}$.
+These conditions leave 12 of the 126 even index classes modulo 252,
+including when $k=4$ itself. The Lean kernel also checks the list of
+remaining classes.
+
+## Exact composite checks in the initial ranges
+
+For the terms left by the sieve in the following four ranges, GMP
+computes the full base-two Fermat remainder. Each remainder differs
+from one. The output in `fermat-*.tsv` records the full remainder
+reduced modulo 1,000,000,007 and 1,000,000,009.
+
+| $n$ | Range of $k$ | Proper-divisor witnesses | Base-two Fermat witnesses |
+| ---: | ---: | ---: | ---: |
+| 6 | 2–1,200 | 1004 | 195 |
+| 8 | 2–300 | 241 | 58 |
+| 10 | 2–90 | 76 | 13 |
+| 12 | 2–24 | 19 | 4 |
+
 ## Reproduction
 
 From the pinned Formal Conjectures checkout, with the project
@@ -81,4 +116,14 @@ for n in 6 8 10 12; do
   ./sieve "$n" 65000 200000 > "sieve-$n.tsv"
 done
 python3 verify-sieve.py sieve-6.tsv sieve-8.tsv sieve-10.tsv sieve-12.tsv
+```
+
+Pass the sieve output to the full modular exponentiation checker.
+
+```sh
+c++ -O3 -std=c++17 check-sieved.cpp -lgmpxx -lgmp -o check-sieved
+./check-sieved 6 1200 < sieve-6.tsv
+./check-sieved 8 300 < sieve-8.tsv
+./check-sieved 10 90 < sieve-10.tsv
+./check-sieved 12 24 < sieve-12.tsv
 ```
