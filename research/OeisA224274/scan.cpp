@@ -199,7 +199,7 @@ int main(int argc, char** argv) {
     }
     const Word begin = std::stoull(argv[1]);
     const Word end = std::stoull(argv[2]);
-    const Word limit = segmented ? 1'000'000'000 : (lucas_only ? 100'000'000 : 2'000'000);
+    const Word limit = segmented ? 4'294'967'295 : (lucas_only ? 100'000'000 : 2'000'000);
     if (begin < 2 || end < begin || end > limit) {
         return 2;
     }

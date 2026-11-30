@@ -1,24 +1,24 @@
 # Partial exclusions for the converse in A224274
 
-Let $a(n)=inom{4n-1}{n-1}$ for $nge1$. The converse asks whether
-$a(n)equiv1pmod{n^3}$ for an index $nge2$ forces $n$ to be an odd
+Let $a(n)=inom{4n-1}{n-1}$ for $n\ge1$. The converse asks whether
+$a(n)\equiv1\pmod{n^3}$ for an index $n\ge2$ forces $n$ to be an odd
 prime. The [OEIS entry](https://oeis.org/A224274) states the conjecture.
 
 ## Lean results
 
-For every prime $p$, every $ege0$, and every $m>0$,
-`a_prime_power_mul_modEq` proves $a(p^e m)equiv a(m)pmod p$.
+For every prime $p$, every $e\ge0$, and every $m>0$,
+`a_prime_power_mul_modEq` proves $a(p^e m)\equiv a(m)\pmod p$.
 When the upper and lower arguments of the binomial coefficient are
 of the form $p x-1$ and $p y-1$, their last base-$p$ digits are
 both $p-1$. Applying Lucas's theorem repeatedly gives the result.
 In particular, for $e>0$ and $mge2$, a solution at $p^e m$ forces
-$pmid a(m)-1$. A prime $p>a(m)-1$ excludes the index.
+$p\mid a(m)-1$. A prime $p>a(m)-1$ excludes the index.
 
 `a_two_pow_cast` and `not_congruent_two_pow` prove that all positive
-powers of two are excluded. For $n=2^t$ and $1le j<n$, cancel the
+powers of two are excluded. For $n=2^t$ and $1\le j<n$, cancel the
 same power of two from the numerator $4n-j$ and the denominator $j$.
 The reduced denominator is odd and the reduced numerator is its
-negative modulo 8. Thus $a(2^t)equiv-1pmod8$.
+negative modulo 8. Thus $a(2^t)\equiv-1\pmod8$.
 The kernel checks these theorems against the merged sequence definition.
 The related carry exclusion is due to @EuclidesPinheiro in the
 [merged reduction](https://github.com/lefttosolve2/open-math-agents/pull/58501).
@@ -41,14 +41,13 @@ use exact integer arithmetic. The unbounded converse remains open.
 ## Scaling congruences
 
 For $n=pm$, the extra factors in the product for $a(n)/a(m)$ have
-the form $1+3n/j$ with $p
-mid j$. When $j$ and $n-j$ are both in
+the form $1+3n/j$ with $p\nmid j$. When $j$ and $n-j$ are both in
 the product, their two factors multiply to $1+12n^2/(j(n-j))$
 in the ring of residues modulo a power of $p$. The Lean theorem
 `a_prime_scale_modEq_paired` checks this identity and the cancellation
 over all pairs when the midpoint is absent. For odd $p$ it gives
-$a(p^{e+1}m)equiv a(pm)pmod{p^4}$. For $p=2$ it gives
-$a(2^{e+1}m)equiv a(2m)pmod{64}$. In particular, an obstruction at
+$a(p^{e+1}m)\equiv a(pm)\pmod{p^4}$. For $p=2$ it gives
+$a(2^{e+1}m)\equiv a(2m)\pmod{64}$. In particular, an obstruction at
 $a(p)$ modulo $p^4$ excludes all composite powers of an odd prime $p$.
 A separate scaling argument rules out twice a positive power of any prime.
 
@@ -97,6 +96,40 @@ candidate set of the original implementation through 2,000,000.
 The files `billion-candidates.tsv`, `billion-witnesses.tsv`,
 `billion-scan.tsv` and `billion-prime-counts.tsv` record the extension.
 
+## Cubic scaling and bounded cofactors
+
+For every odd prime $p$ and positive integer $m$, the Lean theorem
+`a_odd_prime_scale_modEq_cube` gives $a(pm)\equiv a(m)\pmod{p^3}$.
+For $p\ge5$, the pair corrections modulo $p^3$ are controlled by
+the sum of the inverse squares of the nonzero residues modulo $p$,
+which vanishes. For $p=3$, each pair correction is already
+divisible by $27$. Iterating the congruence gives the necessary
+condition $p^3\mid a(m)-1$ for a counterexample of the form $p^em$
+with $e\ge1$ and $m\ge2$.
+
+The Lean theorem `not_congruent_small_prime_free_cofactor` excludes
+every $p^em$ with $e\ge1$, $2\le m\le12$, $p$ prime and $p\nmid m$.
+For odd $p$ the cubic condition reduces the check to a finite range,
+using $a(m)-1<3000^3$. For $p=2$ it suffices to check the term at $2m$
+modulo $64$ for all $e\ge2$ and directly modulo $(2m)^3$ for $e=1$.
+The finite checks are evaluated by the Lean kernel.
+
+## Extension through 4,294,967,295
+
+The segmented scan excludes all 4,091,687,073 composite indices up to
+$2^{32}-1$. Of the 3,142,534,608 composites above one billion, 3,258
+pass every Lucas check. Each is a prime power and is excluded by
+an exact GMP computation at its prime base and the Lean scaling
+theorems. Together with `prime_pow_candidate_forces_square`, the
+search excludes all composite powers of all primes up to 65,535,
+without placing a bound on the exponent.
+
+The segmented implementation reproduces the dense candidate lists on
+both 2 through 2,000,000 and 2,000,001 through 25,000,000. The
+interval counts agree with the independent prime counts in
+`uint32-prime-counts.tsv`. The remaining records are in
+`uint32-scan.tsv`, `uint32-candidates.tsv` and `uint32-witnesses.tsv`.
+
 ## Reproduction
 
 Use the pinned Formal Conjectures checkout with the Open Math Agents
@@ -142,4 +175,16 @@ for hi in 200000000 300000000 400000000 500000000 600000000 700000000 800000000 
   ./scan "$((hi - 99999999))" "$hi" --segmented-lucas
 done
 ./check-lucas-candidates < billion-candidates.tsv
+```
+
+For the last extension, run the eight inclusive intervals and verify the
+collected candidate rows.
+
+```sh
+before=1000000000
+for hi in 1400000000 1800000000 2200000000 2600000000 3000000000 3400000000 3800000000 4294967295; do
+  ./scan "$((before + 1))" "$hi" --segmented-lucas
+  before=$hi
+done
+./check-lucas-candidates < uint32-candidates.tsv
 ```
