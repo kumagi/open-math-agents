@@ -2154,6 +2154,519 @@ theorem primeCount_le_seven_log (N : ℕ) (hN : 2 ≤ N) :
 
 end ExplicitSeven
 
+section PrimePowerShift
+
+private def ppStep (p r : ℕ) : ℕ := p^r*(p-1)
+
+private def ppTail (p r n : ℕ) : ℕ :=
+  ∑ j ∈ range (ppStep p r), (ppStep p r-j)^(2*(n+j+1)^2)
+
+private theorem refl_sum (n : ℕ) :
+    a n = ∑ j ∈ range n, (n-j)^(2*(j+1)^2) := by
+  unfold a
+  refine sum_bij (fun i _ => n-i) ?_ ?_ ?_ ?_
+  · intro i hi
+    rw [mem_Icc] at hi
+    exact mem_range.mpr (by omega)
+  · intro i hi j hj h
+    rw [mem_Icc] at hi hj
+    omega
+  · intro j hj
+    rw [mem_range] at hj
+    exact ⟨n-j, mem_Icc.mpr (by omega), by omega⟩
+  · intro i hi
+    rw [mem_Icc] at hi
+    rw [← pow_mul, show n-(n-i) = i by omega]
+
+private theorem shift_tail_mod (m n L : ℕ) (hdiv : m ∣ L) :
+    (a (n+L) : ZMod m) = (a n : ZMod m) +
+      ((∑ j ∈ range L, (L-j)^(2*(n+j+1)^2) : ℕ) : ZMod m) := by
+  have hL : (L : ZMod m) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hdiv
+  rw [refl_sum (n+L), sum_range_add, refl_sum n]
+  push_cast
+  congr 1
+  · apply sum_congr rfl
+    intro j hj
+    have hj' := mem_range.mp hj
+    rw [show n+L-j = (n-j)+L by omega, Nat.cast_add, hL, add_zero]
+  · apply sum_congr rfl
+    intro j _
+    rw [Nat.add_sub_add_left]
+
+private theorem pp_shift_tail (p r n : ℕ) :
+    (a (n+ppStep p r) : ZMod (p^r)) =
+      (a n : ZMod (p^r))+(ppTail p r n : ZMod (p^r)) :=
+  shift_tail_mod (p^r) n (ppStep p r) (dvd_mul_right _ _)
+
+private theorem pow_add_square_zero {R : Type*} [CommRing R] (a b : R) (hb : b^2 = 0)
+    (e : ℕ) : (a+b)^(e+1) = a^(e+1)+((e: R)+1)*a^e*b := by
+  induction e with
+  | zero => simp
+  | succ e ih =>
+    rw [pow_succ (a+b), ih, Nat.cast_succ, pow_succ a (e+1), pow_succ a e]
+    linear_combination ((e : R)+1)*a^e*hb
+
+
+private theorem prime_power_exp_congr {p k b e f : ℕ} (hp : p.Prime)
+    (he : k+1 ≤ e) (hf : k+1 ≤ f) (h : e ≡ f [MOD ppStep p k]) :
+    (b : ZMod (p^(k+1)))^e = (b : ZMod (p^(k+1)))^f := by
+  by_cases hdiv : p ∣ b
+  · have hz (j : ℕ) (hj : k+1 ≤ j) : (b : ZMod (p^(k+1)))^j = 0 := by
+      rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+      exact pow_dvd_pow_of_dvd_of_le hdiv hj
+    rw [hz _ he, hz _ hf]
+  · have hunit : Nat.Coprime b (p^(k+1)) :=
+      ((hp.coprime_iff_not_dvd.mpr hdiv).symm).pow_right _
+    have heuler := Nat.ModEq.pow_totient hunit
+    rw [Nat.totient_prime_pow_succ hp] at heuler
+    have hbase : (b : ZMod (p^(k+1)))^(ppStep p k) = 1 := by
+      simpa [ppStep, Nat.cast_pow] using (ZMod.natCast_eq_natCast_iff _ _ _).mpr heuler
+    have hred (j : ℕ) : (b : ZMod (p^(k+1)))^j =
+        (b : ZMod (p^(k+1)))^(j % ppStep p k) := by
+      conv_lhs =>
+        rw [← Nat.mod_add_div j (ppStep p k), pow_add, pow_mul, hbase, one_pow, mul_one]
+    rw [hred e, hred f, h]
+
+private theorem even_group_sum {R : Type*} [CommRing R] (p s : ℕ) (c q : R)
+    (hs : 0 < s) (hquad : q^2 = 0) (hpq : (p : R)*q = 0) :
+    (∑ t ∈ range p, (c-(t : R)*q)^(2*s)) = (p : R)*c^(2*s) := by
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hs.ne'
+  let e := 2*j+1
+  have he : 2*(j+1) = e+1 := by dsimp [e]; omega
+  have hterm (t : ℕ) : (c-(t : R)*q)^(2*(j+1)) =
+      c^(2*(j+1))-((2*(j+1) : ℕ) : R)*c^e*q*(t : R) := by
+    have hb : (-((t : R)*q))^2 = 0 := by
+      rw [neg_sq, mul_pow, hquad, mul_zero]
+    have h := pow_add_square_zero c (-((t : R)*q)) hb e
+    rw [← he] at h
+    rw [sub_eq_add_neg, h]
+    have hcast : (e : R)+1 = ((2*(j+1) : ℕ) : R) := by
+      simpa only [Nat.cast_add, Nat.cast_one] using congrArg (fun n : ℕ => (n : R)) he.symm
+    rw [hcast]
+    ring
+  simp_rw [hterm]
+  rw [sum_sub_distrib, sum_const, card_range, nsmul_eq_mul, ← mul_sum]
+  have hsum : (∑ t ∈ range p, (t : R))*2 = (p : R)*((p-1 : ℕ) : R) := by
+    simpa only [Nat.cast_sum, Nat.cast_mul, Nat.cast_ofNat] using
+      congrArg (fun n : ℕ => (n : R)) (sum_range_id_mul_two p)
+  have hvanish : ((2*(j+1) : ℕ) : R)*c^e*q*(∑ t ∈ range p, (t : R)) = 0 := by
+    calc
+      _ = ((j+1 : ℕ) : R)*c^e*q*((∑ t ∈ range p, (t : R))*2) := by
+        push_cast
+        ring
+      _ = ((j+1 : ℕ) : R)*c^e*((p-1 : ℕ) : R)*((p : R)*q) := by rw [hsum]; ring
+      _ = 0 := by rw [hpq, mul_zero]
+  rw [hvanish, sub_zero]
+
+
+private theorem ppTail_reduce {p k n : ℕ} (hp : p.Prime) (hk : 1 ≤ k) (hn : k+1 ≤ n) :
+    ppTail p (k+1) n ≡ p*ppTail p k n [MOD p^(k+1)] := by
+  let q := ppStep p k
+  let L := ppStep p (k+1)
+  have hL : L = p*q := by dsimp [L, q, ppStep]; rw [pow_succ']; ac_rfl
+  have hpq : (p : ZMod (p^(k+1)))*(q : ZMod (p^(k+1))) = 0 := by
+    rw [← Nat.cast_mul, ← hL]
+    change (L : ZMod (p^(k+1))) = 0
+    exact (ZMod.natCast_eq_zero_iff _ _).mpr (dvd_mul_right _ _)
+  have hquad : (q : ZMod (p^(k+1)))^2 = 0 := by
+    rw [← Nat.cast_pow]
+    change ((q^2 : ℕ) : ZMod (p^(k+1))) = 0
+    apply (ZMod.natCast_eq_zero_iff _ _).mpr
+    change p^(k+1) ∣ (p^k*(p-1))^2
+    rw [mul_pow, ← pow_mul]
+    exact (pow_dvd_pow _ (by omega : k+1 ≤ k*2)).trans (dvd_mul_right _ _)
+  rw [← ZMod.natCast_eq_natCast_iff]
+  unfold ppTail
+  simp only [Nat.cast_mul, Nat.cast_sum, Nat.cast_pow]
+  change (∑ j ∈ range L, ((L-j : ℕ) : ZMod (p^(k+1)))^(2*(n+j+1)^2)) =
+    (p : ZMod (p^(k+1)))*(∑ u ∈ range q, ((q-u : ℕ) : ZMod (p^(k+1)))^(2*(n+u+1)^2))
+  rw [hL, sum_blocks, sum_comm, mul_sum]
+  apply sum_congr rfl
+  intro u hu
+  have hu' := mem_range.mp hu
+  let s := (n+u+1)^2
+  have hs : 0 < s := by dsimp [s]; positivity
+  have term (t : ℕ) (ht : t ∈ range p) :
+      (((p*q-(t*q+u) : ℕ) : ZMod (p^(k+1)))^(2*(n+(t*q+u)+1)^2)) =
+      (((L-u : ℕ) : ZMod (p^(k+1)))-(t : ZMod (p^(k+1)))*(q : ZMod (p^(k+1))))^(2*s) := by
+    have ht' := mem_range.mp ht
+    have htu : t*q+u ≤ p*q := by
+      have hmul := Nat.mul_le_mul_right q (show t+1 ≤ p by omega)
+      rw [Nat.add_mul, Nat.one_mul] at hmul
+      omega
+    have hL' : u ≤ L := by rw [hL]; omega
+    have hm0 : t*q ≡ 0 [MOD q] :=
+      Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left _ _)
+    have heq : n+(t*q+u)+1 ≡ n+u+1 [MOD q] := by
+      simpa only [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm, Nat.add_zero] using
+        hm0.add (Nat.ModEq.refl (n+u+1))
+    have hcong := (Nat.ModEq.refl 2).mul (heq.pow 2)
+    have hpow₁ : k+1 ≤ 2*(n+(t*q+u)+1)^2 := by
+      have he := Nat.le_self_pow (by decide : 2 ≠ 0) (n+(t*q+u)+1)
+      omega
+    have hpow₂ : k+1 ≤ 2*s := by
+      have he := Nat.le_self_pow (by decide : 2 ≠ 0) (n+u+1)
+      dsimp [s]
+      omega
+    change (2*(n+(t*q+u)+1)^2) ≡ 2*s [MOD ppStep p k] at hcong
+    rw [prime_power_exp_congr hp hpow₁ hpow₂ hcong]
+    rw [Nat.cast_sub htu, Nat.cast_sub hL', Nat.cast_add, hL]
+    simp only [Nat.cast_mul]
+    ring
+  have hgroup := (sum_congr rfl term).trans (even_group_sum p s _ _ hs hquad hpq)
+  apply hgroup.trans
+  have hbase : (L-u : ℕ) ≡ q-u [MOD p^k] := by
+    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
+    have hq0 : (q : ZMod (p^k)) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr (dvd_mul_right _ _)
+    have hL0 : (L : ZMod (p^k)) = 0 := by rw [hL, Nat.cast_mul, hq0, mul_zero]
+    have huL : u ≤ L := by
+      rw [hL]
+      exact hu'.le.trans (by simpa using Nat.mul_le_mul_right q (show 1 ≤ p by have := hp.two_le; omega))
+    rw [Nat.cast_sub huL, Nat.cast_sub hu'.le, hq0, hL0]
+  have hcast := (hbase.pow (2*s)).mul_left' p
+  rw [← pow_succ'] at hcast
+  simpa only [Nat.cast_mul, Nat.cast_pow] using (ZMod.natCast_eq_natCast_iff _ _ _).mpr hcast
+
+
+private theorem ppTail_mod {p : ℕ} [Fact p.Prime] (r n : ℕ) (hn : r+1 ≤ n) :
+    ppTail p (r+1) n + p^r*goodExponents p ≡ 0 [MOD p^(r+1)] := by
+  induction r with
+  | zero =>
+    rw [pow_zero, one_mul, Nat.zero_add, pow_one, ← ZMod.natCast_eq_natCast_iff,
+      Nat.cast_add, Nat.cast_zero]
+    have h : (a (n+p*(p-1)) : ZMod p) =
+        (a n : ZMod p)+(ppTail p 1 n : ZMod p) := by
+      unfold ppTail ppStep
+      rw [pow_one]
+      exact shift_tail_mod p n (p*(p-1)) (dvd_mul_right _ _)
+    have hs := shift p n
+    linear_combination hs - h
+  | succ r ih =>
+    have hred := ppTail_reduce (p := p) (k := r+1) (n := n) Fact.out (by omega) hn
+    have hlower := (ih (by omega)).mul_left' p
+    have hlower' :
+        p*(ppTail p (r+1) n + p^r*goodExponents p) ≡ 0 [MOD p^(r+1+1)] := by
+      simpa only [← pow_succ', Nat.mul_zero] using hlower
+    calc
+      _ ≡ p*ppTail p (r+1) n + p^(r+1)*goodExponents p [MOD p^(r+1+1)] :=
+        hred.add_right _
+      _ ≡ p*(ppTail p (r+1) n + p^r*goodExponents p) [MOD p^(r+1+1)] := by
+        rw [Nat.mul_add, pow_succ' p r, Nat.mul_assoc]
+      _ ≡ 0 [MOD p^(r+1+1)] := hlower'
+
+/-- At modulus $p^{r+1}$ a block of length $p^{r+1}(p-1)$ changes the
+sequence by $-p^r C_p$ once the index is at least $r+1$. -/
+theorem prime_power_shift (p : ℕ) [Fact p.Prime] (r n : ℕ) (hn : r+1 ≤ n) :
+    (a (n+p^(r+1)*(p-1)) : ZMod (p^(r+1))) =
+      (a n : ZMod (p^(r+1))) - (p : ZMod (p^(r+1)))^r*(goodExponents p : ZMod (p^(r+1))) := by
+  have h := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (ppTail_mod (p := p) r n hn)
+  simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_zero] at h
+  change (a (n+ppStep p (r+1)) : ZMod (p^(r+1))) = _
+  rw [pp_shift_tail]
+  linear_combination h
+
+
+/-- Iterating the prime-power shift multiplies the change by the number of steps. -/
+theorem prime_power_shift_mul (p : ℕ) [Fact p.Prime] (r n t : ℕ) (hn : r+1 ≤ n) :
+    (a (n+t*(p^(r+1)*(p-1))) : ZMod (p^(r+1))) =
+      (a n : ZMod (p^(r+1))) -
+        (t : ZMod (p^(r+1)))*(p : ZMod (p^(r+1)))^r*(goodExponents p : ZMod (p^(r+1))) := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    let L := p^(r+1)*(p-1)
+    have hh := prime_power_shift p r (n+t*L) (by omega)
+    change (a ((n+t*L)+L) : ZMod (p^(r+1))) = _ at hh
+    change (a (n+(t+1)*L) : ZMod (p^(r+1))) = _
+    rw [Nat.succ_mul, ← Nat.add_assoc, hh, ih, Nat.cast_succ]
+    ring
+
+/-- The residues modulo $p^{r+1}$ repeat after $p$ prime-power shift steps. -/
+theorem prime_power_period (p : ℕ) [Fact p.Prime] (r n t : ℕ) (hn : r+1 ≤ n) :
+    (a (n+t*(p^(r+2)*(p-1))) : ZMod (p^(r+1))) =
+      (a n : ZMod (p^(r+1))) := by
+  rw [show t*(p^(r+2)*(p-1)) = (t*p)*(p^(r+1)*(p-1)) by rw [pow_succ']; ring,
+    prime_power_shift_mul p r n (t*p) hn, Nat.cast_mul]
+  have hz : (p : ZMod (p^(r+1)))^(r+1) = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+  rw [mul_assoc (t : ZMod (p^(r+1))), ← pow_succ', hz, mul_zero, zero_mul, sub_zero]
+
+
+private theorem phase_rank_one {p n b j k : ℕ} [Fact p.Prime] (hb : ¬p ∣ b)
+    (he : (a (n+j*(b*(p*(p-1)))) : ZMod p) = (a (n+k*(b*(p*(p-1)))) : ZMod p)) :
+    j ≡ k [MOD p] := by
+  have hb' : (b : ZMod p) ≠ 0 := by rwa [ne_eq, ZMod.natCast_eq_zero_iff]
+  have hc := goodExponents_ne_zero p
+  rw [← Nat.mul_assoc j b, ← Nat.mul_assoc k b, shift_mul, shift_mul] at he
+  simp only [Nat.cast_mul, mul_assoc] at he
+  have he' := sub_right_inj.mp he
+  exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (mul_right_cancel₀ (mul_ne_zero hb' hc) he')
+
+/-- Equal output residues force the two phase numbers to agree modulo the
+same prime power. The phase step can have any multiplier coprime to the prime. -/
+theorem prime_power_phase_modEq {p : ℕ} [Fact p.Prime] (r n b : ℕ) (hn : r+1 ≤ n)
+    (hb : ¬p ∣ b) (j k : ℕ)
+    (he : (a (n+j*(b*(p*(p-1)))) : ZMod (p^(r+1))) =
+          (a (n+k*(b*(p*(p-1)))) : ZMod (p^(r+1)))) :
+    j ≡ k [MOD p^(r+1)] := by
+  induction r with
+  | zero =>
+    have he' := (ZMod.natCast_eq_natCast_iff _ _ _).mp he
+    rw [Nat.zero_add, pow_one] at he' ⊢
+    exact phase_rank_one hb ((ZMod.natCast_eq_natCast_iff _ _ _).mpr he')
+  | succ r ih =>
+    let step := b*(p*(p-1))
+    have helower : (a (n+j*step) : ZMod (p^(r+1))) = (a (n+k*step) : ZMod (p^(r+1))) := by
+      apply (ZMod.natCast_eq_natCast_iff _ _ _).mpr
+      exact ((ZMod.natCast_eq_natCast_iff _ _ _).mp he).of_dvd (pow_dvd_pow _ (by omega))
+    have hlow := ih (by omega) helower
+    have ordered (lo hi : ℕ) (hle : lo ≤ hi) (hm : lo ≡ hi [MOD p^(r+1)])
+        (hf : (a (n+lo*step) : ZMod (p^(r+1+1))) = (a (n+hi*step) : ZMod (p^(r+1+1)))) :
+        lo ≡ hi [MOD p^(r+1+1)] := by
+      obtain ⟨t, ht⟩ := (Nat.modEq_iff_dvd' hle).mp hm
+      have hihi : hi = lo+p^(r+1)*t := by omega
+      have hpoint : n+hi*step = (n+lo*step)+(t*b)*(p^(r+1+1)*(p-1)) := by
+        rw [hihi, pow_succ' p (r+1)]
+        dsimp [step]
+        ring
+      have hh := prime_power_shift_mul p (r+1) (n+lo*step) (t*b) (by omega)
+      rw [hpoint, hh] at hf
+      have hz : (((t*b : ℕ) : ZMod (p^(r+1+1))))*
+          (p : ZMod (p^(r+1+1)))^(r+1)*(goodExponents p : ZMod (p^(r+1+1))) = 0 := by
+        linear_combination hf
+      have hdiv : p^(r+1+1) ∣ p^(r+1)*(t*b*goodExponents p) := by
+        apply (ZMod.natCast_eq_zero_iff _ _).mp
+        simp only [Nat.cast_mul, Nat.cast_pow] at hz ⊢
+        linear_combination hz
+      have hp : p.Prime := Fact.out
+      have hdiv' : p ∣ t*b*goodExponents p := by
+        rw [pow_succ p (r+1)] at hdiv
+        exact Nat.dvd_of_mul_dvd_mul_left (pow_pos hp.pos _) hdiv
+      have hc : ¬p ∣ goodExponents p := by
+        rw [← ZMod.natCast_eq_zero_iff]
+        exact goodExponents_ne_zero p
+      have ht' : p ∣ t :=
+        (hp.dvd_mul.mp ((hp.dvd_mul.mp hdiv').resolve_right hc)).resolve_right hb
+      apply (Nat.modEq_iff_dvd' hle).mpr
+      rw [ht, pow_succ p (r+1)]
+      exact Nat.mul_dvd_mul_left _ ht'
+    rcases le_total j k with hjk | hkj
+    · exact ordered j k hjk hlow he
+    · exact (ordered k j hkj hlow.symm he.symm).symm
+
+/-- A prime-power phase sweep attains each residue exactly once. -/
+theorem unique_prime_power_phase {p : ℕ} [Fact p.Prime] (r n b : ℕ) (hn : r+1 ≤ n)
+    (hb : ¬p ∣ b) (v : ZMod (p^(r+1))) :
+    ∃! j : Fin (p^(r+1)), (a (n+j.val*(b*(p*(p-1)))) : ZMod (p^(r+1))) = v := by
+  have hp : p.Prime := Fact.out
+  let : NeZero (p^(r+1)) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let f (j : Fin (p^(r+1))) : ZMod (p^(r+1)) := a (n+j.val*(b*(p*(p-1))))
+  have inj : Function.Injective f := by
+    intro j k h
+    apply Fin.ext
+    have hm := prime_power_phase_modEq r n b hn hb j.val k.val h
+    simpa only [Nat.ModEq, Nat.mod_eq_of_lt j.isLt, Nat.mod_eq_of_lt k.isLt] using hm
+  let e := ZMod.finEquiv (p^(r+1))
+  have surj := Finite.surjective_of_injective (e.symm.injective.comp inj)
+  obtain ⟨j, hj⟩ := surj (e.symm v)
+  have hj' : f j = v := e.symm.injective hj
+  exact ⟨j, hj', fun k hk => inj (hk.trans hj'.symm)⟩
+
+end PrimePowerShift
+
+section PrimePowerPatterns
+
+open scoped Classical
+
+/-- A shared period of simultaneous prime-power conditions. The condition
+at p uses modulus p^(order p + 1). -/
+def powerPeriod (s : Finset ℕ) (order : ℕ → ℕ) : ℕ :=
+  ∏ p ∈ s, p^(order p+2)*(p-1)
+
+/-- Each modulus has its own prescribed residue and shift of the index. -/
+def powerMatches (s : Finset ℕ) (order offset target : ℕ → ℕ) (n : ℕ) : Prop :=
+  ∀ p ∈ s, (a (n+offset p) : ZMod (p^(order p+1))) = target p
+
+/-- Count matching starts in the half-open interval from n to n+length. -/
+noncomputable def powerCount (s : Finset ℕ) (order offset target : ℕ → ℕ)
+    (n length : ℕ) : ℕ :=
+  ((range length).filter (fun j => powerMatches s order offset target (n+j))).card
+
+private theorem powerMatches_periodic (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (order offset target : ℕ → ℕ) (n d : ℕ) (hn : ∀ p ∈ s, order p+1 ≤ n)
+    (hd : powerPeriod s order ∣ d) :
+    powerMatches s order offset target (n+d) ↔ powerMatches s order offset target n := by
+  unfold powerMatches
+  apply forall₂_congr
+  intro p hp
+  let : Fact p.Prime := ⟨hs p hp⟩
+  obtain ⟨j, rfl⟩ := (dvd_prod_of_mem (fun q : ℕ => q^(order q+2)*(q-1)) hp).trans hd
+  have he : n+(p^(order p+2)*(p-1))*j+offset p =
+      (n+offset p)+j*(p^(order p+2)*(p-1)) := by ac_rfl
+  rw [he, prime_power_period p (order p) (n+offset p) j (by have h := hn p hp; omega)]
+
+private theorem powerCount_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (order offset target : ℕ → ℕ) (n k : ℕ) (hn : ∀ p ∈ s, order p+1 ≤ n) :
+    powerCount s order offset target n (k*powerPeriod s order) =
+      k*powerCount s order offset target n (powerPeriod s order) := by
+  unfold powerCount
+  simp only [card_filter]
+  rw [sum_blocks]
+  calc
+    _ = ∑ _i ∈ range k, ∑ j ∈ range (powerPeriod s order),
+          if powerMatches s order offset target (n+j) then 1 else 0 := by
+      apply sum_congr rfl
+      intro i _
+      apply sum_congr rfl
+      intro j _
+      rw [show n+(i*powerPeriod s order+j) = (n+j)+i*powerPeriod s order by ac_rfl,
+        powerMatches_periodic s hs order offset target (n+j) _
+          (fun p hp => (hn p hp).trans (Nat.le_add_right _ _)) (dvd_mul_left _ _)]
+    _ = _ := by simp
+
+private theorem count_power_phases {p : ℕ} [Fact p.Prime] (r n b : ℕ)
+    (hn : r+1 ≤ n) (hb : ¬ p ∣ b) (v : ZMod (p^(r+1))) :
+    (∑ j ∈ range (p^(r+1)), if
+      (a (n+j*(b*(p*(p-1)))) : ZMod (p^(r+1))) = v then (1 : ℕ) else 0) = 1 := by
+  let hit (j : ℕ) := (a (n+j*(b*(p*(p-1)))) : ZMod (p^(r+1))) = v
+  obtain ⟨j, hj, hu⟩ := unique_prime_power_phase r n b hn hb v
+  have HH : (range (p^(r+1))).filter hit = {j.val} := by
+    ext i
+    simp only [mem_filter, mem_range, mem_singleton]
+    exact ⟨fun ⟨hi, hv⟩ => congrArg Fin.val (hu ⟨i, hi⟩ hv),
+      fun h => h ▸ ⟨j.isLt, hj⟩⟩
+  change (∑ j ∈ range (p^(r+1)), if hit j then 1 else 0) = 1
+  rw [← card_filter, HH, card_singleton]
+
+/-- Every tuple of prime-power residues occurs the same number of times in a
+full product period. Each prime power can be checked at its own offset. -/
+theorem power_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (order offset target : ℕ → ℕ) (n : ℕ) (hn : ∀ p ∈ s, order p+1 ≤ n) :
+    powerCount s order offset target n (powerPeriod s order) =
+      ∏ p ∈ s, p*(p-1) := by
+  induction s using Finset.induction_on_max with
+  | empty =>
+    simp [powerCount, powerPeriod, powerMatches]
+  | insert p s hl ih =>
+    have hpn : p ∉ s := fun hp => (Nat.lt_irrefl p) (hl p hp)
+    have hp : p.Prime := hs p (mem_insert_self ..)
+    have hs' (q : ℕ) (hq : q ∈ s) : q.Prime := hs q (mem_insert_of_mem hq)
+    have hn' (q : ℕ) (hq : q ∈ s) : order q+1 ≤ n := hn q (mem_insert_of_mem hq)
+    have hnp := hn p (mem_insert_self ..)
+    let : Fact p.Prime := ⟨hp⟩
+    let P := powerPeriod s order
+    let r := order p
+    let L := p*(p-1)
+    let D := P*L
+    have hP : ¬p ∣ P := by
+      intro hd
+      obtain ⟨q, hq, hdq⟩ := (hp.prime.dvd_finsetProd_iff _).mp hd
+      have hql := hl q hq
+      have hqpos := (hs' q hq).pos
+      have hq2 := (hs' q hq).two_le
+      rcases hp.dvd_mul.mp hdq with h | h
+      · exact (Nat.not_dvd_of_pos_of_lt hqpos hql) (hp.dvd_of_dvd_pow h)
+      · exact (Nat.not_dvd_of_pos_of_lt (by omega) (by omega : q-1 < p)) h
+    have hD : P ∣ D := dvd_mul_right _ _
+    have hperiod : powerPeriod (insert p s) order = p^(r+1)*D := by
+      rw [powerPeriod, prod_insert hpn]
+      change (p^(r+2)*(p-1))*P = p^(r+1)*(P*(p*(p-1)))
+      rw [pow_succ p (r+1)]
+      ac_rfl
+    have hcount : powerCount (insert p s) order offset target n (p^(r+1)*D) =
+        powerCount s order offset target n D := by
+      unfold powerCount
+      rw [card_filter, sum_blocks, sum_comm, card_filter]
+      apply sum_congr rfl
+      intro j hj
+      have hhit (i : ℕ) : powerMatches (insert p s) order offset target (n+(i*D+j)) ↔
+          (a ((n+j+offset p)+i*D) : ZMod (p^(r+1))) = target p ∧
+            powerMatches s order offset target (n+j) := by
+        simp only [powerMatches, forall_mem_insert]
+        rw [show n+(i*D+j)+offset p = (n+j+offset p)+i*D by ac_rfl]
+        apply and_congr_right
+        intro _
+        change powerMatches s order offset target (n+(i*D+j)) ↔ powerMatches s order offset target (n+j)
+        rw [show n+(i*D+j) = (n+j)+i*D by ac_rfl]
+        exact powerMatches_periodic s hs' order offset target (n+j) _
+          (fun q hq => (hn' q hq).trans (Nat.le_add_right _ _)) (hD.trans (dvd_mul_left _ _))
+      simp only [hhit]
+      by_cases h : powerMatches s order offset target (n+j)
+      · simp only [h, and_true, if_true]
+        exact count_power_phases r (n+j+offset p) P (by dsimp [r]; omega) hP (target p)
+      · simp [h]
+    rw [hperiod, hcount, show D = L*P by exact Nat.mul_comm ..,
+      powerCount_mul s hs' order offset target n L hn', ih hs' hn', prod_insert hpn]
+
+
+private theorem modEq_prime_tuple (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (order : ℕ → ℕ) (x y : ℕ) :
+    x ≡ y [MOD ∏ p ∈ s, p^(order p+1)] ↔ ∀ p ∈ s, x ≡ y [MOD p^(order p+1)] := by
+  induction s using Finset.induction_on with
+  | empty => simp [Nat.modEq_one]
+  | insert p s hpn ih =>
+    have hp := hs p (mem_insert_self ..)
+    have hs' (q : ℕ) (hq : q ∈ s) := hs q (mem_insert_of_mem hq)
+    have hco : Nat.Coprime (p^(order p+1)) (∏ q ∈ s, q^(order q+1)) := by
+      apply Nat.Coprime.prod_right
+      intro q hq
+      have hn : p ≠ q := fun he => hpn (he ▸ hq)
+      exact (((Nat.coprime_primes hp (hs' q hq)).mpr hn).pow_left _).pow_right _
+    rw [prod_insert hpn, ← Nat.modEq_and_modEq_iff_modEq_mul hco, ih hs', forall_mem_insert]
+
+/-- A period for the ordinary residues modulo d after all prime-power
+conditions have reached their stable range. -/
+def modulusPeriod (d : ℕ) : ℕ :=
+  powerPeriod d.primeFactors (fun p => d.factorization p-1)
+
+private theorem order_add_one_of_mem {d p : ℕ} (hd : d ≠ 0) (hp : p ∈ d.primeFactors) :
+    d.factorization p-1+1 = d.factorization p := by
+  have hh := (Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hd
+    (Nat.dvd_of_mem_primeFactors hp)
+  omega
+
+/-- Each residue of every positive modulus has the same count over a complete
+period once the starting index is at least every prime-power exponent. -/
+theorem modulus_count (d v n : ℕ) (hd : d ≠ 0)
+    (hn : ∀ p ∈ d.primeFactors, d.factorization p ≤ n) :
+    ((range (modulusPeriod d)).filter (fun j => a (n+j) ≡ v [MOD d])).card =
+      ∏ p ∈ d.primeFactors, p*(p-1) := by
+  let order (p : ℕ) := d.factorization p-1
+  have hs (p : ℕ) (hp : p ∈ d.primeFactors) := Nat.prime_of_mem_primeFactors hp
+  have hs' (p : ℕ) (hp : p ∈ d.primeFactors) : order p+1 ≤ n := by
+    simpa only [order, order_add_one_of_mem hd hp] using hn p hp
+  have hprod : (∏ p ∈ d.primeFactors, p^(order p+1)) = d := by
+    calc
+      _ = ∏ p ∈ d.primeFactors, p^d.factorization p := by
+        apply prod_congr rfl
+        intro p hp
+        rw [show order p+1 = d.factorization p from order_add_one_of_mem hd hp]
+      _ = d := (Nat.prod_primeFactors_pow_factorization hd).symm
+  have he (j : ℕ) : powerMatches d.primeFactors order (fun _ => 0) (fun _ => v) (n+j) ↔
+      a (n+j) ≡ v [MOD d] := by
+    have hh := modEq_prime_tuple d.primeFactors hs order (a (n+j)) v
+    rw [hprod] at hh
+    simpa only [powerMatches, Nat.add_zero, ZMod.natCast_eq_natCast_iff] using hh.symm
+  simpa only [powerCount, modulusPeriod, he, order] using
+    power_count d.primeFactors hs order (fun _ => 0) (fun _ => v) n hs'
+
+/-- The period length is the modulus times the common count of any residue. -/
+theorem modulusPeriod_eq (d : ℕ) (hd : d ≠ 0) :
+    modulusPeriod d = d*(∏ p ∈ d.primeFactors, p*(p-1)) := by
+  calc
+    modulusPeriod d =
+        (∏ p ∈ d.primeFactors, p^d.factorization p)*(∏ p ∈ d.primeFactors, p*(p-1)) := by
+      unfold modulusPeriod powerPeriod
+      rw [← prod_mul_distrib]
+      apply prod_congr rfl
+      intro p hp
+      have e := order_add_one_of_mem hd hp
+      rw [show d.factorization p-1+2 = d.factorization p+1 by omega, pow_succ, Nat.mul_assoc]
+    _ = _ := congrArg (fun t : ℕ => t*(∏ p ∈ d.primeFactors, p*(p-1)))
+      (Nat.prod_primeFactors_pow_factorization hd).symm
+
+end PrimePowerPatterns
+
+
 
 
 /- Kernel-checked divisor witnesses for A113257. -/
@@ -2706,3 +3219,9 @@ end A113257Sieve
 #print axioms A113257Sieve.primeCount_le_nine_log
 
 #print axioms A113257Sieve.primeCount_le_seven_log
+
+#print axioms A113257Sieve.prime_power_shift
+#print axioms A113257Sieve.unique_prime_power_phase
+#print axioms A113257Sieve.power_count
+#print axioms A113257Sieve.modulus_count
+#print axioms A113257Sieve.modulusPeriod_eq

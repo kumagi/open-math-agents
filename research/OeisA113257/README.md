@@ -86,7 +86,12 @@ for every residue. Combining the prime powers shows that A113257 is
 eventually periodic and exactly uniform modulo every positive integer.
 [Proof and discrepancy bound](PrimePowers.md)
 
-The proof is written in mathematical notation. Direct modular sums check
+Lean checks the shift in prime_power_shift and its phase permutation in
+unique_prime_power_phase. The theorem power_count gives the joint count
+with separate offsets for each prime power, and modulus_count proves
+exact uniformity for any positive modulus. The theorem modulusPeriod_eq
+expresses the period length as the modulus times the common count.
+Direct modular sums check
 333 instances of the affine shift, 32 complete prime-power phase
 permutations and four complete composite-modulus periods.
 

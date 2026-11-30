@@ -17,7 +17,7 @@ uniform modulo every positive integer. [Sequence definition](https://oeis.org/A1
 
 ## Prime-power shift
 
-Reindex by the distance from the end:
+Reindexing by the distance from the end gives
 $a(n)=\sum_{\ell=1}^n(n-\ell+1)^{2\ell^2}$.
 The first $n$ summands of $a(n+L_r)$ have the same exponents and bases
 congruent to the corresponding summands of $a(n)$ modulo $p^r$. Thus the
