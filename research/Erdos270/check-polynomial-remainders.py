@@ -29,23 +29,33 @@ def divide_linear(coefficients, root):
     return quotient, carry
 
 
-def denominator(n):
-    return factorial(2 * n) // factorial(n)
+def denominator(n, slope, offset):
+    return factorial((slope + 1) * n + offset) // factorial(n)
 
 
-def check(n, j, deficit, bound):
-    first = 2 * j - deficit + 1
-    top = set(range(first, 2 * j + 1))
-    bottom = set(range(1, 2 * j, 2))
+def check(n, j, deficit, bound, slope=1, offset=0):
+    step = slope + 1
+    upper = step * j + offset
+    first = upper - deficit + 1
+    top = set(range(first, upper + 1))
+    bottom = {
+        step * r + digit
+        for r in range(j)
+        for digit in range(offset + 1, offset + step + 1)
+        if digit != step
+    }
+    assert len(bottom) == slope * j
     coefficients = [1]
-    for offset in sorted(top - bottom):
-        coefficients = multiply_linear(coefficients, offset - first)
-    roots = [first - offset for offset in sorted(bottom - top)]
-    assert all(0 <= root <= 2 * bound for root in roots)
-    y = 2 * n + first
+    for shift in sorted(top - bottom):
+        coefficients = multiply_linear(coefficients, shift - first)
+    roots = [first - shift for shift in sorted(bottom - top)]
+    assert all(0 <= root <= step * bound + offset for root in roots)
+    y = step * n + first
     remaining = [y - root for root in roots]
 
-    scaled = 2**j * denominator(n) * Fraction(factorial(n + j), factorial(2 * (n + j) - deficit))
+    scaled = step**j * denominator(n, slope, offset) * Fraction(
+        factorial(n + j), factorial(step * (n + j) + offset - deficit)
+    )
     assert scaled == Fraction(polynomial_value(coefficients, y), prod(remaining))
     error = Fraction(0)
     for i, root in enumerate(roots):
@@ -53,7 +63,11 @@ def check(n, j, deficit, bound):
         assert remainder >= 0 and all(coefficient >= 0 for coefficient in coefficients)
         error += Fraction(remainder, prod(remaining[i:]))
     assert error == scaled - polynomial_value(coefficients, y)
-    assert 0 <= error <= Fraction(bound * (5 * bound + 2) ** bound, 2 * n + 1)
+    evaluation_base = 2 * (step * bound + offset) + 2
+    error_bound = Fraction(
+        slope * bound * (evaluation_base + bound) ** bound, step * n + 1
+    )
+    assert 0 <= error <= error_bound
 
 
 def main():
@@ -64,7 +78,18 @@ def main():
                 for deficit in range(bound + 1):
                     check(n, j, deficit, bound)
                     terms += 1
-    print(f"{terms} exact terms checked")
+    print(f"{terms} exact terms checked for slope one and zero intercept")
+
+    terms = 0
+    for slope in range(1, 6):
+        for offset in range(slope + 1):
+            for bound in range(1, 9):
+                for n in (bound + 2, 2 * bound + 10, 93, 211):
+                    for j in range(1, bound + 1):
+                        for deficit in range(bound + 1):
+                            check(n, j, deficit, bound, slope, offset)
+                            terms += 1
+    print(f"{terms} exact terms checked across all tested slopes and intercepts")
 
 
 if __name__ == "__main__":

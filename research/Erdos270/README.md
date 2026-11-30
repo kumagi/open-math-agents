@@ -99,3 +99,14 @@ is covered by the written proof.
 [Lean axiom report](check-bounded-gap.log) ·
 [Polynomial division](PositiveDivision.lean) ·
 [Offset approximation](OffsetRatios.lean)
+
+## Other positive integer slopes
+
+The written argument also applies below $an+b$ for a fixed positive
+integer $a$ and integer $b\le a$. With eventual nonnegative deficit
+$c_n=an+b-f(n)$, the sufficient growth bound is again
+$c_n\log(c_n+2)\le\alpha\log n$ with $0<\alpha<1$.
+The exact arithmetic script includes 19,200 additional terms from
+slope and intercept combinations in this extension.
+[Affine proof](AffineDeficits.md) ·
+[Exact arithmetic check](check-polynomial-remainders.py)
