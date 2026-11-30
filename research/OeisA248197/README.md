@@ -1,7 +1,38 @@
-# Least witnesses for A248197 through n = 5,000,000
+# Least witnesses for A248197 through n = 6,000,000
 
 Write $P_k$ for the $k$-th prime with $P_1=2$, and $Q_k=P_{P_k}$.
 A witness at $n$ is a positive $m$ for which $m+n$ divides $Q_m+Q_n$.
+
+The six compressed tables cover every $1\le n\le6{,}000{,}000$ with
+its exact least witness, and every $n>2$ satisfies $m<n(n-1)$.
+In the sixth million the largest witness is $m=7{,}822{,}588{,}340$
+at $n=5{,}148{,}061$. The respective double primes are
+$Q_m=5{,}524{,}584{,}591{,}947$ and $Q_n=1{,}797{,}307{,}159$,
+with quotient 706. The record for the entire table remains
+$m=18{,}630{,}745{,}944$ at $n=3{,}977{,}668$.
+
+The sixth-million pass leaves 58,693 indices after testing the first
+20 million values of $m$. The anchored search resolves all of them,
+and its final block ends at $m=7{,}822{,}589{,}184$. The independent
+quotient-summation implementation verifies primality and both ranks
+at each of the 58,693 witness endpoints and at both boundaries of
+the anchored search.
+
+## Replay the sixth million terms
+
+    ./scan search double-primes.bin 6000000 4 --from 5000001 > initial-sixth.tsv
+    awk '$1=="unresolved"{print $2}' initial-sixth.tsv > pending-sixth.txt
+    ./anchored-tail double-primes.bin pending-sixth.txt 20000001 12000000000 > tail-sixth.tsv
+    diff -u tail-sixth-million.tsv tail-sixth.tsv
+    awk '$1=="witness"' tail-sixth.tsv > sixth-resolved.tsv
+    ./audit-ranks double-primes.bin sixth-resolved.tsv | sort -n > ranks-sixth.tsv
+    diff -u tail-ranks-sixth-million.tsv ranks-sixth.tsv
+    python3 audit-extension.py sixth-resolved.tsv ranks-sixth.tsv
+    python3 join-results.py initial-sixth.tsv sixth-resolved.tsv 6000000 --from 5000001 > witnesses-sixth.tsv
+    gzip -cd witnesses5000001-6000000.tsv.gz | diff -u - witnesses-sixth.tsv
+    ./audit-endpoints < sixth-endpoints.tsv | diff -u sixth-endpoints.tsv -
+
+## Through five million
 
 Every $1\le n\le5{,}000{,}000$ now has an exact least witness, and
 every $n>2$ in this range satisfies $m<n(n-1)$. The five archives
