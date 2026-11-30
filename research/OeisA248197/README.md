@@ -49,6 +49,19 @@ block size uses the remainder at the left endpoint to choose the
 next length. The verifier checks every quotient interval and the
 contiguity of the logs. The search stops at the first witness.
 
+Lean checks the strict quotient-bound inequalities in all 11,441
+excluded blocks from the eight single-index reports. These blocks
+cover 11,142,712,636 positions. For each block, the theorem
+<code>A248197Skip.skipped_block_sound</code> proves exclusion from
+monotonicity of the double primes and the recorded endpoint values.
+The prime-rank calculations supply the endpoint values. Lean
+separately verifies the first 200 sequence terms as described below.
+
+Run these commands from a checkout of this research directory.
+
+    python3 prepare-skip-lean.py skip-lean single-{7-8,8-9,9-10,10-11,11-13,13-15,15-18,18-21}b.tsv
+    bash check-skip-lean.sh /absolute/path/to/formal-conjectures skip-lean
+
 ## Through three million
 
 Every $1\le n\le3{,}000{,}000$ has an exact least witness and every
