@@ -96,6 +96,50 @@ checks disjointness from the entirely blank-cycle class.
 [Soundness proof](DirectedCounts.lean) · [Axiom report](check-directed-counts.log) ·
 [Lean count](lean-directed.tsv) · [Independent count](directed-counts.tsv)
 
+## Blank-read trajectories with reversals
+
+Follow the blank-read instructions while recording the head's
+position and which steps write ones. Stop if the walk halts or
+repeats a state. A repeated state gives a preperiod of length
+$\mu$, a period of length $p$, and a signed head displacement
+$D$ over the period. The phase positions in successive copies of
+the period are $x_{\mu+r}+kD$ for $0\le r<p$ and $k\ge0$.
+
+A run that never revisits a previous write of one uses the blank
+rows throughout. Lean proves this assertion in the machine's
+tape semantics. It also reduces the revisit condition to three
+checks once the position and symbol formulas of the period are
+given. Compare each preperiod mark with later preperiod positions
+directly. For a preperiod mark and a phase of the period, test the
+equation $x_i=x_{\mu+r}+kD$ with $k\ge0$. For a mark in the period,
+test it against each phase after translating its own copy to copy
+zero. The shift must be positive if the target phase is at or
+before the source phase.
+[Blank-read soundness](BlankReads.lean) ·
+[Periodic criterion](PeriodicReads.lean) ·
+[Axiom report](check-periodic-reads.log)
+
+The arithmetic test counts 186,718 blank tables, including all
+180,034 from the previous two tests. There are 6,684 new tables,
+with 3,141, 2,763, 702, and 78 according to the number of preceding
+silent steps. The full test certifies 1,823,417,968,750 named
+machines when the read-one rows are filled. These concrete
+enumerations run in Python.
+
+The second program simulates up to 25 steps and gives the same
+total. There are at most five steps before the first repeated
+state. Any two positions in that preperiod and one period are at
+distance at most four, since their indices lie in $0,\dots,4$
+and each move has length one. If $D\ne0$, a possible collision has
+a shift of at most four. If $D=0$, any possible collision already
+has a witness with shift zero or one. Thus some collision is seen
+at an index at most $4+4\cdot5=24$ whenever any collision exists.
+An instruction that halts on the blank walk is encountered before
+the first repeated state.
+[Periodic count](periodic-reads.tsv) ·
+[Arithmetic enumeration](check-periodic-reads.py) ·
+[Direct simulation](check-blank-horizon.py)
+
 ## Replay
 
 Use Formal Conjectures at commit
@@ -106,7 +150,7 @@ Lean 4.33.1 and the package cache installed. From this directory:
     cd "$fc"
     lake build FormalConjectures.Wikipedia.BusyBeaver
     export LEAN_PATH="$work"
-    for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts; do
+    for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts BlankReads PeriodicReads; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --run "$work/run-directed.lean"
@@ -117,3 +161,6 @@ with <code>python3 check-five-counts.py</code>.
 
 Run <code>python3 check-five-counts.py --directed</code> for the
 independent directed-walk count.
+
+Run <code>python3 check-periodic-reads.py</code> and
+<code>python3 check-blank-horizon.py</code> for the two periodic counts.
