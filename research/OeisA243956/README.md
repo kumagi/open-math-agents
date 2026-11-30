@@ -1,7 +1,7 @@
-# Sums of two twin-prime indices through 50,000,000
+# Sums of two twin-prime indices through one billion
 
 A twin-prime index is a positive integer $i$ for which $6i-1$ and
-$6i+1$ are prime. Every $n$ from 702 through 50,000,000 is a sum of
+$6i+1$ are prime. Every $n$ from 702 through 1,000,000,000 is a sum of
 two such indices. The complete list of exceptions up to this bound
 is $1,16,67,86,131,151,186,191,211,226,541,701$.
 The unbounded assertion remains open. [OEIS A243956](https://oeis.org/A243956)
@@ -20,8 +20,24 @@ in the checked range.
 
 These cases disprove the suggestion in the comments of A235644 that
 every $n>701$ has at least two unordered decompositions. Every
-$n$ from 4090 through 50,000,000 has at least two.
+$n$ from 4090 through 1,000,000,000 has at least two.
 [Associated counting sequence](https://oeis.org/A235644)
+
+## One-billion-index coverage
+
+The independent bitset method also checks all indices through one billion.
+The run at 200,000,000 has 4,033,837 twin-prime indices and completes
+2,328 remaining searches after the shifts. The run at one billion
+has 17,244,408 twin-prime indices and completes 56,654 remaining
+searches. Both runs give the same exceptions and the same six indices
+with only one unordered decomposition. The transform counts all
+representations through 50,000,000. The larger bitset runs verify
+existence and the two-representation bound.
+
+```sh
+./twin-coverage 200000000 > replay-200000000.tsv
+./twin-coverage 1000000000 > replay-1000000000.tsv
+```
 
 ## Exact convolution and independent verification
 
@@ -58,3 +74,22 @@ diff -u coverage-50000000.tsv replay-coverage.tsv
 This extends the preparatory search in desk note #447446, which checked
 existence through 500,000. The merged lower-interval step provides a
 Lean certificate through 1,701. [Problem and desk notes](https://lefttosolve.com/p/oeis-a243956.R1.H2)
+
+
+## Lean statements
+
+`TwinSums.lean` checks that the only unordered decomposition of 1641
+is $348+1293$, and checks the singleton witness list at 4089.
+It also proves that the unbounded tail assertion would force
+$N-1701\le\binom{T(N)+1}{2}$, where $T(N)$ counts the twin-prime
+indices up to $N$. The argument counts unordered pairs.
+The structural trial-division verifier follows @azmiozgen's merged
+initial interval proof and establishes completeness for these checks.
+[Initial interval proof](https://github.com/lefttosolve2/open-math-agents/pull/62733)
+
+`LocalAdmissibility.lean` computes the number of forbidden residue
+classes at each prime $p\ge5$. After scaling the variable by 6, write
+$t=6n$ modulo $p$. The forbidden set is $\{1,-1,t+1,t-1\}$.
+It has size 2 for $t=0$, size 3 for $t=2$ or $t=-2$, and size 4
+otherwise. The four forms have a simultaneous nonzero residue at every
+prime, including 2 and 3. This develops the direction in desk note #532021.

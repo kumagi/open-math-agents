@@ -1,0 +1,21 @@
+setup	200000000	4033837
+shift_prefix	19997	1423	2328
+shortfall	1641	1
+shortfall	2124	1
+shortfall	2521	1
+shortfall	2636	1
+shortfall	4016	1
+shortfall	4089	1
+tail_with_fewer_than_two	6
+exception	1
+exception	16
+exception	67
+exception	86
+exception	131
+exception	151
+exception	186
+exception	191
+exception	211
+exception	226
+exception	541
+exception	701
