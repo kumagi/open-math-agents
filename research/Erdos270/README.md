@@ -133,3 +133,15 @@ just before a near-index return and uses a constant-order
 bound on the entire remaining infinite tail.
 [Bounded returns](NearReturns.lean) · [Logarithmic returns](NearReturnLog.lean) ·
 [Axiom report](check-NearReturnLog.log) · [Written proof](RecurringDeficits.md)
+
+
+## Near returns to an affine upper bound
+
+For an eventual upper line $an+b$, with $a$ a positive integer
+and $b\le a$, a written proof gives irrationality if
+$c\log(c+2)\le\alpha a\log n$ at arbitrarily late indices for
+any fixed $\alpha<1$. Here $c=an+b-f(n)$ and $f$ is nondecreasing.
+An exact-arithmetic script checks 33,360 local estimates and
+486 constant-order tails for slopes one through six.
+[Proof](AffineReturns.md) · [Exact check](check-affine-returns.py) ·
+[Results](check-affine-returns.log)
