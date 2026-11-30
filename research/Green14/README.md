@@ -67,6 +67,28 @@ replay checks the upper bounds independently of the search. The rows of
 count, empty-list failures, packing failures and the red sites of
 a witness when feasible.
 
+## Lower bound on 190 sites
+
+Every avoiding coloring of 190 consecutive sites has at least 15 red sites
+according to the exact exhaustive search in `sparse-cuts.cpp`.
+It uses the checked numerical lower bound of 13 red sites for every
+171-site subinterval. Under a cap of 14, at most one red site can be
+outside each such subinterval. Once that one site is red, the remaining
+outside sites are forced blue. The same exhaustive progression branching
+as above then rejects all cases. The search visited 4,916,950,234 states
+and recorded 470,430 empty progressions and 3,922,030,350 disjoint-cover
+bounds. The result is an external search with no Lean replay yet.
+
+```sh
+./sparse 171 12 12
+c++ -O3 -std=c++17 sparse-cuts.cpp -o sparse-cuts
+./sparse-cuts 190 14 171 13
+```
+
+The row in `cut-bounds.tsv` appends the number of direct cut failures
+to the fields in `bounds.tsv`. Blue propagation from saturated cuts
+is applied before any branching.
+
 ## Lean verification
 
 Use Lean 4.33.1 and the pinned Formal Conjectures checkout
