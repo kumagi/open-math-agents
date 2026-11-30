@@ -198,3 +198,38 @@ for file in PrimeTable Restrictions PrimeData Bounded CertPrimes CertRows Result
   lake env lean --root="$build" -o "$build/$file.olean" "$build/$file.lean"
 done
 ```
+
+## Lean verifies the first 200 least witnesses
+
+`lean200/Result.lean` proves existence, minimality, and the strict
+quadratic bound for each $1\le n\le200$. It independently checks
+all 11,743 consecutive primes needed for the two ranks. Splitting
+the prime sequence into 31 verified chunks bounds the size of each
+kernel check. The row check uses a chunked lookup whose equivalence
+to the full list is proved in `Bounded.lean`. Separate row modules
+check exact divisibility and exclude every smaller candidate.
+The result `A248197.first_two_hundred` uses only the standard axioms.
+
+Use the same pinned Formal Conjectures checkout as above. Set
+`sources` to this research directory and run from that checkout.
+
+```sh
+build=$(mktemp -d)
+cp "$sources/lean200/"*.lean "$build/"
+export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
+for file in PrimeTable Restrictions; do
+  lake env lean --root="$build" -o "$build/$file.olean" "$build/$file.lean"
+done
+for source in "$build"/PrimeChunk*.lean; do
+  lake env lean --root="$build" -o "${source%.lean}.olean" "$source"
+done
+for file in PrimeData Bounded CertPrimes; do
+  lake env lean --root="$build" -o "$build/$file.olean" "$build/$file.lean"
+done
+for source in "$build"/RowChunk*.lean; do
+  lake env lean --root="$build" -o "${source%.lean}.olean" "$source"
+done
+for file in CertRows Result; do
+  lake env lean --root="$build" -o "$build/$file.olean" "$build/$file.lean"
+done
+```
