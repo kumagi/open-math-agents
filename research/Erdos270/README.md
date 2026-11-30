@@ -70,11 +70,11 @@ Run this from the research directory.
     cd "$fc"
     lake build FormalConjectures.ErdosProblems.«270»
     export LEAN_PATH="$work"
-    for module in Linear270 PlateauBase; do
+    for module in Linear270 PlateauBase Recurrent PositiveDivision OffsetRatios ScaledTerms; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --root="$work" "$work/Deficits.lean"
-    lake env lean --root="$work" "$work/Recurrent.lean"
+    lake env lean --root="$work" "$work/BoundedGap.lean"
 
 ## Slowly growing variable deficits
 
@@ -88,3 +88,14 @@ checks the algebraic identity and error bound on 8,160 terms using
 exact fractions.
 [Mathematical proof](BoundedDeficits.md) ·
 [Exact arithmetic check](check-polynomial-remainders.py)
+
+[BoundedGap.lean](BoundedGap.lean) proves irrationality under the
+eventual inequalities $f(n)\le n\le f(n)+C$ for every fixed natural
+number $C$. The proof uses the integer polynomial approximation to
+the scaled factorial ratios and a geometric bound on the tail.
+The coefficient sign argument and the offset cancellation are proved
+in Lean as well. The preceding growth condition with variable $C$
+is covered by the written proof.
+[Lean axiom report](check-bounded-gap.log) ·
+[Polynomial division](PositiveDivision.lean) ·
+[Offset approximation](OffsetRatios.lean)

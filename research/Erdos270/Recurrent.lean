@@ -48,7 +48,11 @@ private lemma fixed_dvd_denominator {s m q : ℕ} (hq : 0 < q) (hm : q ≤ m) :
     omega
   exact hdiv.trans (dvd_prod_of_mem (fun i : ℕ => i) hk)
 
-private lemma P_eq_prod (n k : ℕ) : P n k = ∏ i ∈ Icc (n+2) (n+1+k), i := by
+theorem fixed_dvd_dd {m q : ℕ} (hq : 0 < q) (hm : q ≤ m) : q ∣ dd m := by
+  rw [← denominator_zero m]
+  exact fixed_dvd_denominator hq hm
+
+theorem P_eq_prod (n k : ℕ) : P n k = ∏ i ∈ Icc (n+2) (n+1+k), i := by
   induction k with
   | zero => simp [P]
   | succ k ih =>

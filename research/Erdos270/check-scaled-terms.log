@@ -1,0 +1,1 @@
+'Erdos270Scaled.ratio_eq_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,1 @@
+'Erdos270BoundedGap.irrational_of_eventually_bounded_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
