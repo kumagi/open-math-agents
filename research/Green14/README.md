@@ -157,6 +157,29 @@ cadical --seed=147 cap16-198.cnf
 python3 audit.py witness witness-198-199.tsv
 ```
 
+## Minimum on 197 sites
+
+A separate 197-site CNF with a cap of 15 reds is also unsatisfiable.
+The independent LRAT checker verified 7,860,632 additions. The 197-site
+prefix of the 198-site witness has the same 16 red sites, so the exact
+minimum is 16 on 197, 198 and 199 sites. Lean checks the constructive
+bound on these prefixes in `Witness196Through199.lean`.
+
+The same LRAT method independently verifies the earlier lower bound of
+11 red sites on 152 sites. The sparse search above gives the matching
+witness. Both proof digests and checker summaries are in the corresponding
+`lrat-audit` files.
+
+```sh
+python3 sparse-cnf.py 197 15 > cap15-197.cnf
+cadical --seed=147 --lrat --no-binary -t 1800 cap15-197.cnf cap15-197.lrat
+./lrat-check cap15-197.cnf cap15-197.lrat
+python3 sparse-cnf.py 152 10 > cap10-152.cnf
+cadical --seed=152 --lrat --no-binary -t 1200 cap10-152.cnf cap10-152.lrat.gz
+gzip -dc cap10-152.lrat.gz | ./lrat-check cap10-152.cnf /dev/stdin
+python3 audit.py witness witness-197.tsv
+```
+
 ## Lean verification
 
 Use Lean 4.33.1 and the pinned Formal Conjectures checkout
@@ -181,6 +204,7 @@ research="$PWD"
   -o "$build/WitnessCheck.olean" "$research/WitnessCheck.lean")
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness194.lean")
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness199.lean")
+(cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness196Through199.lean")
 ```
 
 The full length-133 replay splits at the 19 root choices. Independent

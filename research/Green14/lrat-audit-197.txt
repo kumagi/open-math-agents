@@ -1,0 +1,10 @@
+c parsed a formula with 3152 variables and 16661 clauses
+c VERIFIED
+c allocated 1024 6485031 70920
+c Added clauses = 7860632.  Deleted clauses = 7808331.  Max live clauses = 203648
+c verification time = 71.45 secs
+
+SHA-256
+3e6c08853a25e1867ef62cf66f07a7e88bd3feb38396eb46ca8245b360dc6542  cap15-197.cnf
+5c65b4728cb515032154d323e311f819aed9d83eb7d38fe13ed4041ca1ce0243  cap15-197.lrat
+bf07c2ac96b9035da1ebcc578cb95e956a2b795629d613154cdb307f8a8f4a95  lrat-check.c
