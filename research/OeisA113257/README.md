@@ -23,9 +23,10 @@ The theorem `not_prime_extra` excludes 96 of the 100 indices from 401
 through 500 by kernel-checked proper divisors. The base-two Fermat
 test at 406 gives another witness. A segmented search found the proper
 divisors 6,328,815,457 at 430 and 2,301,891,959 at 498, checked in Lean
-by `not_prime_430` and `not_prime_498`. These results confirm that every
-index from 3 through 492 is composite. Across indices 3 through 500,
-497 of the 498 terms are confirmed composite. Only index 493 remains.
+by `not_prime_430` and `not_prime_498`. The base-two Fermat test at
+index 493 completes the computational compositeness verification
+for all 498 indices from 3 through 500. There are 484 proper divisor
+certificates and 14 Fermat cases, four of them kernel-checked.
 
 The segmented search processed all 438,800,186 primes in
 $(3\cdot10^8,10^{10}]$. A separate pass for index 493 processed all
@@ -50,7 +51,19 @@ the integer powers in Python gives SHA-256
 for the minimal unsigned big-endian encoding, and remainder 688057436
 modulo 1000000007. The full GMP Fermat remainder reduces to 68130543
 modulo 1000000007, which rules out a full remainder of one.
-The existence and value of the next prime term remain open.
+At index 493, the 670,809-digit term has 2,228,379 bits and reduces
+to 686598728 modulo 1000000007. The least nonnegative remainder of
+2^(a(493)-1) modulo the full term reduces to 963888648 modulo
+1000000007. This differs from the reduction of one, so Fermat's
+little theorem proves that a(493) is composite. This modular
+exponentiation used GMP and the independent Python construction
+of the input matches its length, modular fingerprint and SHA-256.
+The divisor search continues, and the existence and value of the
+next prime term remain open.
+
+`verify-finite.py` checks coverage, every proper divisor by a direct
+modular sum, and the independent input digest for index 493. The GMP
+replay is needed to reconstruct the large Fermat remainder.
 
 ## Composite blocks
 
@@ -128,6 +141,8 @@ c++ -O3 -std=c++17 search-factors.cpp -lgmpxx -lgmp -o search-factors
 c++ -O3 -std=c++17 check-fermat.cpp -lgmpxx -lgmp -o check-fermat
 ./check-fermat 57 106
 ./check-fermat 217 221 266 282 330 334 358 397 406
+./check-fermat 493
+python3 verify-finite.py finite-factors.tsv fermat-gmp.tsv term-493-check.tsv
 c++ -O3 -std=c++17 fermat-prefix.cpp -lgmpxx -lgmp -o fermat-prefix
 ./fermat-prefix 118 2659
 ./fermat-prefix 137 3762
