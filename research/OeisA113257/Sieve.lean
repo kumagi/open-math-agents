@@ -215,64 +215,77 @@ open scoped Classical
 /-- A shared period of the divisibility tests for a finite set of primes. -/
 def sievePeriod (s : Finset ℕ) : ℕ := ∏ p ∈ s, p * (p * (p - 1))
 
-/-- No element of `s` divides the value at `n`. -/
-def passes (s : Finset ℕ) (n : ℕ) : Prop := ∀ p ∈ s, ¬ p ∣ a n
+/-- A simultaneous test at finitely many primes, using an arbitrary set of residues at each. -/
+def residueCompatible (allowed : (p : ℕ) → Set (ZMod p)) (s : Finset ℕ) (n : ℕ) : Prop :=
+  ∀ p ∈ s, (a n : ZMod p) ∈ allowed p
 
-/-- The number of passing indices below `d`. -/
-noncomputable def sieveCount (s : Finset ℕ) (d : ℕ) : ℕ := ((range d).filter (passes s)).card
+/-- The number of indices below `N` satisfying the residue tests. -/
+noncomputable def residueCount (allowed : (p : ℕ) → Set (ZMod p)) (s : Finset ℕ) (N : ℕ) : ℕ :=
+  ((range N).filter (residueCompatible allowed s)).card
 
-private theorem passes_periodic (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (n d : ℕ)
-    (hd : sievePeriod s ∣ d) : passes s (n + d) ↔ passes s n := by
-  have eq (p : ℕ) (hp : p ∈ s) : (a (n + d) : ZMod p) = (a n : ZMod p) := by
-    let : Fact p.Prime := ⟨hs p hp⟩
-    obtain ⟨k, rfl⟩ := (dvd_prod_of_mem (fun x : ℕ => x * (x * (x - 1))) hp).trans hd
-    rw [Nat.mul_comm _ k, period]
-  simp only [passes, ← ZMod.natCast_eq_zero_iff]
-  exact forall₂_congr fun p hp => by rw [eq p hp]
+/-- The number of selected residues at a modulus. -/
+noncomputable def localChoices (allowed : (p : ℕ) → Set (ZMod p)) (p : ℕ) : ℕ :=
+  ((range p).filter fun r : ℕ => (r : ZMod p) ∈ allowed p).card
 
-private theorem sieve_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
-    sieveCount s (k * sievePeriod s) = k * sieveCount s (sievePeriod s) := by
-  unfold sieveCount
+private theorem residueCompatible_periodic (allowed : (p : ℕ) → Set (ZMod p))
+    (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (n d : ℕ) (hd : sievePeriod s ∣ d) :
+    residueCompatible allowed s (n + d) ↔ residueCompatible allowed s n := by
+  unfold residueCompatible
+  apply forall₂_congr
+  intro p hp
+  let : Fact p.Prime := ⟨hs p hp⟩
+  obtain ⟨k, rfl⟩ := (dvd_prod_of_mem (fun x : ℕ => x * (x * (x - 1))) hp).trans hd
+  rw [Nat.mul_comm _ k, period]
+
+private theorem residue_count_period_mul (allowed : (p : ℕ) → Set (ZMod p))
+    (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
+    residueCount allowed s (k * sievePeriod s) = k * residueCount allowed s (sievePeriod s) := by
+  unfold residueCount
   simp only [card_filter]
   rw [sum_blocks]
   calc
-    _ = ∑ _i ∈ range k, ∑ n ∈ range (sievePeriod s), if passes s n then 1 else 0 := by
+    _ = ∑ _i ∈ range k, ∑ n ∈ range (sievePeriod s),
+        if residueCompatible allowed s n then 1 else 0 := by
       apply sum_congr rfl
       intro i _
       apply sum_congr rfl
       intro n _
-      rw [Nat.add_comm, (passes_periodic s hs n _ (dvd_mul_left _ _))]
+      rw [Nat.add_comm, residueCompatible_periodic allowed s hs n _ (dvd_mul_left _ _)]
     _ = _ := by simp
 
-private theorem count_good_phases {p : ℕ} [Fact p.Prime] (n P : ℕ) (hP : ¬p ∣ P) :
-    (∑ i ∈ range p, if ¬p ∣ a (n + i * (P * (p * (p - 1)))) then 1 else 0) = p - 1 := by
-  let bad (i : ℕ) := p ∣ a (n + i * (P * (p * (p - 1))))
-  rw [← card_filter (fun i => ¬bad i)]
-  obtain ⟨j, hj, hu⟩ := unique_phase p n P hP 0
-  have filter_eq : (range p).filter bad = {j.val} := by
-    ext i
-    simp only [mem_filter, mem_range, mem_singleton]
-    constructor
-    · rintro ⟨hi, hd⟩
-      exact congrArg Fin.val (hu ⟨i, hi⟩ (by
-        change (a (n + (i * P) * (p * (p - 1))) : ZMod p) = 0
-        rw [Nat.mul_assoc]
-        exact (ZMod.natCast_eq_zero_iff _ _).mpr hd))
-    · rintro rfl
-      refine ⟨j.isLt, (ZMod.natCast_eq_zero_iff _ _).mp ?_⟩
-      simpa only [Nat.mul_assoc] using hj
-  have h := card_filter_add_card_filter_not (s := range p) bad
-  rw [filter_eq, card_singleton, card_range] at h
-  omega
+private theorem count_residue_phases (allowed : (p : ℕ) → Set (ZMod p))
+    {p : ℕ} [Fact p.Prime] (n P : ℕ) (hP : ¬p ∣ P) :
+    (∑ i ∈ range p, if (a (n + i * (P * (p * (p - 1)))) : ZMod p) ∈ allowed p
+      then 1 else 0) = localChoices allowed p := by
+  let f (i : ℕ) : ZMod p := a (n + i * (P * (p * (p - 1))))
+  change (∑ i ∈ range p, if f i ∈ allowed p then 1 else 0) = localChoices allowed p
+  rw [← card_filter, localChoices]
+  refine card_bij (fun i _ => (f i).val) ?_ ?_ ?_
+  · intro i hi
+    refine mem_filter.mpr ⟨mem_range.mpr (ZMod.val_lt _), ?_⟩
+    simpa only [ZMod.natCast_zmod_val] using (mem_filter.mp hi).2
+  · intro i hi j hj he
+    have hij : f i = f j := by
+      simpa only [ZMod.natCast_zmod_val] using congrArg (fun k : ℕ => (k : ZMod p)) he
+    have hlt (x : ℕ) (hx : x ∈ (range p).filter (fun t => f t ∈ allowed p)) : x < p :=
+      mem_range.mp (mem_filter.mp hx).1
+    obtain ⟨k, _, hu⟩ := unique_phase p n P hP (f j)
+    exact congrArg Fin.val ((hu ⟨i, hlt i hi⟩ (by simpa [Nat.mul_assoc, f] using hij)).trans
+      (hu ⟨j, hlt j hj⟩ (by simp [Nat.mul_assoc, f])).symm)
+  · intro r hr
+    obtain ⟨i, hi, _⟩ := unique_phase p n P hP (r : ZMod p)
+    have he : f i.val = (r : ZMod p) := by simpa [Nat.mul_assoc, f] using hi
+    refine ⟨i.val, mem_filter.mpr ⟨mem_range.mpr i.isLt, he ▸ (mem_filter.mp hr).2⟩, ?_⟩
+    rw [he, ZMod.val_natCast, Nat.mod_eq_of_lt (mem_range.mp (mem_filter.mp hr).1)]
 
-/-- The full-period survivor count for any finite set of primes.
-Dividing by `sievePeriod s` gives the product of `1 - 1/p` over `s`. -/
-theorem sieve_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
-    sieveCount s (sievePeriod s) = ∏ p ∈ s, (p - 1) * (p * (p - 1)) := by
+/-- Over the shared period the residue choices at different primes are independent. -/
+theorem residue_count (allowed : (p : ℕ) → Set (ZMod p))
+    (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
+    residueCount allowed s (sievePeriod s) = ∏ p ∈ s, localChoices allowed p * (p * (p - 1)) := by
   induction s using Finset.induction_on_max with
   | empty =>
-    rw [sieveCount, sievePeriod, prod_empty, prod_empty, card_filter]
-    simp [passes]
+    rw [residueCount, sievePeriod, prod_empty, prod_empty, card_filter]
+    simp [residueCompatible]
   | insert p s hl ih =>
     have hpn : p ∉ s := fun hp => (Nat.lt_irrefl p) (hl p hp)
     have hp : p.Prime := hs p (mem_insert_self ..)
@@ -299,31 +312,81 @@ theorem sieve_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
       rw [sievePeriod, prod_insert hpn]
       change (p * L) * P = p * (P * L)
       ac_rfl
-    have hcount : sieveCount (insert p s) (p * D) = (p - 1) * sieveCount s D := by
-      unfold sieveCount
+    have hcount : residueCount allowed (insert p s) (p * D) =
+        localChoices allowed p * residueCount allowed s D := by
+      unfold residueCount
       rw [card_filter, sum_blocks, sum_comm]
       calc
-        _ = ∑ n ∈ range D, if passes s n then p - 1 else 0 := by
+        _ = ∑ n ∈ range D, if residueCompatible allowed s n then localChoices allowed p else 0 := by
           apply sum_congr rfl
           intro n _
-          have hpass (i : ℕ) : passes (insert p s) (i * D + n) ↔
-              (¬p ∣ a (n + i * D)) ∧ passes s n := by
-            simp only [passes, forall_mem_insert, Nat.add_comm (i * D) n]
-            exact and_congr_right (fun _ => passes_periodic s hsmall n _ (hD.trans (dvd_mul_left _ _)))
+          have hpass (i : ℕ) : residueCompatible allowed (insert p s) (i * D + n) ↔
+              (a (n + i * D) : ZMod p) ∈ allowed p ∧ residueCompatible allowed s n := by
+            simp only [residueCompatible, forall_mem_insert, Nat.add_comm (i * D) n]
+            exact and_congr_right (fun _ => residueCompatible_periodic allowed s hsmall n _
+              (hD.trans (dvd_mul_left _ _)))
           simp only [hpass]
-          by_cases h : passes s n
+          by_cases h : residueCompatible allowed s n
           · simp only [h, and_true, if_true]
-            exact count_good_phases n P hP
+            exact count_residue_phases allowed n P hP
           · simp [h]
         _ = _ := by
           rw [card_filter]
           simp only [mul_sum]
           apply sum_congr rfl
           intro n _
-          by_cases h : passes s n <;> simp [h]
+          by_cases h : residueCompatible allowed s n <;> simp [h]
     rw [hperiod, hcount, show D = L * P by exact Nat.mul_comm ..,
-      sieve_count_period_mul s hsmall L, ih hsmall, prod_insert hpn]
-    rw [← Nat.mul_assoc]
+      residue_count_period_mul allowed s hsmall L, ih hsmall, prod_insert hpn, ← Nat.mul_assoc]
+
+/-- No element of `s` divides the value at `n`. -/
+def passes (s : Finset ℕ) (n : ℕ) : Prop := ∀ p ∈ s, ¬ p ∣ a n
+
+/-- The number of passing indices below `d`. -/
+noncomputable def sieveCount (s : Finset ℕ) (d : ℕ) : ℕ := ((range d).filter (passes s)).card
+
+private def nonzeroClasses (p : ℕ) : Set (ZMod p) := {x | x ≠ 0}
+
+private theorem zeroLocalFinset (p : ℕ) (hp : 0 < p) :
+    ((range p).filter (fun r : ℕ => (r : ZMod p) = 0)) = {0} := by
+  ext r
+  simp only [mem_filter, mem_range, mem_singleton]
+  constructor
+  · rintro ⟨hr, h⟩
+    simpa only [ZMod.val_natCast, Nat.mod_eq_of_lt hr, ZMod.val_zero] using congrArg ZMod.val h
+  · rintro rfl
+    exact ⟨hp, Nat.cast_zero⟩
+
+private theorem residueCount_nonzero (s : Finset ℕ) (N : ℕ) :
+    residueCount nonzeroClasses s N = sieveCount s N := by
+  unfold residueCount sieveCount
+  congr 1
+  ext n
+  rw [mem_filter, mem_filter]
+  exact and_congr Iff.rfl (forall₂_congr fun p _ => not_congr (ZMod.natCast_eq_zero_iff _ _))
+
+private theorem nonzero_localChoices (p : ℕ) (hp : 0 < p) : localChoices nonzeroClasses p = p - 1 := by
+  have h := card_filter_add_card_filter_not (s := range p) (fun r : ℕ => (r : ZMod p) = 0)
+  rw [zeroLocalFinset p hp, card_singleton, card_range] at h
+  have he : localChoices nonzeroClasses p = ((range p).filter (fun r : ℕ => (r : ZMod p) ≠ 0)).card := by
+    unfold localChoices
+    congr 1
+    ext r
+    constructor <;> intro hr <;> exact mem_filter.mpr (mem_filter.mp hr)
+  rw [he]
+  change 1 + ((range p).filter (fun r : ℕ => (r : ZMod p) ≠ 0)).card = p at h
+  omega
+
+private theorem sieve_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
+    sieveCount s (k * sievePeriod s) = k * sieveCount s (sievePeriod s) := by
+  simpa only [residueCount_nonzero] using residue_count_period_mul nonzeroClasses s hs k
+
+/-- The full-period survivor count for any finite set of primes.
+Dividing by `sievePeriod s` gives the product of `1 - 1/p` over `s`. -/
+theorem sieve_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
+    sieveCount s (sievePeriod s) = ∏ p ∈ s, (p - 1) * (p * (p - 1)) := by
+  rw [← residueCount_nonzero, residue_count _ _ hs]
+  exact prod_congr rfl fun p hp => by rw [nonzero_localChoices p (hs p hp).pos]
 
 end FiniteSieve
 
@@ -689,93 +752,33 @@ def hitsAll (s : Finset ℕ) (n : ℕ) : Prop := ∀ p ∈ s, p ∣ a n
 /-- Count the indices below N at which all the primes divide the term. -/
 noncomputable def hitCount (s : Finset ℕ) (N : ℕ) : ℕ := ((range N).filter (hitsAll s)).card
 
-private theorem hits_periodic (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (n d : ℕ)
-    (hd : sievePeriod s ∣ d) : hitsAll s (n + d) ↔ hitsAll s n := by
-  have eq (p : ℕ) (hp : p ∈ s) : (a (n + d) : ZMod p) = (a n : ZMod p) := by
-    let : Fact p.Prime := ⟨hs p hp⟩
-    obtain ⟨k, rfl⟩ := (dvd_prod_of_mem (fun x : ℕ => x * (x * (x - 1))) hp).trans hd
-    rw [Nat.mul_comm _ k, period]
-  simp only [hitsAll, ← ZMod.natCast_eq_zero_iff]
-  exact forall₂_congr fun p hp => by rw [eq p hp]
+private def zeroClasses (p : ℕ) : Set (ZMod p) := {0}
+
+private theorem residueCount_zero (s : Finset ℕ) (N : ℕ) :
+    residueCount zeroClasses s N = hitCount s N := by
+  unfold residueCount hitCount
+  congr 1
+  ext n
+  simp only [mem_filter, residueCompatible, zeroClasses, Set.mem_singleton_iff, hitsAll,
+    ZMod.natCast_eq_zero_iff]
+
+private theorem zero_localChoices (p : ℕ) (hp : 0 < p) : localChoices zeroClasses p = 1 := by
+  have he : ((range p).filter fun r : ℕ => (r : ZMod p) ∈ zeroClasses p) =
+      (range p).filter (fun r : ℕ => (r : ZMod p) = 0) := by
+    ext r
+    simp only [mem_filter, zeroClasses, Set.mem_singleton_iff]
+  rw [localChoices, he, zeroLocalFinset p hp, card_singleton]
 
 private theorem hit_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
     hitCount s (k * sievePeriod s) = k * hitCount s (sievePeriod s) := by
-  unfold hitCount
-  simp only [card_filter]
-  rw [sum_blocks]
-  calc
-    _ = ∑ _i ∈ range k, ∑ n ∈ range (sievePeriod s), if hitsAll s n then 1 else 0 := by
-      apply sum_congr rfl
-      intro i _
-      apply sum_congr rfl
-      intro n _
-      rw [Nat.add_comm, (hits_periodic s hs n _ (dvd_mul_left _ _))]
-    _ = _ := by simp
-
-private theorem count_bad_phases {p : ℕ} [Fact p.Prime] (n P : ℕ) (hP : ¬p ∣ P) :
-    (∑ i ∈ range p, if p ∣ a (n + i * (P * (p * (p - 1)))) then 1 else 0) = 1 := by
-  let bad (i : ℕ) := p ∣ a (n + i * (P * (p * (p - 1))))
-  have hgood : (∑ i ∈ range p, if ¬bad i then 1 else 0) = p - 1 :=
-    count_good_phases n P hP
-  have sum : (∑ i ∈ range p, if bad i then 1 else 0) +
-      (∑ i ∈ range p, if ¬bad i then 1 else 0) = p := by
-    rw [← card_filter bad, ← card_filter (fun i => ¬ bad i)]
-    simpa only [card_range] using card_filter_add_card_filter_not (s := range p) bad
-  have hp := (Fact.out : p.Prime).two_le
-  rw [hgood] at sum
-  change (∑ i ∈ range p, if bad i then 1 else 0) = 1
-  omega
+  simpa only [residueCount_zero] using residue_count_period_mul zeroClasses s hs k
 
 /-- The simultaneous multiples in one full period have density the
 reciprocal of the product of the tested primes. -/
 theorem hit_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
     hitCount s (sievePeriod s) = ∏ p ∈ s, p * (p - 1) := by
-  induction s using Finset.induction_on_max with
-  | empty =>
-    rw [hitCount, sievePeriod, prod_empty, prod_empty, card_filter]
-    simp [hitsAll]
-  | insert p s hl ih =>
-    have hpn : p ∉ s := fun hp => (Nat.lt_irrefl p) (hl p hp)
-    have hp : p.Prime := hs p (mem_insert_self ..)
-    have hsmall (q : ℕ) (hq : q ∈ s) : q.Prime := hs q (mem_insert_of_mem hq)
-    let : Fact p.Prime := ⟨hp⟩
-    let P := sievePeriod s
-    let L := p * (p - 1)
-    let D := P * L
-    have hP : ¬p ∣ P := by
-      intro hd
-      obtain ⟨q, hq, hdq⟩ := (hp.prime.dvd_finsetProd_iff _).mp hd
-      have hqpos := (hsmall q hq).pos
-      have hq2 := (hsmall q hq).two_le
-      have hqsmall := hl q hq
-      have no1 := Nat.not_dvd_of_pos_of_lt hqpos hqsmall
-      have no2 : ¬p ∣ q - 1 := Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
-      rcases hp.dvd_mul.mp hdq with h | h
-      · exact no1 h
-      rcases hp.dvd_mul.mp h with h | h
-      · exact no1 h
-      · exact no2 h
-    have hD : P ∣ D := dvd_mul_right _ _
-    have hperiod : sievePeriod (insert p s) = p * D := by
-      rw [sievePeriod, prod_insert hpn]
-      change (p * L) * P = p * (P * L)
-      ac_rfl
-    have hcount : hitCount (insert p s) (p * D) = hitCount s D := by
-      unfold hitCount
-      rw [card_filter, sum_blocks, sum_comm, card_filter]
-      apply sum_congr rfl
-      intro n _
-      have hhit (i : ℕ) : hitsAll (insert p s) (i * D + n) ↔
-          p ∣ a (n + i * D) ∧ hitsAll s n := by
-        simp only [hitsAll, forall_mem_insert, Nat.add_comm (i * D) n]
-        exact and_congr_right (fun _ => hits_periodic s hsmall n _ (hD.trans (dvd_mul_left _ _)))
-      simp only [hhit]
-      by_cases h : hitsAll s n
-      · simp only [h, and_true, if_true]
-        exact count_bad_phases n P hP
-      · simp [h]
-    rw [hperiod, hcount, show D = L * P by exact Nat.mul_comm ..,
-      hit_count_period_mul s hsmall L, ih hsmall, prod_insert hpn]
+  rw [← residueCount_zero, residue_count _ _ hs]
+  exact prod_congr rfl fun p hp => by rw [zero_localChoices p (hs p hp).pos, one_mul]
 
 /-- Over an arbitrary initial segment the discrepancy in the joint
 divisibility count is at most the square of the product of tested primes. -/
@@ -1370,6 +1373,201 @@ theorem primeCount_isBigO_log :
 
 end SelbergOptimization
 
+section SquareSieve
+
+open scoped Classical Topology
+open Filter
+
+/-- Locally permitted values for square terms. -/
+def squareClasses (p : ℕ) : Set (ZMod p) := {x | IsSquare x}
+
+private theorem square_choices {p : ℕ} (hp : p.Prime) (hodd : p % 2 = 1) :
+    localChoices squareClasses p = (p + 1) / 2 := by
+  let : Fact p.Prime := ⟨hp⟩
+  let bound := (p + 1) / 2
+  let S := (range p).filter (fun r : ℕ => IsSquare (r : ZMod p))
+  have hdef : localChoices squareClasses p = S.card := by
+    unfold localChoices
+    congr 1
+    ext r
+    constructor <;> intro hr <;> exact mem_filter.mpr (mem_filter.mp hr)
+  rw [hdef]
+  change S.card = bound
+  have hpr (i : ℕ) (hi : i ∈ range bound) : i < p := by
+    have h := mem_range.mp hi
+    have hp2 := hp.two_le
+    dsimp only [bound] at h
+    omega
+  let f (i : ℕ) := ((i : ZMod p)^2).val
+  have hval {i : ℕ} (hi : i < p) : (i : ZMod p).val = i := by
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt hi]
+  have f_cast (i : ℕ) : (f i : ZMod p) = (i : ZMod p)^2 :=
+    ZMod.natCast_zmod_val _
+  have eq : (range bound).card = S.card := by
+    refine card_bij (fun i _ => f i) ?_ ?_ ?_
+    · intro i _
+      refine mem_filter.mpr ⟨mem_range.mpr (ZMod.val_lt _), ?_⟩
+      rw [f_cast, pow_two]
+      exact ⟨(i : ZMod p), rfl⟩
+    · intro i hi j hj he
+      have hf : (i : ZMod p)^2 = (j : ZMod p)^2 := by
+        simpa only [f_cast] using congrArg (fun r : ℕ => (r : ZMod p)) he
+      rcases sq_eq_sq_iff_eq_or_eq_neg.mp hf with h | h
+      · exact (hval (hpr i hi)).symm.trans ((congrArg ZMod.val h).trans (hval (hpr j hj)))
+      · have hzero : ((i + j : ℕ) : ZMod p) = 0 := by
+          rw [Nat.cast_add, h, neg_add_cancel]
+        have hsum : i + j < p := by
+          have hi' := mem_range.mp hi
+          have hj' := mem_range.mp hj
+          dsimp only [bound] at hi' hj'
+          omega
+        have he' : i + j = 0 := by
+          simpa only [hval hsum, ZMod.val_zero] using congrArg ZMod.val hzero
+        omega
+    · intro r hr
+      have hrp := mem_range.mp (mem_filter.mp hr).1
+      obtain ⟨x, hx⟩ := (mem_filter.mp hr).2
+      have hxlt := ZMod.val_lt x
+      have hxpow : x^2 = (r : ZMod p) := by rw [pow_two, hx]
+      by_cases h : x.val < bound
+      · refine ⟨x.val, mem_range.mpr h, ?_⟩
+        change ((x.val : ZMod p)^2).val = r
+        rw [ZMod.natCast_zmod_val, hxpow, hval hrp]
+      · let j := p - x.val
+        have hj : j < bound := by dsimp [j, bound] at *; omega
+        have hcast : (j : ZMod p) = -x := by
+          dsimp only [j]
+          rw [Nat.cast_sub hxlt.le, ZMod.natCast_self, ZMod.natCast_zmod_val, zero_sub]
+        refine ⟨j, mem_range.mpr hj, ?_⟩
+        change ((j : ZMod p)^2).val = r
+        rw [hcast, neg_sq, hxpow, hval hrp]
+  rwa [card_range, eq_comm] at eq
+
+/-- Over a full period, an odd prime `p` preserves a fraction `(p+1)/(2*p)`
+of indices that pass the square sieve for the smaller primes. -/
+theorem square_compatible_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime ∧ p ≠ 2) :
+    residueCount squareClasses s (sievePeriod s) =
+      ∏ p ∈ s, ((p + 1) / 2) * (p * (p - 1)) := by
+  rw [residue_count _ _ (fun p hp => (hs p hp).1)]
+  apply prod_congr rfl
+  intro p hp
+  obtain ⟨prime, h2⟩ := hs p hp
+  rw [square_choices prime (prime.eq_two_or_odd.resolve_left h2)]
+
+/-- The number of square-valued indices below a cutoff. -/
+noncomputable def squareIndexCount (N : ℕ) : ℕ :=
+  ((range N).filter fun n => IsSquare (a n)).card
+
+private theorem squareIndexCount_le_residueCount (s : Finset ℕ) (N : ℕ) :
+    squareIndexCount N ≤ residueCount squareClasses s N := by
+  apply card_le_card
+  intro n hn
+  obtain ⟨hN, ⟨r, hr⟩⟩ := mem_filter.mp hn
+  apply mem_filter.mpr
+  refine ⟨hN, fun p _ => ⟨(r : ZMod p), ?_⟩⟩
+  simpa only [Nat.cast_mul] using congrArg (fun x : ℕ => (x : ZMod p)) hr
+
+/-- A finite upper bound for square-valued indices, with the error from one incomplete period. -/
+theorem squareIndexCount_le_of_primes (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime ∧ p ≠ 2) (N : ℕ) :
+    (squareIndexCount N : ℝ) ≤
+      ((N : ℝ) + (sievePeriod s : ℝ)) * ∏ p ∈ s, (((p + 1) / 2 : ℕ) : ℝ) / (p : ℝ) := by
+  let P := sievePeriod s
+  let A := residueCount squareClasses s P
+  have hP : 0 < P := by
+    unfold P sievePeriod
+    exact prod_pos fun p hp =>
+      Nat.mul_pos (hs p hp).1.pos (Nat.mul_pos (hs p hp).1.pos (Nat.sub_pos_of_lt (hs p hp).1.one_lt))
+  let k := N / P + 1
+  have hlo : N ≤ k * P := by
+    have h₁ := Nat.mod_lt N hP
+    have h₂ := Nat.mod_add_div N P
+    dsimp only [k]
+    rw [Nat.add_mul, one_mul, Nat.mul_comm (N / P)]
+    omega
+  have hhi : k * P ≤ N + P := by
+    dsimp only [k]
+    rw [Nat.add_mul, one_mul]
+    exact Nat.add_le_add_right (Nat.div_mul_le_self ..) _
+  have hcount : squareIndexCount N ≤ k * A := by
+    apply (squareIndexCount_le_residueCount s N).trans
+    rw [← residue_count_period_mul _ _ (fun p hp => (hs p hp).1) k]
+    exact card_le_card (filter_subset_filter _ (range_mono hlo))
+  have hratio : (A : ℝ) / P = ∏ p ∈ s, (((p + 1) / 2 : ℕ) : ℝ) / (p : ℝ) := by
+    dsimp only [A, P]
+    rw [square_compatible_count s hs, sievePeriod]
+    simp only [Nat.cast_prod, Nat.cast_mul, ← prod_div_distrib]
+    apply prod_congr rfl
+    intro p hp
+    have hpR : (p : ℝ) ≠ 0 := by exact_mod_cast (hs p hp).1.ne_zero
+    have hp1R : ((p - 1 : ℕ) : ℝ) ≠ 0 := by
+      exact_mod_cast (Nat.sub_ne_zero_of_lt (hs p hp).1.one_lt)
+    field_simp
+  rw [← hratio]
+  have hP' : (P : ℝ) ≠ 0 := by exact_mod_cast hP.ne'
+  calc
+    _ ≤ (k : ℝ) * A := by exact_mod_cast hcount
+    _ = ((k * P : ℕ) : ℝ) * ((A : ℝ) / P) := by push_cast; field_simp
+    _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hhi) (by positivity)
+
+
+private theorem exists_odd_prime_finset (k : ℕ) :
+    ∃ s : Finset ℕ, s.card = k ∧ ∀ p ∈ s, p.Prime ∧ p ≠ 2 := by
+  induction k with
+  | zero => exact ⟨∅, card_empty, by simp⟩
+  | succ k ih =>
+    obtain ⟨s, hs, hpr⟩ := ih
+    obtain ⟨p, hp, hprime⟩ := Nat.exists_infinite_primes ((∑ n ∈ s, n) + 3)
+    have hpn : p ∉ s := by
+      intro h
+      have hle := single_le_sum (f := id) (fun n _ => Nat.zero_le n) h
+      dsimp at hle
+      omega
+    refine ⟨insert p s, by rw [card_insert_of_notMem hpn, hs], ?_⟩
+    intro q hq
+    rcases mem_insert.mp hq with rfl | hq
+    · exact ⟨hprime, by omega⟩
+    · exact hpr q hq
+
+private theorem square_local_proportion_le {p : ℕ} (hp : p.Prime) (h₂ : p ≠ 2) :
+    (((p + 1) / 2 : ℕ) : ℝ) / (p : ℝ) ≤ 2 / 3 := by
+  have hp3 : 3 ≤ p := by have := hp.two_le; omega
+  have hpR : (3 : ℝ) ≤ p := by exact_mod_cast hp3
+  apply (div_le_iff₀ (by positivity : 0 < (p : ℝ))).mpr
+  have h : 2 * ((p + 1) / 2) ≤ p + 1 := by omega
+  have hR : 2 * (((p + 1) / 2 : ℕ) : ℝ) ≤ (p : ℝ) + 1 := by exact_mod_cast h
+  linarith
+
+/-- The natural density of square-valued indices of A113257 is zero. -/
+theorem square_density_zero :
+    Tendsto (fun N : ℕ => (squareIndexCount N : ℝ) / (N : ℝ)) atTop (𝓝 0) := by
+  refine tendsto_order.mpr ⟨fun l hl => Eventually.of_forall (fun N => hl.trans_le (by positivity)), ?_⟩
+  intro ε hε
+  have hpow : Tendsto (fun k : ℕ => (2 / 3 : ℝ)^k) atTop (𝓝 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  obtain ⟨k, hk⟩ := ((tendsto_order.mp hpow).2 (ε / 2) (by positivity)).exists
+  obtain ⟨s, hcard, hs⟩ := exists_odd_prime_finset k
+  let P := sievePeriod s
+  let D : ℝ := ∏ p ∈ s, (((p + 1) / 2 : ℕ) : ℝ) / (p : ℝ)
+  have hD : D ≤ (2 / 3 : ℝ)^k := by
+    rw [← hcard, ← prod_const]
+    exact prod_le_prod (fun p _ => by positivity)
+      (fun p hp => square_local_proportion_le (hs p hp).1 (hs p hp).2)
+  filter_upwards [eventually_ge_atTop (max 1 P)] with N hN
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have hP : (P : ℝ) ≤ N := by exact_mod_cast (show P ≤ N by omega)
+  have hbound := squareIndexCount_le_of_primes s hs N
+  change (squareIndexCount N : ℝ) ≤ ((N : ℝ) + P) * D at hbound
+  rw [div_lt_iff₀ hNpos]
+  have hD0 : 0 ≤ D := by unfold D; positivity
+  calc
+    _ ≤ ((N : ℝ) + P) * D := hbound
+    _ ≤ ((N : ℝ) + N) * D := mul_le_mul_of_nonneg_right (add_le_add le_rfl hP) hD0
+    _ < _ := by
+      have h := mul_lt_mul_of_pos_left (hD.trans_lt hk) (show 0 < (N : ℝ) + N by positivity)
+      linarith
+
+end SquareSieve
+
 /- Kernel-checked divisor witnesses for A113257. -/
 
 private def modPower (m : ℕ) : ℕ → ℕ → ℕ → ℕ
@@ -1910,3 +2108,7 @@ end A113257Sieve
 #print axioms A113257Sieve.primeCount_le_of_square_weights
 #print axioms A113257Sieve.primeCount_le_selbergLevel
 #print axioms A113257Sieve.primeCount_isBigO_log
+#print axioms A113257Sieve.residue_count
+#print axioms A113257Sieve.square_compatible_count
+#print axioms A113257Sieve.squareIndexCount_le_of_primes
+#print axioms A113257Sieve.square_density_zero
