@@ -11,7 +11,7 @@ namespace A166944Records
 /-- The index argument used in the defining gcd. -/
 def adjustedIndex (n : ℕ) : ℕ := if n%2 = 0 then n else n-2
 
-private theorem a_step {n : ℕ} (hn : 2 ≤ n) :
+theorem a_step {n : ℕ} (hn : 2 ≤ n) :
     a n = a (n-1)+(adjustedIndex n).gcd (a (n-1)) := by
   obtain ⟨j,rfl⟩ := Nat.exists_eq_add_of_le' hn
   simp only [a, adjustedIndex, Nat.add_sub_cancel]

@@ -28,7 +28,9 @@ was also computed one index at a time through 100,000,000 and produced
 the same records, event count and final value as the accelerated method.
 The results agree with the previously
 [kernel-checked record boundary at index 11,751,795,063](https://github.com/tara-sooo/A166944-Lean/blob/a05fb69fa826efed102c141a5be901bbcfaa9f9f/A166944/VerifiedBoundaryRecordExtension.lean).
-The longer numerical replay uses the external verifier described below.
+The accelerated path can also be checked in Lean through the full
+2 × 10¹⁸ bound. The external verifier independently reproduces the
+record list and event count.
 
 ## Reproduce and verify
 
@@ -71,3 +73,35 @@ and run the following from that checkout.
 lake build 'FormalConjectures.OEIS.«166944»'
 lake env lean /absolute/path/to/AffineRuns.lean
 ```
+
+## Check the full prefix in Lean
+
+The generated proof uses the pinned checkout and the same
+`audit-2e18.json` ledger. From this directory, with an absolute path
+to that checkout, run:
+
+```sh
+kernel_build=$(mktemp -d)
+python3 generate-lean.py audit-2e18.json "$kernel_build"
+bash check-kernel.sh /absolute/path/to/formal-conjectures . "$kernel_build"
+```
+
+`Pratt.lean` proves soundness of the recursive Lucas primality checks,
+including completeness of the input prime factorizations.
+`Replay.lean` proves that each verified interval preserves the current
+value, the largest difference with an attained witness, and the
+alignment and twin-prime conclusions for every earlier strict record
+above five. The generated blocks use kernel reduction with
+`by decide` for the bounded arithmetic. The final module checks these
+theorems:
+
+- `record_before_bound` proves the two record conclusions at every
+  index up to 2,000,000,000,000,000,000.
+- `claims_for_record_value` proves the two conclusions for every
+  strict record value from 6 through 1,577,311,321,124,677,111.
+- `endpoint_value` proves the exact value of the recurrence at the
+  final index.
+
+The final module prints the axioms of each theorem. The replay and
+primality witnesses use only `propext`, `Classical.choice`, and
+`Quot.sound`.
