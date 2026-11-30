@@ -92,9 +92,12 @@ earlier entirely blank cycles. Lean checks the soundness of the
 directed-walk test and its use with arbitrary read-one instructions.
 The concrete counts come from running the Lean program and agree
 with the independent Python enumeration. The Lean runner also
-checks disjointness from the entirely blank-cycle class.
+checks disjointness from the entirely blank-cycle class. The four
+concrete counts also reduce in the Lean kernel in 25 independent
+blocks with a separate theorem for their sum.
 [Soundness proof](DirectedCounts.lean) · [Axiom report](check-directed-counts.log) ·
-[Lean count](lean-directed.tsv) · [Independent count](directed-counts.tsv)
+[Lean count](lean-directed.tsv) · [Independent count](directed-counts.tsv) ·
+[Kernel axiom report](check-directed-aggregate.log)
 
 ## Blank-read trajectories with reversals
 
@@ -123,8 +126,8 @@ The arithmetic test counts 186,718 blank tables, including all
 180,034 from the previous two tests. There are 6,684 new tables,
 with 3,141, 2,763, 702, and 78 according to the number of preceding
 silent steps. The full test certifies 1,823,417,968,750 named
-machines when the read-one rows are filled. These concrete
-enumerations run in Python.
+machines when the read-one rows are filled. The arithmetic
+enumeration runs in Python.
 
 The second program simulates up to 25 steps and gives the same
 total. There are at most five steps before the first repeated
@@ -136,6 +139,16 @@ has a witness with shift zero or one. Thus some collision is seen
 at an index at most $4+4\cdot5=24$ whenever any collision exists.
 An instruction that halts on the blank walk is encountered before
 the first repeated state.
+Lean constructs the periodic trace from the state repetition by
+step five, proves that the 25-step horizon detects any collision,
+and checks soundness of a Boolean simulator for every completion
+of the five read-one instructions. Running that verifier on all
+blank tables also returns 186,718.
+[Trace construction](TraceGeneration.lean) ·
+[25-step theorem](BlankHorizon.lean) ·
+[Sound executable verifier](BlankDecision.lean) ·
+[Lean count](lean-blank-horizon.tsv)
+
 [Periodic count](periodic-reads.tsv) ·
 [Arithmetic enumeration](check-periodic-reads.py) ·
 [Direct simulation](check-blank-horizon.py)
@@ -150,10 +163,12 @@ Lean 4.33.1 and the package cache installed. From this directory:
     cd "$fc"
     lake build FormalConjectures.Wikipedia.BusyBeaver
     export LEAN_PATH="$work"
-    for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts BlankReads PeriodicReads; do
+    for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts \
+      BlankReads PeriodicReads TraceGeneration BlankHorizon BlankDecision BlankFinite; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --run "$work/run-directed.lean"
+    lake env lean --run "$work/run-blank-horizon.lean"
     lake env lean --root="$work" "$work/Chains.lean"
 
 The independent counts can be reproduced in the research directory
@@ -164,3 +179,8 @@ independent directed-walk count.
 
 Run <code>python3 check-periodic-reads.py</code> and
 <code>python3 check-blank-horizon.py</code> for the two periodic counts.
+
+From the research directory, run the 25-module kernel replay of the
+directed count as follows. The final argument is the number of jobs.
+
+    bash check-kernel-count.sh "$fc" directed 2
