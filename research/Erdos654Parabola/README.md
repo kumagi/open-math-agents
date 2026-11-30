@@ -16,6 +16,13 @@ The theorem <code>Erdos654CollisionCounting.near_one_iff_collision</code>
 proves that the exact Erdős conjecture is equivalent to finding a pin
 with sublinear ordered collision count.
 
+[Bisectors.lean](Bisectors.lean) proves that the perpendicular-bisector
+map is injective on unordered pairs of distinct points in general
+position. Equal bisectors force the segments to have the same direction.
+A shared endpoint or a shared midpoint would give three collinear
+points. With disjoint endpoints and different midpoints, the proof
+constructs the center of a circle through all four endpoints.
+
 For the integer parabola $\{(t,t^2):t\in\mathbb Z\}$, there is a point
 that sees all $n-1$ possible distances. Lean proves this stronger
 integer result in [IntegerParabola.lean](IntegerParabola.lean), in the
@@ -108,3 +115,6 @@ The axiom report is in [check-integer-parabola.log](check-integer-parabola.log).
 For the collision-counting equivalence, run the same Lean command on
 [CollisionCounting.lean](CollisionCounting.lean). Its axiom report is in
 [check-collision-counting.log](check-collision-counting.log).
+
+The same Lean command checks [Bisectors.lean](Bisectors.lean). See its
+[axiom report](check-bisectors.log).
