@@ -62,7 +62,7 @@ bound. [Formal Conjectures statement and refutation attribution](https://github.
 ## Lean verifies the first 60 least witnesses
 
 `A248197.first_sixty` establishes the stated divisibility, strict
-quadratic bound for (n>2), and minimality for every (1\le n\le60).
+quadratic bound for $n>2$, and minimality for every $1\le n\le60$.
 The certificate checks the consecutive primes from 2 through the
 largest rank needed by the proposed witnesses. It verifies primality
 and every gap by structural trial division, then uses the prime-count

@@ -28,9 +28,16 @@ def main():
     parser.add_argument("limit", type=int)
     parser.add_argument("output", type=Path)
     a = parser.parse_args()
-    rows = [tuple(map(int, line.split()[1:3])) for line in a.report.read_text().splitlines()
-            if line.startswith("witness\t")]
-    witness = dict(rows)
+    witness = {}
+    for line in a.report.read_text().splitlines():
+        row = line.split()
+        if not row:
+            continue
+        if row[0] == "witness":
+            row = row[1:]
+        if row[0].isdigit():
+            n, m = map(int, row[:2])
+            witness[n] = m
     m = max(a.limit, max(witness[i] for i in range(1, a.limit+1)))
     sieve_limit = 100
     while True:
