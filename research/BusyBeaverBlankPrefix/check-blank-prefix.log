@@ -1,0 +1,2 @@
+'BlankPrefix.not_halting_of_full_blank_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.exists_first_exit' depends on axioms: [propext, Classical.choice, Quot.sound]
