@@ -1,0 +1,2 @@
+'GreenSparse.palCNF_sat_iff' depends on axioms: [propext, Quot.sound]
+'GreenSparse.no_pal_of_unsat' depends on axioms: [propext, Classical.choice, Quot.sound]
