@@ -39,7 +39,7 @@ positive squarefree $d$, the count of indices $n<N$ with $d\mid a(n)$
 differs from $N/d$ by at most $d^2$. The Selberg-weight argument then
 gives `primeCount_le_selbergLevel_moment`, with error bounded by the
 square of the second moment of the sieve divisors.
-The theorem `primeCount_le_nine_log` proves $P(N)\le9N/\log N$ for $N\ge2$.
+The theorem `primeCount_le_seven_log` proves $P(N)\le7N/\log N$ for $N\ge2$.
 For every $\varepsilon>0$, `primeCount_eventually_le_six_add` proves
 $P(N)\le(6+\varepsilon)N/\log N$ for all sufficiently large $N$. See
 [Quantitative.md](Quantitative.md) for the proof in ordinary mathematical notation.

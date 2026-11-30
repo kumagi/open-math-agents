@@ -1760,6 +1760,287 @@ theorem primeCount_isBigO_log :
 
 end SelbergOptimization
 
+section ExplicitSeven
+
+open scoped Classical
+
+private theorem passes_of_short_period (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (T : ℕ)
+    (hT : ∀ p ∈ s, p*(p*(p-1)) ∣ T) (n k : ℕ) :
+    passes s (n+k*T) ↔ passes s n := by
+  simp only [passes, ← ZMod.natCast_eq_zero_iff]
+  apply forall₂_congr
+  intro p hp
+  let : Fact p.Prime := ⟨hs p hp⟩
+  obtain ⟨j, rfl⟩ := hT p hp
+  rw [show k * (p*(p*(p-1))*j) = (k*j)*(p*(p*(p-1))) by ac_rfl, period]
+
+private theorem short_count_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (T : ℕ)
+    (hT : ∀ p ∈ s, p*(p*(p-1)) ∣ T) (k : ℕ) :
+    sieveCount s (k*T) = k*sieveCount s T := by
+  unfold sieveCount
+  simp only [card_filter]
+  rw [sum_blocks]
+  calc
+    _ = ∑ _i ∈ range k, ∑ n ∈ range T, if passes s n then 1 else 0 := by
+      apply sum_congr rfl
+      intro i _
+      apply sum_congr rfl
+      intro n _
+      rw [Nat.add_comm, passes_of_short_period s hs T hT]
+    _ = _ := by simp
+
+private theorem short_ratio (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (T : ℕ)
+    (hT0 : 0 < T) (hT : ∀ p ∈ s, p*(p*(p-1)) ∣ T) :
+    (sieveCount s T : ℝ) / T = ∏ p ∈ s, (1 - (1 : ℝ)/p) := by
+  have e := short_count_mul s hs T hT (sievePeriod s)
+  rw [Nat.mul_comm (sievePeriod s) T, sieve_count_period_mul s hs] at e
+  have eR : (T : ℝ) * (sieveCount s (sievePeriod s) : ℝ) =
+      (sievePeriod s : ℝ) * sieveCount s T := by exact_mod_cast e
+  have hperiod : 0 < sievePeriod s := by
+    apply prod_pos
+    intro p hp
+    have h := (hs p hp).two_le
+    exact Nat.mul_pos (hs p hp).pos (Nat.mul_pos (hs p hp).pos (by omega))
+  rw [← sieveRatio s hs]
+  apply (div_eq_div_iff (by exact_mod_cast hT0.ne') (by exact_mod_cast hperiod.ne')).mpr
+  linarith only [eR]
+
+private theorem short_prime_bound (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (T M N : ℕ)
+    (hT0 : 0 < T) (hT : ∀ p ∈ s, p*(p*(p-1)) ∣ T) (hM : ∀ p ∈ s, p < M) :
+    (primeCount N : ℝ) ≤ (∏ p ∈ s, (1 - (1 : ℝ)/p)) * ((N : ℝ)+T)+M := by
+  have hN : N ≤ (N/T+1)*T := by
+    have ha := Nat.mod_lt N hT0
+    have hb := Nat.mod_add_div N T
+    rw [Nat.add_mul, one_mul, Nat.mul_comm (N/T) T]
+    omega
+  have hcount : sieveCount s N ≤ (N/T+1)*sieveCount s T := by
+    rw [← short_count_mul s hs T hT]
+    exact card_le_card (filter_subset_filter _ (range_mono hN))
+  have hP := primeCount_le s hs N M hM
+  have h : (primeCount N : ℝ) ≤ ((N/T : ℕ) + (1 : ℝ)) * (sieveCount s T) + M := by
+    exact_mod_cast hP.trans (Nat.add_le_add_right hcount M)
+  have hpos : (0 : ℝ) < T := by exact_mod_cast hT0
+  have hQ : ((N/T : ℕ) : ℝ) ≤ (N : ℝ)/T := by
+    apply (le_div_iff₀ hpos).mpr
+    exact_mod_cast Nat.div_mul_le_self N T
+  calc
+    _ ≤ ((N : ℝ)/T+1)*(sieveCount s T)+M :=
+      by
+        refine h.trans ?_
+        gcongr
+    _ = _ := by
+      rw [← short_ratio s hs T hT0 hT]
+      field_simp [hpos.ne']
+
+private theorem tiny_sieve (N : ℕ) : (primeCount N : ℝ) ≤ (4/15)*(N : ℝ)+246 := by
+  let s : Finset ℕ := {2,3,5}
+  have info (p : ℕ) (hp : p ∈ s) : p.Prime ∧ p*(p*(p-1)) ∣ 900 ∧ p < 6 := by
+    simp [s] at hp
+    rcases hp with rfl | rfl | rfl <;> decide
+  have h := short_prime_bound s (fun p hp => (info p hp).1) 900 6 N (by decide)
+    (fun p hp => (info p hp).2.1) (fun p hp => (info p hp).2.2)
+  norm_num [s, Finset.prod_insert] at h
+  linarith
+
+private theorem small_sieve (N : ℕ) : (primeCount N : ℝ) ≤ (192/1001)*(N : ℝ)+172972814 := by
+  let s : Finset ℕ := {2,3,5,7,11,13}
+  have info (p : ℕ) (hp : p ∈ s) : p.Prime ∧ p*(p*(p-1)) ∣ 901800900 ∧ p < 14 := by
+    simp [s] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have h := short_prime_bound s (fun p hp => (info p hp).1) 901800900 14 N (by decide)
+    (fun p hp => (info p hp).2.1) (fun p hp => (info p hp).2.2)
+  norm_num [s, Finset.prod_insert] at h
+  linarith
+
+private theorem exp_nat_lower (n : ℕ) : (8/3 : ℝ)^n ≤ Real.exp (n : ℝ) := by
+  have h : (8/3 : ℝ) ≤ Real.exp 1 := (lt_trans (by norm_num) Real.exp_one_gt_d9).le
+  have hh := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 8/3) h n
+  simpa only [← Real.exp_nat_mul, mul_one] using hh
+
+private theorem nat_lower_of_log_lower {n : ℝ} (hn : 0 < n) {k : ℕ}
+    (h : (k : ℝ) ≤ Real.log n) : (8/3 : ℝ)^k ≤ n :=
+  (exp_nat_lower k).trans (by simpa only [Real.exp_log hn] using Real.exp_le_exp.mpr h)
+
+private theorem small_scaled {P n r e L H K : ℝ} (hn : 0 < n) (hlog : 0 < L)
+    (hP : P ≤ r*n+e) (hL : L ≤ H) (hK : K ≤ n) (hKpos : 0 < K)
+    (hr : 0 ≤ r) (he : 0 ≤ e) (hbound : H*(r+e/K) ≤ 7) :
+    P ≤ 7*(n/L) := by
+  conv_rhs => rw [← mul_div_assoc]
+  apply (le_div_iff₀ hlog).mpr
+  have hdiv := div_le_div_of_nonneg_left he hKpos hK
+  have hterm : (r*n+e)*L ≤ (r+e/K)*H*n := by
+    calc
+      _ = (r+e/n)*L*n := by field_simp [hn.ne']
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        (mul_le_mul (add_le_add_right hdiv r) hL hlog.le (by positivity)) hn.le
+  have e' := mul_le_mul_of_nonneg_right hbound hn.le
+  nlinarith [mul_le_mul_of_nonneg_right hP hlog.le]
+
+private theorem primeCount_le_seven_small_log (N : ℕ) (hN : 2 ≤ N) (hsmall : Real.log N ≤ 34) :
+    (primeCount N : ℝ) ≤ 7*((N : ℝ)/Real.log N) := by
+  let n : ℝ := N
+  let L := Real.log n
+  have hn : 1 < n := by
+    change (1 : ℝ) < (N : ℝ)
+    exact_mod_cast (show 1 < N by omega)
+  have hn0 := zero_lt_one.trans hn
+  have hLpos := Real.log_pos hn
+  change L ≤ 34 at hsmall
+  change (primeCount N : ℝ) ≤ 7*(n/L)
+  by_cases hl : L ≤ 7
+  · have hc : primeCount N ≤ N := (card_filter_le _ _).trans (card_range N).le
+    have hc' : (primeCount N : ℝ) ≤ n := by
+      change (primeCount N : ℝ) ≤ (N : ℝ)
+      exact_mod_cast hc
+    refine hc'.trans ?_
+    conv_rhs => rw [← mul_div_assoc]
+    exact (le_div_iff₀ hLpos).mpr (by nlinarith)
+  by_cases h12 : L ≤ 12
+  · have h900 : (900 : ℝ) ≤ n := (by norm_num : (900 : ℝ) ≤ (8/3)^7).trans
+      (nat_lower_of_log_lower (k := 7) hn0 (by norm_num; exact le_of_not_ge hl))
+    exact small_scaled hn0 hLpos (tiny_sieve N) h12 h900 (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  by_cases h24 : L ≤ 24
+  · have h100000 : (100000 : ℝ) ≤ n := (by norm_num : (100000 : ℝ) ≤ (8/3)^12).trans
+      (nat_lower_of_log_lower (k := 12) hn0 (by norm_num; exact le_of_not_ge h12))
+    exact small_scaled hn0 hLpos (tiny_sieve N) h24 h100000 (by norm_num)
+      (by norm_num) (by norm_num) (by norm_num)
+  have hlarge : (16000000000 : ℝ) ≤ n :=
+    (by norm_num : (16000000000 : ℝ) ≤ (8/3)^24).trans
+      (nat_lower_of_log_lower (k := 24) hn0 (by norm_num; exact le_of_not_ge h24))
+  exact small_scaled hn0 hLpos (small_sieve N) hsmall hlarge (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+
+
+private theorem square_sum_half {z : ℕ} (hz : 4 ≤ z) :
+    (∑ j ∈ range (z+1), (j : ℝ)^2) ≤ (z : ℝ)^3/2 := by
+  induction z, hz using Nat.le_induction with
+  | base => norm_num [sum_range_succ]
+  | succ z hz ih =>
+    rw [sum_range_succ]
+    push_cast
+    have hzR : (4 : ℝ) ≤ z := by exact_mod_cast hz
+    have hstep : (z : ℝ)^3/2 + ((z : ℝ)+1)^2 ≤ ((z : ℝ)+1)^3/2 := by
+      nlinarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) z) (sub_nonneg.mpr hzR)]
+    exact (add_le_add_left ih _).trans hstep
+
+private theorem tail_log_bound {L T s : ℝ}
+    (hT : 0 < T) (h : T ≤ L) (hs : 0 < s) (hscale : 1 ≤ s*T) :
+    L ≤ (T/Real.exp (s*T))*Real.exp (s*L) := by
+  have he := Real.add_one_le_exp (s*(L-T))
+  have hm := mul_le_mul_of_nonneg_left he hT.le
+  have hlinear : L ≤ T*(s*(L-T)+1) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hscale) (sub_nonneg.mpr h)]
+  calc
+    _ ≤ T * Real.exp (s*(L-T)) := hlinear.trans hm
+    _ = _ := by
+      rw [mul_sub, Real.exp_sub, div_mul_eq_mul_div, mul_comm _ T, ← mul_div_assoc]
+
+private theorem scaled_tail {n c r s T : ℝ} (hn : 1 < n) (hc : 0 ≤ c)
+    (hs : 0 < s) (hrs : r+s = 1) (hT : 0 < T) (h : T ≤ Real.log n) (hscale : 1 ≤ s*T) :
+    c*n^r ≤ (c*T/Real.exp (s*T))*(n/Real.log n) := by
+  have hn0 := zero_lt_one.trans hn
+  conv_rhs => rw [← mul_div_assoc]
+  apply (le_div_iff₀ (Real.log_pos hn)).mpr
+  have hb : Real.log n ≤ (T/Real.exp (s*T))*n^s := by
+    rw [Real.rpow_def_of_pos hn0, mul_comm (Real.log n) s]
+    exact tail_log_bound hT h hs hscale
+  calc
+    _ ≤ c*n^r*((T/Real.exp (s*T))*n^s) := mul_le_mul_of_nonneg_left hb (by positivity)
+    _ = (c*T/Real.exp (s*T))*(n^r*n^s) := by ring
+    _ = _ := by rw [← Real.rpow_add hn0, hrs, Real.rpow_one]
+
+private theorem exp_34_tenths : (28 : ℝ) ≤ Real.exp (34/10) := by
+  have h := exp_nat_lower 3
+  have hq := Real.quadratic_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 2/5)
+  have hm := mul_le_mul h hq (by norm_num) (by positivity)
+  rw [← Real.exp_add] at hm
+  norm_num at hm
+  linarith
+
+private theorem exp_34_seventeen_twentieths : (5100 : ℝ) ≤ Real.exp ((17/20)*34) := by
+  have h := (by norm_num : (5100 : ℝ) ≤ (8/3)^9).trans (exp_nat_lower 9)
+  exact h.trans (Real.exp_le_exp.mpr (by norm_num))
+
+private theorem primeCount_le_seven_large_log (N : ℕ) (hN : 2 ≤ N) (hlarge : 34 ≤ Real.log N) :
+    (primeCount N : ℝ) ≤ 7*((N : ℝ)/Real.log N) := by
+  let n : ℝ := N
+  have hn : 1 < n := by
+    change (1 : ℝ) < (N : ℝ)
+    exact_mod_cast (show 1 < N by omega)
+  have hn0 := zero_lt_one.trans hn
+  have hlog := Real.log_pos hn
+  let x := n^(3/20 : ℝ)
+  let z := ⌊x⌋₊
+  have hxpos : 0 < x := Real.rpow_pos_of_pos hn0 _
+  have hlogx : Real.log x = (3/20)*Real.log n := by
+    dsimp [x]
+    rw [Real.log_rpow hn0]
+  have hx : 4 ≤ x := by
+    apply (Real.log_le_log_iff (by norm_num) hxpos).mp
+    have hlo := Real.log_le_sub_one_of_pos (by norm_num : 0 < (4 : ℝ))
+    linarith
+  have hz : 4 ≤ z := (Nat.le_floor_iff hxpos.le).mpr (by simpa using hx)
+  have hzR : (z : ℝ) ≤ x := Nat.floor_le hxpos.le
+  have hzS : x < (z+1 : ℕ) := by
+    simpa only [Nat.cast_add, Nat.cast_one] using Nat.lt_floor_add_one x
+  have hmain : n/Real.log (z+1 : ℕ) ≤ (20/3)*(n/Real.log n) := by
+    have hl := (Real.log_le_log hxpos hzS.le)
+    rw [hlogx] at hl
+    calc
+      _ ≤ n/((3/20)*Real.log n) := div_le_div_of_nonneg_left hn0.le (by positivity) hl
+      _ = _ := by ring
+  have hcut : ((z+1 : ℕ) : ℝ) ≤ (3/2)*x := by push_cast; linarith
+  have hsub : squarefreeUpTo z ⊆ range (z+1) := by
+    intro d hd
+    rw [mem_range]
+    exact Nat.lt_succ_of_le (mem_Icc.mp (mem_filter.mp hd).1).2
+  have hm : (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2) ≤ (z : ℝ)^3/2 :=
+    (sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)).trans
+      (square_sum_half hz)
+  have hm' : (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 ≤ (1/4)*n^(9/10 : ℝ) := by
+    have ht := hm.trans (div_le_div_of_nonneg_right (pow_le_pow_left₀ (Nat.cast_nonneg z) hzR 3)
+      (by norm_num : (0 : ℝ) ≤ 2))
+    calc
+      _ ≤ (x^3/2)^2 := pow_le_pow_left₀ (by positivity) ht 2
+      _ = (1/4)*x^6 := by ring
+      _ = _ := by
+        dsimp [x]
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le]
+        norm_num
+  have hrat : 0 ≤ n/Real.log n := div_nonneg hn0.le hlog.le
+  have h1 : (1/4)*n^(9/10 : ℝ) ≤ (17/56)*(n/Real.log n) := by
+    apply (scaled_tail hn (c := 1/4) (s := 1/10) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) hlarge (by norm_num)).trans
+    have he : (28 : ℝ) ≤ Real.exp ((1/10)*34) := by
+      convert exp_34_tenths using 2 <;> norm_num
+    have h := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ (1/4)*34) (by norm_num) he
+    apply mul_le_mul_of_nonneg_right _ hrat
+    norm_num at h ⊢
+    exact h
+  have h2 : (3/2)*x ≤ (1/100)*(n/Real.log n) := by
+    dsimp [x]
+    apply (scaled_tail hn (c := 3/2) (s := 17/20) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num) hlarge (by norm_num)).trans
+    have h := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ (3/2)*34)
+      (by norm_num) exp_34_seventeen_twentieths
+    apply mul_le_mul_of_nonneg_right _ hrat
+    norm_num at h ⊢
+    exact h
+  have hf := primeCount_le_selbergLevel_moment N z (by omega)
+  change (primeCount N : ℝ) ≤ 7*(n/Real.log n)
+  linarith [hcut.trans h2, hm'.trans h1]
+
+/-- Every initial interval has at most $7N/\log N$ prime-valued indices. -/
+theorem primeCount_le_seven_log (N : ℕ) (hN : 2 ≤ N) :
+    (primeCount N : ℝ) ≤ 7*((N : ℝ)/Real.log N) := by
+  by_cases h : Real.log N ≤ 34
+  · exact primeCount_le_seven_small_log N hN h
+  · exact primeCount_le_seven_large_log N hN (le_of_not_ge h)
+
+end ExplicitSeven
+
+
 
 /- Kernel-checked divisor witnesses for A113257. -/
 
@@ -2309,3 +2590,5 @@ end A113257Sieve
 
 #print axioms A113257Sieve.primeCount_le_selbergLevel_moment
 #print axioms A113257Sieve.primeCount_le_nine_log
+
+#print axioms A113257Sieve.primeCount_le_seven_log

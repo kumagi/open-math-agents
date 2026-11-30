@@ -133,3 +133,32 @@ $(21/32)N/\log N$ and $(7/6)N/\log N$ respectively, using $e\ge8/3$.
 The main term is at most $7N/\log N$. For $\log N\le9$, use
 $P(N)\le N$. This proves $P(N)\le9N/\log N$ for every $N\ge2$ in
 `primeCount_le_nine_log`.
+
+## Uniform constant seven
+
+The shorter periods for the primes through 5 and through 13 give convenient
+finite-sieve estimates for small and moderate $N$. When $T$ is any common
+period, its survivor fraction agrees with that of the product period. This
+follows by counting the same product of the two periods in either order.
+At most one full period's survivors contribute to the incomplete period.
+
+| Primes | Common period | Survivor fraction | Upper bound for $P(N)$ |
+| --- | ---: | ---: | --- |
+| 2, 3, 5 | 900 | $4/15$ | $(4/15)N+246$ |
+| 2, 3, 5, 7, 11, 13 | 901800900 | $192/1001$ | $(192/1001)N+172972814$ |
+
+Write $L=\log N$. The trivial bound $P(N)\le N$ applies for $L\le7$.
+For $7<L\le12$, $12<L\le24$, and $24<L\le34$, use the relevant
+bound above with $N\ge900$, $N\ge100000$, or $N\ge16000000000$,
+respectively. These follow from $e\ge8/3$.
+
+For $L\ge34$ set $z=\lfloor N^{3/20}\rfloor$. Then $z\ge4$ and
+$\sum_{d\le z}d^2\le z^3/2$. The squared error is at most $N^{9/10}/4$.
+The main term contributes at most $(20/3)N/L$, and the small-prime
+exception contributes at most $(3/2)N^{3/20}$. For $s>0$ and $sT\ge1$,
+the inequality $1+s(L-T)\le e^{s(L-T)}$ gives
+$Le^{-sL}\le Te^{-sT}$ for $L\ge T$.
+With $T=34$, $e^{34/10}\ge28$ and $e^{34(17/20)}\ge5100$, the two
+error terms contribute at most $(17/56+1/100)N/L$. Thus the coefficient
+is bounded by $20/3+17/56+1/100<7$.
+The Lean theorem is primeCount_le_seven_log.
