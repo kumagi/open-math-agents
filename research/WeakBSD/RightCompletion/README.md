@@ -55,6 +55,24 @@ absolute convergence on the elliptic Dirichlet half-plane. The last input
 has a separate verified proof in the project. The module leaves modularity
 and identification of the actual Fricke eigenrelation as hypotheses.
 
+## Nonvanishing and exact trivial-zero orders
+
+`EulerNonvanishing.lean` proves that an absolutely summable multiplicative
+series is nonzero when each local Euler sum is nonzero. Summing the absolute
+values of the terms with positive prime-power exponent controls the deviations
+of the Euler sums from one. The proof uses the injectivity of the positive
+prime-power indexing map and the nonvanishing criterion for an absolutely
+convergent product.
+
+The local elliptic series have the coefficient recurrence for the reciprocal
+of a quadratic, allowing the linear and constant cases at the bad primes.
+When the weighted coefficients are summable, multiplying their sum by the
+local polynomial evaluated at the prime factor gives one. This proves
+nonvanishing on the absolute-convergence half-plane without estimating the
+local roots in this step. The matched Mellin model therefore has a simple
+zero at every nonpositive integer. `EllipticNonvanishing.lean` composes these
+lemmas with the project's merged absolute-convergence proof.
+
 ## Reproduction
 
 Use Lean 4.33.1 and Formal Conjectures at revision
@@ -91,6 +109,21 @@ lake env sh -c '
   done
   lean --root="$2" "$2/FrickeModel.lean"
 ' _ "$build_dir" "$source_dir" "$r1_module" "$r1_h3_module"
+```
+
+To check the Euler product and the composition with the merged proof, run
+these commands after the R1 modules have been compiled.
+
+```sh
+convergence=proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H1.lean
+git -C "$contribution_repo" show "$r2_revision:$convergence" > "$build_dir/MergedConvergence.lean"
+lake env sh -c '
+  set -e
+  export LEAN_PATH="$1:$LEAN_PATH"
+  lean --root="$2" -o "$1/EulerNonvanishing.olean" "$2/EulerNonvanishing.lean"
+  lean --root="$1" -o "$1/MergedConvergence.olean" "$1/MergedConvergence.lean"
+  lean --root="$2" "$2/EllipticNonvanishing.lean"
+' _ "$build_dir" "$source_dir"
 ```
 
 The audited theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
