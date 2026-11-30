@@ -1,9 +1,9 @@
-# The two-base exponent question through x = 38
+# The two-base exponent question through x = 39
 
-If the real number x is at most 38 and both 2^x and 3^x are integers,
+If the real number x is at most 39 and both 2^x and 3^x are integers,
 then x is a nonnegative integer. The full numerical certificate
-excludes 274,877,906,905 non-powers of two among the candidate values
-of 2^x. The 39 powers of two give the integer exponents directly.
+excludes 549,755,813,848 non-powers of two among the candidate values
+of 2^x. The 40 powers of two give the integer exponents directly.
 The universal problem remains open.
 [Original MathOverflow question](https://mathoverflow.net/questions/17560/)
 · [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
@@ -57,7 +57,7 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Interpolation certificates from x = 31 to x = 38
+## Interpolation certificates from x = 31 to x = 39
 
 For $f(m)=m^t$ with $t=\log(3)/\log(2)$, use directed MPFR bounds
 on $f(A),\ldots,f(A+4)$ at the start $A$ of each block. Their
@@ -84,8 +84,9 @@ rechecked with direct MPFR arithmetic.
 | x = 35 to 36 | 34,359,738,367 | 1,120 |
 | x = 36 to 37 | 68,719,476,735 | 2,157 |
 | x = 37 to 38 | 137,438,953,471 | 4,387 |
+| x = 38 to 39 | 274,877,906,943 | 139,893 |
 
-The additional 896 shards are contiguous. Every shard has an
+The additional 1,024 shards are contiguous. Every shard has an
 independent integer-log check of its tightest reported point.
 The tightest overall certified margin is
 `0x1.9040cbfffffffp-43` at m = 102,083,400,587.
@@ -94,23 +95,30 @@ and gives the same exclusion count, in *scan32-direct.tsv*.
 The *compare* option also checks 799,995 non-power candidates
 against direct 224-bit MPFR near several range endpoints. The
 reports are in *compare-direct.tsv* and *compare-wide.tsv*.
+For x up to 39 the extended build uses 62 fractional bits, so the
+scaled integer endpoints fit the signed 128-bit representation.
+A separate comparison checks 749,997 non-powers against direct
+224-bit MPFR near the endpoints for 38, 39 and 40.
+The report is *compare-extended.tsv*.
 
 ```sh
 c++ -O3 -std=c++17 scan-interpolated.cpp -lmpfr -lgmp -o scan-interpolated
 c++ -O3 -std=c++17 -DTWO_BASES_WIDE scan-interpolated.cpp -lmpfr -lgmp -o scan-wide
-for e in 32 33 34 35 36 37 38; do
+c++ -O3 -std=c++17 -DTWO_BASES_EXTENDED scan-interpolated.cpp -lmpfr -lgmp -o scan-extended
+for e in 32 33 34 35 36 37 38 39; do
   mkdir -p "work-$e"
   base=$((1 << (e-1)))
   stride=$((base/128))
   scanner=./scan-wide
   if [ "$e" -eq 33 ]; then scanner=./scan-interpolated; fi
+  if [ "$e" -eq 39 ]; then scanner=./scan-extended; fi
   for i in $(seq 0 127); do
     "$scanner" "$((base+i*stride+1))" "$((base+(i+1)*stride))" > "work-$e/scan-$i.tsv"
   done
   python3 collect-interpolation.py "work-$e" "$e" "check-$e.tsv"
   diff -u "interpolation$e.tsv" "check-$e.tsv"
 done
-cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv interpolation37.tsv interpolation38.tsv > combined.tsv
+cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv interpolation37.tsv interpolation38.tsv interpolation39.tsv > combined.tsv
 python3 audit.py combined.tsv
 ```
 
@@ -163,6 +171,12 @@ close_build=$(mktemp -d)
 python3 prepare-close-cases.py . scan31.tsv "$close_build"
 bash check-close-cases.sh /absolute/path/to/formal-conjectures "$close_build"
 ```
+
+Lean also proves that the twelve tightest reported points from
+the x ≤ 38 interval scan are excluded, including m = 102,083,400,587.
+Copy `Tightest.lean` into the same build and check it with
+`lake env lean` using that build in `LEAN_PATH`. The theorem
+`TwoBasesClose.tightest_excluded` uses only standard axioms.
 
 ## A primitive counterexample
 

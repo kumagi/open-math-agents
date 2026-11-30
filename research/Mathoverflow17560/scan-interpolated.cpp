@@ -10,7 +10,11 @@
 using i128 = __int128_t;
 using u128 = __uint128_t;
 
-#ifdef TWO_BASES_WIDE
+#if defined(TWO_BASES_EXTENDED)
+constexpr unsigned fraction_bits = 62;
+constexpr unsigned block_bits = 12;
+constexpr unsigned last_exponent = 40;
+#elif defined(TWO_BASES_WIDE)
 constexpr unsigned fraction_bits = 66;
 constexpr unsigned block_bits = 12;
 constexpr unsigned last_exponent = 38;
@@ -97,7 +101,7 @@ public:
 
         // For 1 < t < 2, |(d/dx)^5 x^t|/5! <= start^(-3) on this block.
         // The Newton interpolation remainder is bounded by block_size^5/start^3.
-#ifdef TWO_BASES_WIDE
+#if defined(TWO_BASES_WIDE) || defined(TWO_BASES_EXTENDED)
         const int magnitude = std::numeric_limits<unsigned long>::digits - 1 - __builtin_clzl(start);
         const int remainder_bits = int(fraction_bits + 5 * block_bits) - 3 * magnitude;
         remainder_bound = remainder_bits <= 0 ? 1 : (i128{1} << remainder_bits);
@@ -114,7 +118,11 @@ public:
         if (lower <= 0 || lower > upper) {
             throw std::runtime_error("invalid interpolation enclosure");
         }
-        floor = static_cast<unsigned long>(lower >> fraction_bits);
+        const i128 integral = lower >> fraction_bits;
+        if (integral > std::numeric_limits<unsigned long>::max()) {
+            throw std::overflow_error("integral endpoint");
+        }
+        floor = static_cast<unsigned long>(integral);
         const i128 left = i128(floor) << fraction_bits;
         const i128 right = checked_add(left, unit);
         if (left == lower || upper >= right) {
