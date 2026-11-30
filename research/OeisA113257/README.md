@@ -62,6 +62,12 @@ For every $\varepsilon>0$, `primeCount_eventually_le_six_add` proves
 $P(N)\le(6+\varepsilon)N/\log N$ for all sufficiently large $N$. See
 [Quantitative.md](Quantitative.md) for the proof in ordinary mathematical notation.
 
+The interval form counts prime terms at indices $m\le n<m+N$.
+For each $\varepsilon>0$, the bound $(6+\varepsilon)N/\log N$ holds
+for every starting point $m$ once $N$ is sufficiently large, with a
+single threshold independent of $m$. The finite bound with cutoff
+$z$ has no small-prime exception term when $m\ge z+1$.
+
 The term at 406 has 1,439,750 bits. Independent construction by summing
 the integer powers in Python gives SHA-256
 `699d7be994f2a8fdc0be5f6342dbb61e446b921091e7c87b6a9281684a2be062`

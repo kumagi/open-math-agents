@@ -162,3 +162,28 @@ With $T=34$, $e^{34/10}\ge28$ and $e^{34(17/20)}\ge5100$, the two
 error terms contribute at most $(17/56+1/100)N/L$. Thus the coefficient
 is bounded by $20/3+17/56+1/100<7$.
 The Lean theorem is primeCount_le_seven_log.
+
+## Uniform bounds on translated intervals
+
+Let $P(m,N)$ count prime terms at indices $m\le n<m+N$.
+The full-period distribution for shifted residue tests gives the
+same complete-period count for every choice of offsets and targets.
+The incomplete period contributes a discrepancy of at most
+$\prod_{p\in S}p(p-1)$ from its expected count $N/\prod_{p\in S}p$.
+This is the Lean theorem `shifted_count_remainder`.
+
+Give every prime the same offset $m$ and target zero to extend the
+squarefree $d^2$ remainder bound to the interval. The Selberg weight
+calculation is unchanged because its main term depends only on the interval
+length. A prime term divisible by a sieve prime at most $z$ can occur
+only at index at most $z$. This gives
+$$
+P(m,N)\le (z+1-m)_+ + \frac{N}{\log(z+1)}
++\left(\sum_{d\in\mathcal D}d^2\right)^2
+$$
+in `primeIntervalCount_le_selbergLevel_moment`, where $(u)_+=\max(u,0)$.
+In particular, for every $\varepsilon>0$ there is an $N_0$ such that
+$P(m,N)\le(6+\varepsilon)N/\log N$ for every $N\ge N_0$ and every
+$m$. The uniform quantifier over $m$ is inside the eventual statement
+in `primeIntervalCount_eventually_le_six_add`.
+[Axiom report](axioms-intervals.log)

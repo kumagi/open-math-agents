@@ -1,0 +1,4 @@
+'A113257Sieve.shifted_count_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A113257Sieve.squarefree_interval_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A113257Sieve.primeIntervalCount_le_selbergLevel_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A113257Sieve.primeIntervalCount_eventually_le_six_add' depends on axioms: [propext, Classical.choice, Quot.sound]

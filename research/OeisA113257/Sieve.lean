@@ -386,22 +386,40 @@ private theorem index_le_value (n : ℕ) : n ≤ a n := by
 /-- The count of prime values at indices below `N`. -/
 def primeCount (N : ℕ) : ℕ := ((range N).filter fun n => (a n).Prime).card
 
-private theorem primeCount_le (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (N M : ℕ) (hM : ∀ p ∈ s, p < M) :
-    primeCount N ≤ sieveCount s N + M := by
-  unfold primeCount sieveCount
-  have hsub : (range N).filter (fun n => (a n).Prime) ⊆ (range N).filter (passes s) ∪ range M := by
+/-- Count prime values in the interval starting at m of length N. -/
+def primeIntervalCount (m N : ℕ) : ℕ := ((range N).filter fun n => (a (m+n)).Prime).card
+
+noncomputable def sieveIntervalCount (s : Finset ℕ) (m N : ℕ) : ℕ :=
+  ((range N).filter fun n => passes s (m+n)).card
+
+theorem primeIntervalCount_zero (N : ℕ) : primeIntervalCount 0 N = primeCount N := by
+  simp only [primeIntervalCount, primeCount, Nat.zero_add]
+
+private theorem sieveIntervalCount_zero (s : Finset ℕ) (N : ℕ) :
+    sieveIntervalCount s 0 N = sieveCount s N := by
+  simp only [sieveIntervalCount, sieveCount, Nat.zero_add]
+
+private theorem primeIntervalCount_le (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (m N M : ℕ) (hM : ∀ p ∈ s, p < M) :
+    primeIntervalCount m N ≤ sieveIntervalCount s m N + (M-m) := by
+  unfold primeIntervalCount sieveIntervalCount
+  have hsub : (range N).filter (fun n => (a (m+n)).Prime) ⊆ (range N).filter (fun n => passes s (m+n)) ∪ range (M-m) := by
     intro n hn
     obtain ⟨hn, hp⟩ := mem_filter.mp hn
     simp only [mem_union, mem_filter, mem_range] at hn ⊢
-    by_cases hm : n < M
+    by_cases hm : n < M-m
     · exact Or.inr hm
     · refine Or.inl ⟨hn, fun p hps hdvd => ?_⟩
       rcases hp.eq_one_or_self_of_dvd p hdvd with h | h
       · exact (hs p hps).ne_one h
-      · exact hm ((index_le_value n).trans_lt (h ▸ hM p hps))
-  have hc := Finset.card_union_le ((range N).filter (passes s)) (range M)
+      · have hlt := (index_le_value (m+n)).trans_lt (h ▸ hM p hps)
+        exact hm (by omega)
+  have hc := Finset.card_union_le ((range N).filter (fun n => passes s (m+n))) (range (M-m))
   rw [card_range] at hc
   exact (card_le_card hsub).trans hc
+
+private theorem primeCount_le (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (N M : ℕ)
+    (hM : ∀ p ∈ s, p < M) : primeCount N ≤ sieveCount s N + M := by
+  simpa only [primeIntervalCount_zero, sieveIntervalCount_zero, Nat.sub_zero] using primeIntervalCount_le s hs 0 N M hM
 
 /-- The natural density of the prime-valued indices of A113257 is zero. -/
 theorem prime_density_zero : Tendsto (fun N : ℕ => (primeCount N : ℝ) / (N : ℝ)) atTop (𝓝 0) := by
@@ -881,39 +899,29 @@ private theorem shifted_count_zero (s : Finset ℕ) (N : ℕ) :
     simp [matchesShifted, hitsAll, ZMod.natCast_eq_zero_iff]
   rw [shiftedCount, hitCount, h]
 
-private theorem hit_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
-    hitCount s (k*sievePeriod s) = k*hitCount s (sievePeriod s) := by
-  simpa only [shifted_count_zero] using shifted_count_period_mul s hs (fun _ => 0) (fun _ => 0) k
-
 /-- The simultaneous multiples in one full period have density the
 reciprocal of the product of the tested primes. -/
 theorem hit_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
     hitCount s (sievePeriod s) = ∏ p ∈ s, p*(p-1) := by
   simpa only [shifted_count_zero] using shifted_count s hs (fun _ => 0) (fun _ => 0)
 
-/-- Over an arbitrary initial segment the discrepancy in the joint
-divisibility count is at most the square of the product of tested primes. -/
-theorem hit_count_remainder (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (N : ℕ) :
+/-- Uniform discrepancy for simultaneous residue conditions with independent offsets. -/
+theorem shifted_count_remainder (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (offset target : ℕ → ℕ) (N : ℕ) :
     let d := ∏ p ∈ s, p
-    |(hitCount s N : ℝ) - (N : ℝ) / d| ≤ (d : ℝ)^2 := by
+    |(shiftedCount s offset target N : ℝ) - (N : ℝ) / d| ≤
+      ((∏ p ∈ s, p*(p-1) : ℕ) : ℝ) := by
   let d := ∏ p ∈ s, p
   let P := sievePeriod s
-  let A := hitCount s P
+  let A := shiftedCount s offset target P
   have hd : 0 < d := prod_pos fun p hp => (hs p hp).pos
   have hP : 0 < P := by
     unfold P sievePeriod
     exact prod_pos fun p hp =>
       Nat.mul_pos (hs p hp).pos (Nat.mul_pos (hs p hp).pos (Nat.sub_pos_of_lt (hs p hp).one_lt))
   have hprod : P = d * A := by
-    change sievePeriod s = d * hitCount s (sievePeriod s)
-    rw [hit_count s hs, sievePeriod, ← prod_mul_distrib]
-  have hAn : A ≤ d ^ 2 := by
-    change hitCount s (sievePeriod s) ≤ d ^ 2
-    rw [hit_count s hs]
-    change (∏ p ∈ s, p * (p - 1)) ≤ (∏ p ∈ s, p) ^ 2
-    rw [← Finset.prod_pow]
-    exact prod_le_prod' fun p hp =>
-      (Nat.mul_le_mul_left p (Nat.sub_le p 1)).trans_eq (pow_two p).symm
+    change sievePeriod s = d * shiftedCount s offset target (sievePeriod s)
+    rw [shifted_count s hs offset target, sievePeriod, ← prod_mul_distrib]
   let q := N / P
   have lowerSize : q * P ≤ N := Nat.div_mul_le_self _ _
   have upperSize : N ≤ (q + 1) * P := by
@@ -922,11 +930,11 @@ theorem hit_count_remainder (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (N : �
     dsimp only [q]
     rw [Nat.add_mul, one_mul, Nat.mul_comm (N / P) P]
     omega
-  have lower : q * A ≤ hitCount s N := by
-    rw [← hit_count_period_mul s hs q]
+  have lower : q * A ≤ shiftedCount s offset target N := by
+    rw [← shifted_count_period_mul s hs offset target q]
     exact card_le_card (filter_subset_filter _ (range_mono lowerSize))
-  have upper : hitCount s N ≤ (q + 1) * A := by
-    rw [← hit_count_period_mul s hs (q + 1)]
+  have upper : shiftedCount s offset target N ≤ (q + 1) * A := by
+    rw [← shifted_count_period_mul s hs offset target (q + 1)]
     exact card_le_card (filter_subset_filter _ (range_mono upperSize))
   have hpR : (P : ℝ) = (d : ℝ) * (A : ℝ) := by exact_mod_cast hprod
   have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
@@ -938,15 +946,32 @@ theorem hit_count_remainder (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (N : �
     apply (div_le_iff₀ hdR).mpr
     rw [mul_assoc, mul_comm (A : ℝ) (d : ℝ), ← hpR]
     exact_mod_cast upperSize
-  have hl : (q : ℝ) * A ≤ (hitCount s N : ℝ) := by exact_mod_cast lower
-  have hu : (hitCount s N : ℝ) ≤ ((q : ℝ) + 1) * A := by exact_mod_cast upper
-  have ha : (A : ℝ) ≤ (d : ℝ)^2 := by exact_mod_cast hAn
+  have hl : (q : ℝ) * A ≤ (shiftedCount s offset target N : ℝ) := by exact_mod_cast lower
+  have hu : (shiftedCount s offset target N : ℝ) ≤ ((q : ℝ) + 1) * A := by exact_mod_cast upper
+  have ha : (A : ℝ) = ((∏ p ∈ s, p*(p-1) : ℕ) : ℝ) := by
+    unfold A P
+    rw [shifted_count s hs offset target]
   apply abs_le.mpr
   constructor <;> linarith [mul_add (A : ℝ) (q : ℝ) 1]
 
-/-- The periodic count gives a d^2 remainder for every squarefree modulus d. -/
-theorem squarefree_divisor_count_remainder {d : ℕ} (hd : Squarefree d) (N : ℕ) :
-    |(((range N).filter (fun n => d ∣ a n)).card : ℝ) - (N : ℝ) / d| ≤ (d : ℝ)^2 := by
+private theorem product_le_square (s : Finset ℕ) :
+    (∏ p ∈ s, p*(p-1)) ≤ (∏ p ∈ s, p)^2 := by
+  rw [← Finset.prod_pow]
+  exact prod_le_prod' fun p _ =>
+    (Nat.mul_le_mul_left p (Nat.sub_le p 1)).trans_eq (pow_two p).symm
+
+/-- Over an arbitrary initial segment the discrepancy in the joint
+divisibility count is at most the square of the product of tested primes. -/
+theorem hit_count_remainder (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (N : ℕ) :
+    let d := ∏ p ∈ s, p
+    |(hitCount s N : ℝ) - (N : ℝ) / d| ≤ (d : ℝ)^2 := by
+  have h := shifted_count_remainder s hs (fun _ => 0) (fun _ => 0) N
+  simp only [shifted_count_zero] at h
+  exact h.trans (by exact_mod_cast product_le_square s)
+
+/-- The same remainder bound for a squarefree modulus in every interval. -/
+theorem squarefree_interval_remainder {d : ℕ} (hd : Squarefree d) (M N : ℕ) :
+    |(((range N).filter (fun n => d ∣ a (M+n))).card : ℝ) - (N : ℝ) / d| ≤ (d : ℝ)^2 := by
   have prime (p : ℕ) (hp : p ∈ d.primeFactors) : p.Prime :=
     Nat.prime_of_mem_primeFactors hp
   have product := Nat.prod_primeFactors_of_squarefree hd
@@ -961,7 +986,20 @@ theorem squarefree_divisor_count_remainder {d : ℕ} (hd : Squarefree d) (N : �
       exact product ▸ (Nat.prod_primeFactors_dvd_iff hz).mpr sub
     · intro h p hp
       exact (Nat.dvd_of_mem_primeFactors hp).trans h
-  simpa only [hitCount, eq, product] using hit_count_remainder d.primeFactors prime N
+  have transfer (n : ℕ) :
+      matchesShifted d.primeFactors (fun _ => M) (fun _ => 0) n ↔ d ∣ a (M+n) := by
+    rw [← eq]
+    simp [matchesShifted, hitsAll, ZMod.natCast_eq_zero_iff, Nat.add_comm n M]
+  have hc := shifted_count_remainder d.primeFactors prime (fun _ => M) (fun _ => 0) N
+  have hp : ((∏ p ∈ d.primeFactors, p*(p-1) : ℕ) : ℝ) ≤ (d : ℝ)^2 := by
+    exact_mod_cast (product_le_square d.primeFactors).trans_eq (congrArg (·^2) product)
+  apply le_trans _ hp
+  simpa only [shiftedCount, transfer, product] using hc
+
+/-- The periodic count gives a d^2 remainder for every squarefree modulus d. -/
+theorem squarefree_divisor_count_remainder {d : ℕ} (hd : Squarefree d) (N : ℕ) :
+    |(((range N).filter (fun n => d ∣ a n)).card : ℝ) - (N : ℝ) / d| ≤ (d : ℝ)^2 := by
+  simpa only [Nat.zero_add] using squarefree_interval_remainder hd 0 N
 
 end JointDivisibility
 
@@ -978,19 +1016,19 @@ noncomputable def sieveQuadratic (z : ℕ) (w : ℕ → ℝ) : ℝ :=
 
 /-- Squaring the divisor sum and using the joint remainder bounds gives
 a Selberg inequality for any weights with the indicated support and size. -/
-private theorem primeCount_le_of_square_weights_moment (N z : ℕ) (hz : 1 ≤ z)
+private theorem primeIntervalCount_le_of_square_weights_moment (m N z : ℕ) (hz : 1 ≤ z)
     (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hone : w 1 = 1)
     (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ C) :
-    (primeCount N : ℝ) ≤
-      (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2 * (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 := by
+    (primeIntervalCount m N : ℝ) ≤
+      (z + 1 - m : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2 * (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 := by
   let V := squarefreeUpTo z
   let s := Nat.primesBelow (z + 1)
-  let W (n : ℕ) := ∑ d ∈ V, if d ∣ a n then w d else 0
+  let W (n : ℕ) := ∑ d ∈ V, if d ∣ a (m+n) then w d else 0
   have hv (d : ℕ) (hd : d ∈ V) : 1 ≤ d ∧ d ≤ z ∧ Squarefree d := by
     obtain ⟨hi, hsq⟩ := mem_filter.mp hd
     obtain ⟨hl, hr⟩ := mem_Icc.mp hi
     exact ⟨hl, hr, hsq⟩
-  have hw (n : ℕ) (hn : passes s n) : W n = 1 := by
+  have hw (n : ℕ) (hn : passes s (m+n)) : W n = 1 := by
     unfold W
     rw [sum_eq_single 1]
     · simp [hone]
@@ -1003,22 +1041,22 @@ private theorem primeCount_le_of_square_weights_moment (N z : ℕ) (hz : 1 ≤ z
       exact hpd.trans hdvd
     · intro h
       exact (h (mem_filter.mpr ⟨mem_Icc.mpr ⟨le_rfl, hz⟩, squarefree_one⟩)).elim
-  have hupper : (sieveCount s N : ℝ) ≤ ∑ n ∈ range N, W n ^ 2 := by
-    rw [sieveCount, card_filter, Nat.cast_sum]
+  have hupper : (sieveIntervalCount s m N : ℝ) ≤ ∑ n ∈ range N, W n ^ 2 := by
+    rw [sieveIntervalCount, card_filter, Nat.cast_sum]
     apply sum_le_sum
     intro n _
-    by_cases h : passes s n
+    by_cases h : passes s (m+n)
     · simp only [h, if_true, Nat.cast_one, hw n h, one_pow, le_rfl]
     · simp only [h, if_false, Nat.cast_zero]
       exact sq_nonneg _
-  let A (m : ℕ) := (((range N).filter fun n => m ∣ a n).card : ℝ)
+  let A (l : ℕ) := (((range N).filter fun n => l ∣ a (m+n)).card : ℝ)
   have expand : (∑ n ∈ range N, W n ^ 2) =
       ∑ d ∈ V, ∑ e ∈ V, (w d * w e) * A (Nat.lcm d e) := by
     have selector (n d e : ℕ) :
-        (if d ∣ a n then w d else 0) * (if e ∣ a n then w e else 0) =
-          if Nat.lcm d e ∣ a n then w d * w e else 0 := by
+        (if d ∣ a (m+n) then w d else 0) * (if e ∣ a (m+n) then w e else 0) =
+          if Nat.lcm d e ∣ a (m+n) then w d * w e else 0 := by
       simp only [Nat.lcm_dvd_iff]
-      by_cases hd : d ∣ a n <;> by_cases he : e ∣ a n <;> simp [hd, he]
+      by_cases hd : d ∣ a (m+n) <;> by_cases he : e ∣ a (m+n) <;> simp [hd, he]
     simp only [pow_two, W, sum_mul_sum, selector]
     rw [sum_comm]
     apply sum_congr rfl
@@ -1030,32 +1068,32 @@ private theorem primeCount_le_of_square_weights_moment (N z : ℕ) (hz : 1 ≤ z
     rw [card_filter, Nat.cast_sum, mul_sum]
     apply sum_congr rfl
     intro n _
-    by_cases h : Nat.lcm d e ∣ a n <;> simp [h]
+    by_cases h : Nat.lcm d e ∣ a (m+n) <;> simp [h]
   have point (d : ℕ) (hd : d ∈ V) (e : ℕ) (he : e ∈ V) :
       (w d * w e) * A (Nat.lcm d e) ≤
         (N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + C^2 * (d : ℝ)^2 * (e : ℝ)^2 := by
-    let m := Nat.lcm d e
+    let l := Nat.lcm d e
     have hdSq := (hv d hd).2.2
     have heSq := (hv e he).2.2
-    have hsq : Squarefree m := by
+    have hsq : Squarefree l := by
       apply Nat.squarefree_of_factorization_le_one (Nat.lcm_ne_zero hdSq.ne_zero heSq.ne_zero)
       intro p
       rw [Nat.factorization_lcm hdSq.ne_zero heSq.ne_zero, Finsupp.sup_apply]
       exact sup_le (hdSq.natFactorization_le_one p) (heSq.natFactorization_le_one p)
-    have hrem : |A m - (N : ℝ) / m| ≤ (m : ℝ)^2 :=
-      squarefree_divisor_count_remainder hsq N
-    have hm : m ≤ d * e :=
+    have hrem : |A l - (N : ℝ) / l| ≤ (l : ℝ)^2 :=
+      squarefree_interval_remainder hsq m N
+    have hm : l ≤ d * e :=
       Nat.le_of_dvd (Nat.mul_pos (Nat.pos_of_ne_zero hdSq.ne_zero)
         (Nat.pos_of_ne_zero heSq.ne_zero)) (Nat.lcm_dvd_mul d e)
-    have hmR : (m : ℝ) ≤ (d : ℝ)*(e : ℝ) := by exact_mod_cast hm
+    have hmR : (l : ℝ) ≤ (d : ℝ)*(e : ℝ) := by exact_mod_cast hm
     have hwD := hsize d hd
     have hwE := hsize e he
-    change (w d * w e) * A m ≤ (N : ℝ) * (w d * w e / (m : ℝ)) + C^2*(d : ℝ)^2*(e : ℝ)^2
+    change (w d * w e) * A l ≤ (N : ℝ) * (w d * w e / (l : ℝ)) + C^2*(d : ℝ)^2*(e : ℝ)^2
     calc
-      _ = (N : ℝ) * (w d * w e / (m : ℝ)) + (w d * w e) * (A m - (N : ℝ) / m) := by
+      _ = (N : ℝ) * (w d * w e / (l : ℝ)) + (w d * w e) * (A l - (N : ℝ) / l) := by
         ring
-      _ ≤ (N : ℝ) * (w d * w e / (m : ℝ)) +
-          |(w d * w e) * (A m - (N : ℝ) / m)| := add_le_add le_rfl (le_abs_self _)
+      _ ≤ (N : ℝ) * (w d * w e / (l : ℝ)) +
+          |(w d * w e) * (A l - (N : ℝ) / l)| := add_le_add le_rfl (le_abs_self _)
       _ ≤ _ := by
         rw [abs_mul, abs_mul, ← show C*C*((d : ℝ)*(e : ℝ))^2 = C^2*(d : ℝ)^2*(e : ℝ)^2 by ring]
         have hrem' := hrem.trans (pow_le_pow_left₀ (by positivity) hmR 2)
@@ -1084,16 +1122,23 @@ private theorem primeCount_le_of_square_weights_moment (N z : ℕ) (hz : 1 ≤ z
         simp only [sum_add_distrib, hsum, errorSum]
   have hs (p : ℕ) (hp : p ∈ s) : p.Prime := (Nat.mem_primesBelow.mp hp).2
   have hslt (p : ℕ) (hp : p ∈ s) : p < z + 1 := (Nat.mem_primesBelow.mp hp).1
-  have hprime := primeCount_le s hs N (z + 1) hslt
-  have hprimeR : (primeCount N : ℝ) ≤ (sieveCount s N : ℝ) + (z + 1 : ℕ) := by exact_mod_cast hprime
+  have hprime := primeIntervalCount_le s hs m N (z + 1) hslt
+  have hprimeR : (primeIntervalCount m N : ℝ) ≤ (sieveIntervalCount s m N : ℝ) + (z + 1 - m : ℕ) := by exact_mod_cast hprime
   rw [expand] at hupper
   linarith [hupper.trans bounds]
 
-
-private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ z)
+private theorem primeCount_le_of_square_weights_moment (N z : ℕ) (hz : 1 ≤ z)
     (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hone : w 1 = 1)
     (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ C) :
-    (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2*(z : ℝ)^6 := by
+    (primeCount N : ℝ) ≤
+      (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2 * (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 := by
+  simpa only [primeIntervalCount_zero, Nat.sub_zero] using primeIntervalCount_le_of_square_weights_moment 0 N z hz w C hC hone hsize
+
+
+private theorem primeIntervalCount_le_of_square_weights_uniform (m N z : ℕ) (hz : 1 ≤ z)
+    (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hone : w 1 = 1)
+    (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ C) :
+    (primeIntervalCount m N : ℝ) ≤ (z + 1 - m : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2*(z : ℝ)^6 := by
   have hcard : (squarefreeUpTo z).card ≤ z := by
     unfold squarefreeUpTo
     exact (card_filter_le _ _).trans (by rw [Nat.card_Icc]; omega)
@@ -1107,10 +1152,16 @@ private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ 
       _ = ((squarefreeUpTo z).card : ℝ)*(z : ℝ)^2 := by simp [nsmul_eq_mul]
       _ ≤ (z : ℝ)*(z : ℝ)^2 := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
       _ = _ := by ring
-  apply (primeCount_le_of_square_weights_moment N z hz w C hC hone hsize).trans
+  apply (primeIntervalCount_le_of_square_weights_moment m N z hz w C hC hone hsize).trans
   have hm := pow_le_pow_left₀ (show 0 ≤ ∑ d ∈ squarefreeUpTo z, (d : ℝ)^2 by positivity) hsum 2
   rw [show (z : ℝ)^6 = ((z : ℝ)^3)^2 by ring]
   gcongr
+
+private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ z)
+    (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hone : w 1 = 1)
+    (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ C) :
+    (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2*(z : ℝ)^6 := by
+  simpa only [primeIntervalCount_zero, Nat.sub_zero] using primeIntervalCount_le_of_square_weights_uniform 0 N z hz w C hC hone hsize
 
 /-- Selberg inequality for weights bounded by their divisor index. -/
 theorem primeCount_le_of_square_weights (N z : ℕ) (hz : 1 ≤ z) (w : ℕ → ℝ)
@@ -1559,10 +1610,28 @@ theorem primeCount_le_selbergLevel (N z : ℕ) (hz : 1 ≤ z) :
 
 
 /-- The error from the unit Selberg weights is bounded by the squared second moment. -/
+theorem primeIntervalCount_le_selbergLevel_moment (m N z : ℕ) (hz : 1 ≤ z) :
+    (primeIntervalCount m N : ℝ) ≤ (z + 1 - m : ℕ) + (N : ℝ) / Real.log (z + 1 : ℕ) +
+      (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 := by
+  have hm := primeIntervalCount_le_of_square_weights_moment m N z hz
+    (invertedWeights z (selbergCoordinates z)) 1 (by positivity)
+    (selbergWeight_one hz) (fun d _ => selbergWeight_abs_one hz d)
+  rw [selbergQuadratic_inv_mass hz, ← div_eq_mul_inv, one_pow, one_mul] at hm
+  have hlog : 0 < Real.log (z + 1 : ℕ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < z+1 by omega))
+  have hmass : Real.log (z + 1 : ℕ) ≤ selbergMass z :=
+    (log_add_one_le_harmonic z).trans (harmonic_le_selbergMass z)
+  linarith [div_le_div_of_nonneg_left (Nat.cast_nonneg (α := ℝ) N) hlog hmass]
+
 theorem primeCount_le_selbergLevel_moment (N z : ℕ) (hz : 1 ≤ z) :
     (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) / Real.log (z + 1 : ℕ) +
       (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 := by
-  have hm := primeCount_le_of_square_weights_moment N z hz
+  simpa only [primeIntervalCount_zero, Nat.sub_zero] using primeIntervalCount_le_selbergLevel_moment 0 N z hz
+
+/-- Unit-bounded weights reduce the error at sieve level z to z^6. -/
+theorem primeIntervalCount_le_selbergLevel_sharp (m N z : ℕ) (hz : 1 ≤ z) :
+    (primeIntervalCount m N : ℝ) ≤ (z + 1 - m : ℕ) + (N : ℝ) / Real.log (z + 1 : ℕ) + (z : ℝ)^6 := by
+  have hm := primeIntervalCount_le_of_square_weights_uniform m N z hz
     (invertedWeights z (selbergCoordinates z)) 1 (by positivity)
     (selbergWeight_one hz) (fun d _ => selbergWeight_abs_one hz d)
   rw [selbergQuadratic_inv_mass hz, ← div_eq_mul_inv, one_pow, one_mul] at hm
@@ -1572,23 +1641,14 @@ theorem primeCount_le_selbergLevel_moment (N z : ℕ) (hz : 1 ≤ z) :
     (log_add_one_le_harmonic z).trans (harmonic_le_selbergMass z)
   linarith [div_le_div_of_nonneg_left (Nat.cast_nonneg (α := ℝ) N) hlog hmass]
 
-/-- Unit-bounded weights reduce the error at sieve level z to z^6. -/
 theorem primeCount_le_selbergLevel_sharp (N z : ℕ) (hz : 1 ≤ z) :
     (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) / Real.log (z + 1 : ℕ) + (z : ℝ)^6 := by
-  have hm := primeCount_le_of_square_weights_uniform N z hz
-    (invertedWeights z (selbergCoordinates z)) 1 (by positivity)
-    (selbergWeight_one hz) (fun d _ => selbergWeight_abs_one hz d)
-  rw [selbergQuadratic_inv_mass hz, ← div_eq_mul_inv, one_pow, one_mul] at hm
-  have hlog : 0 < Real.log (z + 1 : ℕ) :=
-    Real.log_pos (by exact_mod_cast (show 1 < z+1 by omega))
-  have hmass : Real.log (z + 1 : ℕ) ≤ selbergMass z :=
-    (log_add_one_le_harmonic z).trans (harmonic_le_selbergMass z)
-  linarith [div_le_div_of_nonneg_left (Nat.cast_nonneg (α := ℝ) N) hlog hmass]
+  simpa only [primeIntervalCount_zero, Nat.sub_zero] using primeIntervalCount_le_selbergLevel_sharp 0 N z hz
 
 
 /-- With cutoff floor(N^t), the main coefficient is 1/t and the error is at most 3N^(6t). -/
-theorem primeCount_le_of_power_cutoff (N : ℕ) (hN : 2 ≤ N) {t : ℝ} (ht : 0 < t) :
-    (primeCount N : ℝ) ≤ (1/t) * ((N : ℝ) / Real.log N) + 3*(N : ℝ)^(6*t) := by
+theorem primeIntervalCount_le_of_power_cutoff (m N : ℕ) (hN : 2 ≤ N) {t : ℝ} (ht : 0 < t) :
+    (primeIntervalCount m N : ℝ) ≤ (1/t) * ((N : ℝ) / Real.log N) + 3*(N : ℝ)^(6*t) := by
   let n : ℝ := N
   let x : ℝ := n^t
   let z := ⌊x⌋₊
@@ -1622,12 +1682,18 @@ theorem primeCount_le_of_power_cutoff (N : ℕ) (hN : 2 ≤ N) {t : ℝ} (ht : 0
     rw [← hpow, Nat.cast_add, Nat.cast_one]
     have hp := pow_le_pow_left₀ (Nat.cast_nonneg (α := ℝ) z) hzR 6
     linarith
-  linarith [primeCount_le_selbergLevel_sharp N z hz]
+  have hex : ((z + 1 - m : ℕ) : ℝ) ≤ (z + 1 : ℕ) := by
+    exact_mod_cast Nat.sub_le (z+1) m
+  linarith [primeIntervalCount_le_selbergLevel_sharp m N z hz]
+
+theorem primeCount_le_of_power_cutoff (N : ℕ) (hN : 2 ≤ N) {t : ℝ} (ht : 0 < t) :
+    (primeCount N : ℝ) ≤ (1/t) * ((N : ℝ) / Real.log N) + 3*(N : ℝ)^(6*t) := by
+  simpa only [primeIntervalCount_zero] using primeIntervalCount_le_of_power_cutoff 0 N hN ht
 
 /-- The limsup coefficient of P(N) relative to N/log N is at most six. -/
-theorem primeCount_eventually_le_six_add {ε : ℝ} (hε : 0 < ε) :
+theorem primeIntervalCount_eventually_le_six_add {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N : ℕ in Filter.atTop,
-      (primeCount N : ℝ) ≤ (6+ε) * ((N : ℝ) / Real.log N) := by
+      ∀ m : ℕ, (primeIntervalCount m N : ℝ) ≤ (6+ε) * ((N : ℝ) / Real.log N) := by
   let t : ℝ := 1/(6+ε/2)
   have ht : 0 < t := by dsimp [t]; positivity
   have hcoef : 1/t = 6+ε/2 := by simp [t]
@@ -1666,10 +1732,17 @@ theorem primeCount_eventually_le_six_add {ε : ℝ} (hε : 0 < ε) :
           _ = _ := by calc
             _ = ((ε/2)*δ)*(n^δ*n^(6*t+δ)) := by ring
             _ = _ := by rw [he]; ring
-  have h := primeCount_le_of_power_cutoff N hN ht
+  intro m
+  have h := primeIntervalCount_le_of_power_cutoff m N hN ht
   rw [hcoef] at h
-  change (primeCount N : ℝ) ≤ (6+ε)*(n/Real.log n)
+  change (primeIntervalCount m N : ℝ) ≤ (6+ε)*(n/Real.log n)
   linarith
+
+theorem primeCount_eventually_le_six_add {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      (primeCount N : ℝ) ≤ (6+ε) * ((N : ℝ) / Real.log N) := by
+  filter_upwards [primeIntervalCount_eventually_le_six_add hε] with N h
+  simpa only [primeIntervalCount_zero] using h 0
 
 
 /-- A universal constant of 20 holds for every N≥2. -/
@@ -3341,3 +3414,8 @@ end A113257Sieve
 #print axioms A113257Sieve.modulusPeriod_eq
 
 #print axioms A113257Sieve.modulus_count_remainder
+
+#print axioms A113257Sieve.shifted_count_remainder
+#print axioms A113257Sieve.squarefree_interval_remainder
+#print axioms A113257Sieve.primeIntervalCount_le_selbergLevel_moment
+#print axioms A113257Sieve.primeIntervalCount_eventually_le_six_add
