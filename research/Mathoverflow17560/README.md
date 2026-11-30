@@ -1,0 +1,67 @@
+# The two-base exponent question through x = 24
+
+If the real number x is at most 24 and both 2^x and 3^x are integers,
+then x is a nonnegative integer. The complete directed-rounding scan
+checked all 16,777,191 non-powers of two among the possible values of
+2^x. The remaining 25 values are powers of two, which give integer x
+by strict monotonicity. The exact universal problem remains open.
+[Original MathOverflow question](https://mathoverflow.net/questions/17560/)
+· [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
+
+## Directed intervals
+
+Put m = 2^x. Positivity and the bound on x give 1 ≤ m ≤ 2^24.
+For m greater than one, m^t is increasing in t. Compute directed
+lower and upper endpoints for t = log(3)/log(2), then use directed
+power calls to enclose m^t = 3^x. An interval strictly inside (j,j+1)
+proves that 3^x is nonintegral. Every non-power of two is excluded at
+96-bit precision. The 224-bit fallback was not needed in this range.
+[GNU MPFR rounding rules](https://www.mpfr.org/mpfr-current/mpfr.html)
+
+The smallest reported lower margin among all tested values was
+`0x1.4dd3e87cp-28`, at m = 7,126,099 with j = 72,696,450,718.
+This hexadecimal number is rounded downward and bounds the distance
+to either endpoint from below. `audit.py` checks the closest point
+of every shard and all 1,013 non-powers of two through 1,024 using
+independent integer logarithm bounds. Its suggested floor is checked
+by strict integer inequalities.
+
+```sh
+c++ -O3 -std=c++17 scan.cpp -lmpfr -lgmp -o scan
+for i in 0 1 2 3 4 5 6 7; do
+  ./scan "$((i*2097152+1))" "$(((i+1)*2097152))"
+done > replay.tsv
+diff -u scan24.tsv replay.tsv
+python3 audit.py replay.tsv
+```
+
+The scan used MPFR 4.2.2 and GMP 6.3.0. Each `complete` row records
+the inclusive bounds, the number of powers of two, exclusions,
+higher-precision retries and unresolved values. A `closest` row
+records the value of m with the smallest certified margin, the lower
+integer endpoint, and that margin.
+
+## Kernel check through x = 10
+
+Lean independently verifies the two-base implication for every
+real x ≤ 10. The proof uses an explicit 24-term logarithm series
+with a rational tail bound and integer rounding. For positive m,
+its base-two normalization puts the ratio in [1,2], so the odd
+series parameter (u−v)/(u+v) lies in [0,1/3]. Each term is enclosed
+by a rounded-down integer and that integer plus one, after scaling.
+The numerical data supply suggested integer floors. The precision
+and comparison certificates are checked by the kernel.
+
+The checked theorem is `TwoBases.up_to_10`. Independent earlier
+work verified the x ≤ 7 case with integer powers in desk note #484393.
+[Problem and prior bound](https://lefttosolve.com/p/Mathoverflow17560.mathoverflow_17560)
+
+Use the Formal Conjectures checkout at
+`9097e2f90e66d2f6244209cb1c07f7120d17ec53` with Lean 4.33.1 and
+its Mathlib cache.
+
+```sh
+build=$(mktemp -d)
+python3 generate-lean.py 10 "$build"
+bash check-kernel.sh /absolute/path/to/formal-conjectures . "$build"
+```
