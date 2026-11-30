@@ -188,13 +188,10 @@ done
 
 The same LRAT method independently verifies the earlier lower bound of
 11 red sites on 152 sites. The sparse search above gives the matching
-witness. Both proof digests and checker summaries are in the corresponding
+witness. File digests and checker summaries are in the corresponding
 `lrat-audit` files.
 
 ```sh
-python3 sparse-cnf.py 197 15 > cap15-197.cnf
-cadical --seed=147 --lrat --no-binary -t 1800 cap15-197.cnf cap15-197.lrat
-./lrat-check cap15-197.cnf cap15-197.lrat
 python3 sparse-cnf.py 152 10 > cap10-152.cnf
 cadical --seed=152 --lrat --no-binary -t 1200 cap10-152.cnf cap10-152.lrat.gz
 gzip -dc cap10-152.lrat.gz | ./lrat-check cap10-152.cnf /dev/stdin
