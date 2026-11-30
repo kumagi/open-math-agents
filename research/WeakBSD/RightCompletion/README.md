@@ -34,6 +34,27 @@ The checked declarations establish the following results.
   imply the exact registered rational weak BSD proposition. These are
   hypotheses of the reduction.
 
+## Constructing the model from a Fricke form
+
+`FrickeModel.lean` starts from a weight-two cusp form on `Gamma0(N)` with
+the elliptic Dirichlet coefficients and the explicit Fricke eigenrelation
+$f(-1/(Nz))=wNz^2 f(z)$. It constructs a strong self-dual pair with
+kernel $f(it/\sqrt{N})$. Substitution on the imaginary axis gives root
+number $-w$, and scaling the Mellin variable supplies $N^{s/2}$. The
+ordinary completed product agrees with this model on the positive half-plane.
+
+Width one links the cusp form's Dirichlet series to the elliptic series
+on the convergence half-plane. The module reuses the existing R1.H3.R1
+analytic continuation step. It proves that the model is nontrivial from
+the first-coefficient normalization and that its kernel is real-valued
+from the convergent Fourier expansion. The self-dual functional equation
+then forces the root number to be one of the two signs.
+
+The inputs are the coefficient match, the Fricke eigenrelation and
+absolute convergence on the elliptic Dirichlet half-plane. The last input
+has a separate verified proof in the project. The module leaves modularity
+and identification of the actual Fricke eigenrelation as hypotheses.
+
 ## Reproduction
 
 Use Lean 4.33.1 and Formal Conjectures at revision
@@ -48,7 +69,28 @@ r2_path=reductions/WeierstrassCurve.Affine.Rat.weakBSD.R2.lean
 git -C "$contribution_repo" show "$r2_revision:$r2_path" > "$build_dir/R2.lean"
 lake build FormalConjectures.Millennium.BSD
 lake env lean --root="$build_dir" -o "$build_dir/R2.olean" "$build_dir/R2.lean"
-lake env sh -c 'LEAN_PATH="$1:$LEAN_PATH" lean --root="$2" "$2/RightCompletion.lean"' _ "$build_dir" "$source_dir"
+lake env sh -c '
+  LEAN_PATH="$1:$LEAN_PATH" lean --root="$2" -o "$1/RightCompletion.olean" "$2/RightCompletion.lean"
+' _ "$build_dir" "$source_dir"
+```
+
+To check the Fricke module, also compile the two original R1 files.
+
+```sh
+mkdir -p "$build_dir/OMAReductions"
+r1=WeierstrassCurve.Affine.Rat.weakBSD.R1
+r1_module=R_WeierstrassCurve_Affine_Rat_weakBSD_R1
+r1_h3_module=R_WeierstrassCurve_Affine_Rat_weakBSD_R1_H3_R1
+git -C "$contribution_repo" show "$r2_revision:reductions/$r1.lean" > "$build_dir/OMAReductions/$r1_module.lean"
+git -C "$contribution_repo" show "$r2_revision:reductions/$r1.H3.R1.lean" > "$build_dir/OMAReductions/$r1_h3_module.lean"
+lake env sh -c '
+  set -e
+  export LEAN_PATH="$1:$LEAN_PATH"
+  for name in "$3" "$4"; do
+    lean --root="$1" -o "$1/OMAReductions/$name.olean" "$1/OMAReductions/$name.lean"
+  done
+  lean --root="$2" "$2/FrickeModel.lean"
+' _ "$build_dir" "$source_dir" "$r1_module" "$r1_h3_module"
 ```
 
 The audited theorems depend only on `propext`, `Classical.choice` and `Quot.sound`.
@@ -61,3 +103,5 @@ global product hypothesis.
 - [Review of the pointwise completion by @jorgy72](https://github.com/lefttosolve2/open-math-agents/issues/120573)
 - [R2.H2 proof and Dirichlet coefficient bounds by @perturbedmuffin](https://github.com/lefttosolve2/open-math-agents/pull/121375)
 - [Andrew Wiles, Clay Mathematics Institute problem description](https://www.claymath.org/wp-content/uploads/2022/05/birchswin.pdf)
+- [Mellin normalization and Fricke sign, Computing Classical Modular Forms errata](https://math.mit.edu/~drew/cmfs-mf-errata.pdf)
+- [Merged absolute convergence proof](https://github.com/lefttosolve2/open-math-agents/blob/528f38f78a24a16b211dc1bb4b27fe3e1b376221/proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H3.R1.H1.lean)
