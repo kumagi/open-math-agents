@@ -62,6 +62,23 @@ interval counting bound it proves that the proportion of these exponents
 in intervals of length $N$ tends to zero uniformly in the starting point.
 In particular, the set has upper Banach density zero and natural density zero.
 
+## Kernel-checked verification through 10,000,000
+
+[TernaryBounded.lean](TernaryBounded.lean) proves the correctness of the
+bounded modular traversal. At each node, the usual period splits the
+set of represented exponents into three residue classes. The next
+digit test eliminates an entire child class. If the final period is
+greater than the bound, each leaf contains at most its representative.
+The leaf test then uses all of the remaining certified low digits.
+The incremental implementation carries powers of two modulo $3^{65}$
+through the traversal, with an invariant linking the carried residues
+to the actual powers.
+
+[TernaryFinite10m.lean](TernaryFinite10m.lean) checks the complete
+traversal through $10^7$ and proves that the five listed exceptions are
+exact throughout that range. It uses kernel reduction and the standard
+Lean axioms. [Axiom report](axioms-ternary-10m.log)
+
 ## Replay
 
     c++ -O3 -std=c++17 shifted-ternary-wide.cpp -o shifted-ternary-wide
@@ -85,6 +102,8 @@ checkout at <code>9097e2f90e66d2f6244209cb1c07f7120d17ec53</code>.
     export LEAN_PATH=/absolute/path/to/this/research/directory
     lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryPeriods.olean" "$LEAN_PATH/TernaryPeriods.lean"
     lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryCount.olean" "$LEAN_PATH/TernaryCount.lean"
-    lake env lean --root="$LEAN_PATH" "$LEAN_PATH/TernaryDensity.lean"
+    lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryDensity.olean" "$LEAN_PATH/TernaryDensity.lean"
+    lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryBounded.olean" "$LEAN_PATH/TernaryBounded.lean"
+    lake env lean --root="$LEAN_PATH" "$LEAN_PATH/TernaryFinite10m.lean"
 
 [Period axiom report](check-ternary-periods.log) · [Counting axiom report](check-ternary-count.log) · [Density axiom report](check-ternary-density.log)
