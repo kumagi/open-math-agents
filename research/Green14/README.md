@@ -15,8 +15,11 @@ red sites in an avoiding coloring is as follows.
 | 133 | 9 |
 | 152 | 11 |
 | 171 | 13 |
+| 174 | 13 |
+| 175 | 13 |
 
-Every lower bound in the table comes from exhaustive search. The red
+Every lower bound through length 171 comes from exhaustive search.
+Lengths 174 and 175 inherit the length-171 lower bound by restriction. The red
 sites of an explicit avoiding coloring appear in `bounds.tsv` for each
 row. A separate Python program checks every progression on every witness.
 For length 133, the Python checker also independently verifies all
@@ -94,4 +97,42 @@ python3 generate-chunks.py trace133.tsv 133 8 "$build133" \
   --fast --parallel-root --chunk 300 --module 3500
 python3 check-kernel.py "$fc" . "$build133" --jobs 4
 (cd "$fc" && LEAN_PATH="$build133" lake env lean "$research/Consequences133.lean")
+```
+
+## Red residue classes on 348 sites
+
+Any avoiding coloring of 348 sites occupies at least eight residue
+classes modulo 19 with red sites. Each residue from 0 through 5 must
+appear because it gives a complete 19-term progression of step 19.
+If at most seven classes appear, every red site lies in those six plus
+one extra class. All 13 such supports were refuted by exact binary search,
+and an independent replay checked all 2,400,545 actions. The binary branching
+heuristic follows the approach tested by @liquidk for a different
+interval problem in desk note #583749.
+[Problem page](https://lefttosolve.com/p/Green14.W_3_19)
+
+```sh
+c++ -O3 -std=c++17 residue-dpll.cpp -o residue-dpll
+traces=$(mktemp -d)
+./residue-dpll 348 3000000 "$traces" 127 191 319 575 1087 2111 4159 \
+  8255 16447 32831 65599 131135 262207
+python3 audit-residues.py 348 "$traces"/*.bin
+```
+
+A binary action is an unsigned 16-bit little-endian integer. Values
+below 348 split on an unassigned site. A larger value encodes the
+progression by its start plus 348 times its step. The checker either
+closes an empty row or forces its unique remaining candidate red.
+`residue-audit.tsv` gives the board length, mask and counts of splits,
+forced red sites and closed branches.
+
+`ResidueReplay.lean` proves soundness of the checked actions in Lean,
+and `Occupied.lean` proves that at most seven occupied residues imply
+one of the listed supports. The numerical results above have an
+independent Python replay. The full Lean replay is in progress.
+
+```sh
+residue_build=$(mktemp -d)
+python3 generate-residue-lean.py 348 "$traces" "$residue_build" --chunk 512 --module 24
+python3 check-kernel.py "$fc" . "$residue_build" --residues --jobs 5
 ```

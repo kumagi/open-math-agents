@@ -18,8 +18,11 @@ def compile_chain(chain, build):
         compile_file(source, build)
 
 
-def inner(research, build, jobs):
-    for module in ('Sparse', 'SparseFast', 'Intervals'):
+def inner(research, build, jobs, residues):
+    modules = ('Sparse', 'SparseFast', 'Intervals')
+    if residues:
+        modules += ('ResidueReplay', 'Occupied')
+    for module in modules:
         compile_file(research/(module+'.lean'), build, research)
     groups = {}
     for source in sorted(build.glob('*Block*.lean')):
@@ -30,7 +33,7 @@ def inner(research, build, jobs):
         tasks = [workers.submit(compile_chain, chain, build) for chain in groups.values()]
         for task in tasks:
             task.result()
-    compile_file(build/'Result.lean', build)
+    compile_file(build/('ResidueResult.lean' if residues else 'Result.lean'), build)
 
 
 def main():
@@ -39,18 +42,19 @@ def main():
     parser.add_argument('research', type=Path)
     parser.add_argument('build', type=Path)
     parser.add_argument('--jobs', type=int, default=1)
+    parser.add_argument('--residues', action='store_true')
     parser.add_argument('--inner', action='store_true', help=argparse.SUPPRESS)
     a = parser.parse_args()
     assert a.jobs >= 1
     external, research, build = map(Path.resolve, (a.formal_conjectures, a.research, a.build))
     if a.inner:
-        inner(research, build, a.jobs)
+        inner(research, build, a.jobs, a.residues)
     else:
         env = dict(os.environ)
         env['LEAN_PATH'] = str(build)
         subprocess.run(
             ['lake', 'env', 'python3', str(Path(__file__).resolve()), str(external), str(research),
-             str(build), '--jobs', str(a.jobs), '--inner'],
+             str(build), '--jobs', str(a.jobs), '--inner'] + (['--residues'] if a.residues else []),
             cwd=external, env=env, check=True
         )
 
