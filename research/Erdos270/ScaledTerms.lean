@@ -103,6 +103,38 @@ theorem ratio_eq_scaled {f : ℕ → ℕ} {n j c : ℕ} (hj : 0 < j) (hc : c ≤
   field_simp [hP.ne',hB.ne']
   linear_combination h1+h2
 
+/-- Clear a power of two and bound the remaining rational error on the positive side. -/
+theorem scaled_polynomial_error (C B n : ℕ) (f : ℕ → ℕ) (i : ℕ)
+    (hi : i < C) (hiB : i < B)
+    (hf : f (i+n+1) ≤ i+n+1 ∧ i+n+1 ≤ f (i+n+1)+B) :
+    ∃ z : ℤ, 0 ≤ (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ∧
+      (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ≤
+        (2:ℝ)^C * ((B:ℝ)*(5*(B:ℝ)+2)^B/(2*(n:ℝ)+1)) := by
+  let c := i+n+1-f (i+n+1)
+  obtain ⟨z,hz0,hz1⟩ := bounded_error (n := n) (j := i+1) (c := c) (bound := B)
+    (by omega) (by dsimp [c]; omega)
+  have hs : n+(i+1)=i+n+1 := by omega
+  have hr := ratio_eq_scaled (f := f) (n := n) (j := i+1) (c := c)
+    (by omega) (by dsimp [c]; omega) (by rw [hs]; dsimp [c]; omega)
+  rw [hs,show i+n+1-1=i+n by omega] at hr
+  rw [hr] at hz0 hz1
+  let e := C-(i+1)
+  have hpow : (2:ℝ)^C=(2:ℝ)^e*(2:ℝ)^(i+1) := by
+    rw [← pow_add,show e+(i+1)=C by dsimp [e]; omega]
+  have heq :
+      (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-(((2:ℤ)^e*z:ℤ):ℝ) =
+       (2:ℝ)^e*((2:ℝ)^(i+1)*(dd n:ℝ)*term (i+n) (f (i+n+1))-z) := by
+    rw [hpow]
+    push_cast
+    ring
+  refine ⟨(2:ℤ)^e*z, ?_, ?_⟩
+  · rw [heq]
+    exact mul_nonneg (by positivity) hz0
+  · rw [heq]
+    apply (mul_le_mul_of_nonneg_left hz1 (by positivity)).trans
+    apply mul_le_mul_of_nonneg_right _ (by positivity)
+    exact pow_le_pow_right₀ (by norm_num) (Nat.sub_le _ _)
+
 end Erdos270Scaled
 
 #print axioms Erdos270Scaled.ratio_eq_scaled

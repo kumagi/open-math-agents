@@ -12,36 +12,6 @@ private theorem dd_le_order {i j : ℕ} {f : ℕ → ℕ} (hi : j ≤ i+1)
   exact (Nat.ascFactorial_le j (by omega : j+1 ≤ i+2)).trans
     (Nat.le_of_dvd (ppos _ _) (asc_length_dvd (i+2) j (f (i+1)) hf))
 
-private theorem coefficient_gap (C n : ℕ) (f : ℕ → ℕ) (i : ℕ) (hi : i < C)
-    (hf : f (i+n+1) ≤ i+n+1 ∧ i+n+1 ≤ f (i+n+1)+C) :
-    ∃ z : ℤ, 0 ≤ (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ∧
-      (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ≤
-        (2:ℝ)^C * ((C:ℝ)*(5*(C:ℝ)+2)^C/(2*(n:ℝ)+1)) := by
-  let c := i+n+1-f (i+n+1)
-  obtain ⟨z,hz0,hz1⟩ := bounded_error (n := n) (j := i+1) (c := c) (bound := C)
-    (by omega) (by dsimp [c]; omega)
-  have hs : n+(i+1)=i+n+1 := by omega
-  have hr := ratio_eq_scaled (f := f) (n := n) (j := i+1) (c := c)
-    (by omega) (by dsimp [c]; omega) (by rw [hs]; dsimp [c]; omega)
-  rw [hs,show i+n+1-1=i+n by omega] at hr
-  rw [hr] at hz0 hz1
-  let e := C-(i+1)
-  have hpow : (2:ℝ)^C=(2:ℝ)^e*(2:ℝ)^(i+1) := by
-    rw [← pow_add,show e+(i+1)=C by dsimp [e]; omega]
-  have heq :
-      (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-(((2:ℤ)^e*z:ℤ):ℝ) =
-       (2:ℝ)^e*((2:ℝ)^(i+1)*(dd n:ℝ)*term (i+n) (f (i+n+1))-z) := by
-    rw [hpow]
-    push_cast
-    ring
-  refine ⟨(2:ℤ)^e*z, ?_, ?_⟩
-  · rw [heq]
-    exact mul_nonneg (by positivity) hz0
-  · rw [heq]
-    apply (mul_le_mul_of_nonneg_left hz1 (by positivity)).trans
-    apply mul_le_mul_of_nonneg_right _ (by positivity)
-    exact pow_le_pow_right₀ (by norm_num) (Nat.sub_le _ _)
-
 private theorem geometric_value (n : ℕ) :
     (∑' i : ℕ, (1/(4*(n:ℝ)+2))^(i+1)) = 1/(4*(n:ℝ)+1) := by
   have hd : (1:ℝ) < 4*(n:ℝ)+2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
@@ -111,7 +81,7 @@ theorem irrational_of_recurrent_windows (f : ℕ → ℕ)
   let X := (2:ℝ)^C*(dd n:ℝ)
   have hX : 0 < X := mul_pos (by positivity) (by exact_mod_cast dd_pos n)
   have hpoints (i : ℕ) (hi : i<C) :=
-    coefficient_gap C n f i hi ⟨(hK (i+n+1) (by omega)).1, hlocal _ (by omega) (by omega)⟩
+    scaled_polynomial_error C C n f i hi hi ⟨(hK (i+n+1) (by omega)).1, hlocal _ (by omega) (by omega)⟩
   choose z hz using hpoints
   let zval (i : ℕ) : ℤ := if hi : i<C then z i hi else 0
   let headError := ∑ i ∈ range C, (X*t (i+n)-(zval i:ℝ))

@@ -124,10 +124,11 @@ slope and intercept combinations in this extension.
 
 ## Arbitrarily late near-index returns
 
-A written proof gives irrationality for monotone orders whose
-deficit is bounded at arbitrarily late indices. It also permits
+Lean proves irrationality for monotone orders whose deficit is
+bounded at arbitrarily late indices. The written proof also permits
 a deficit satisfying $c\log(c+2)\le\alpha\log n$ at arbitrarily
 late indices for any fixed $\alpha<1/2$. The proof truncates
 just before a near-index return and uses a constant-order
 bound on the entire remaining infinite tail.
-[Proof](RecurringDeficits.md)
+[Lean theorem](NearReturns.lean) · [Axiom report](check-NearReturns.log) ·
+[Written proof](RecurringDeficits.md)

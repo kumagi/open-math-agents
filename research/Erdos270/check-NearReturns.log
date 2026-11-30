@@ -1,0 +1,2 @@
+'Erdos270NearReturns.irrational_of_near_index_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270NearReturns.irrational_of_frequent_bounded_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
