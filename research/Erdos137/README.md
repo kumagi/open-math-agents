@@ -15,7 +15,7 @@ $d(x)^e\le t$. The search gives the following exact counts.
 | ---: | ---: | ---: | ---: | ---: |
 | 2 | 100,000,000 | 8,831 | 59 | 0 |
 | 3 | 1,000,000,000,000 | 17,486 | 10 | 0 |
-| 4 | 10,000,000,000,000 | 3,829 | 0 | 0 |
+| 4 | 100,000,000,000,000 | 7,218 | 0 | 0 |
 | 6 | 100,000,000,000,000 | 730 | 0 | 0 |
 | 8 | 100,000,000,000,000 | 212 | 0 | 0 |
 
@@ -90,10 +90,10 @@ and its Mathlib cache. Run Lean on *Window.lean* in that environment.
 c++ -O3 -std=c++17 scan.cpp -o scan
 ./scan 100000000 2 8 > replay-8e2.tsv
 ./scan 1000000000000 3 8 > replay-12e3.tsv
-./scan 10000000000000 4 8 > replay-13e4.tsv
+./scan 100000000000000 4 8 > replay-14e4.tsv
 ./scan 100000000000000 6 8 > replay-14e6.tsv
 ./scan 100000000000000 8 8 > replay-14e8.tsv
-for run in 8e2 12e3 13e4 14e6 14e8; do
+for run in 8e2 12e3 14e4 14e6 14e8; do
   diff -u "scan-$run.tsv" "replay-$run.tsv"
 done
 python3 audit-small.py scan-small-e2.tsv scan-small.tsv
