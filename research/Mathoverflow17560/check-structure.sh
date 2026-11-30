@@ -17,3 +17,4 @@ lake env lean --root="$fc" -o "$build/FormalConjectures/Mathoverflow/17560.olean
   "$fc/FormalConjectures/Mathoverflow/17560.lean"
 lake env lean --root="$build" -o "$build/SixBase.olean" "$build/SixBase.lean"
 lake env lean --root="$sources" -o "$build/SolutionMonoid.olean" "$sources/SolutionMonoid.lean"
+lake env lean --root="$sources" "$sources/BaseClassification.lean"

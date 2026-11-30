@@ -70,3 +70,22 @@ $$
 The least generator is also primitive under a common perfect-power
 descent. If both outputs were $d$-th powers for some integer
 $d>1$, $\alpha/d$ would be a smaller noninteger solution.
+
+## Rational bases with algebraic powers
+
+Fix a hypothetical irrational exponent $x$ with both $2^x$ and $3^x$
+integers. For every positive rational number $r$, the power $r^x$ is
+algebraic over the rationals if and only if $r=2^a3^b$ for integers $a,b$.
+In this case $r^x$ itself is rational. In particular, $p^x$ is transcendental
+for every prime $p$ other than 2 and 3.
+
+Apply the Six Exponentials Theorem to $1,x$ and
+$\log2,\log3,\log r$. If $r^x$ is algebraic, all six exponentials
+are algebraic. The irrationality of $x$ then implies a nonzero
+integer relation among the three logarithms. Exponentiating gives
+$2^A3^B r^C=1$. Taking the 2-adic and 3-adic valuations shows that
+$C\ne0$, $A=-C v_2(r)$, and $B=-C v_3(r)$. Positivity and the
+logarithm identity give $r=2^{v_2(r)}3^{v_3(r)}$. For the converse,
+$\left(2^a3^b\right)^x=(2^x)^a(3^x)^b$.
+
+[Lean statement and proof](BaseClassification.lean) · [Axiom report](check-base-classification.log)
