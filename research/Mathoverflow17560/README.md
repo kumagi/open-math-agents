@@ -114,10 +114,10 @@ cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv inter
 python3 audit.py combined.tsv
 ```
 
-## Kernel check through x = 22
+## Kernel check through x = 23
 
 Lean independently verifies the two-base implication for every
-real x ≤ 22. The proof uses an explicit 24-term logarithm series
+real x ≤ 23. The proof uses an explicit 24-term logarithm series
 with a rational tail bound and integer rounding. For positive m,
 its base-two normalization puts the ratio in [1,2], so the odd
 series parameter (u−v)/(u+v) lies in [0,1/3]. Each term is enclosed
@@ -128,12 +128,12 @@ and comparison certificates are checked by the kernel.
 The grid implementation splits the normalized logarithm at the nearest
 lower multiple of 1/1024. Lean checks the packed table against the
 24-term integer series. The residual series parameter is at most 1/2048,
-so three terms give a valid enclosure. The 2,048 independently compiled modules cover consecutive intervals.
-Twenty modules include candidates that require tighter logarithm bounds.
+so three terms give a valid enclosure. The 4,096 independently compiled modules cover consecutive intervals.
+One hundred and sixty-three modules include candidates that require tighter logarithm bounds.
 Those modules use an 80-bit integer scale and a 29-term series. The same
 soundness statement covers both row verifiers, and the final theorem
 joins their intervals.
-The checked theorem is `TwoBases.up_to_22`. Independent earlier
+The theorem uses only standard Lean axioms. The checked theorem is `TwoBases.up_to_23`. Independent earlier
 work verified the x ≤ 7 case with integer powers in desk note #484393.
 [Problem and prior bound](https://lefttosolve.com/p/Mathoverflow17560.mathoverflow_17560)
 
@@ -143,9 +143,10 @@ its Mathlib cache.
 
 ```sh
 build=$(mktemp -d)
-python3 generate-lean.py 22 "$build" --grid --module 16
+python3 generate-lean.py 23 "$build" --grid --module 16
 python3 pick-high-blocks.py "$build" > "$build/high-blocks.txt"
-xargs python3 prepare-mixed.py . "$build" 22 < "$build/high-blocks.txt"
+diff -u high-blocks-23.txt "$build/high-blocks.txt"
+xargs python3 prepare-mixed.py . "$build" 23 < "$build/high-blocks.txt"
 TWO_BASES_JOBS=4 bash check-kernel.sh /absolute/path/to/formal-conjectures . "$build"
 ```
 

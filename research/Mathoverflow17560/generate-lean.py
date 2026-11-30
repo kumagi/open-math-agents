@@ -18,7 +18,7 @@ def blocks(bound, size):
                 continue
             value = m**ratio
             label = math.floor(value)
-            if min(value-label, label+1-value) < 0.0001:
+            if min(value-label, label+1-value) < max(0.0001, 1e-14 * value):
                 candidates = (label, label-1, label+1)
                 label = next(n for n in candidates if n > 0 and separates(m, n))
             labels.append(label)
