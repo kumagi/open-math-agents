@@ -183,6 +183,33 @@ theorem attachment_one_copy [Fintype α] (hf : (cycleGraph 4).Free G)
   change {S : H.Subgraph | Nonempty (S.coe ≃g cycleGraph 4)}.ncard = 1
   omega
 
+/-- Attaching to the first edge of the wedge alone preserves four-cycle-freeness. -/
+theorem attachment_two_free (hf : (cycleGraph 4).Free G)
+    (hvz : G.Adj v z) (hvw : G.Adj v w) (hzw : z ≠ w)
+    (hvz' : ∀ t, ¬ (G.Adj v t ∧ G.Adj z t))
+    (hvw' : ∀ t, ¬ (G.Adj v t ∧ G.Adj w t)) :
+    (cycleGraph 4).Free (attach G {v, z}) := by
+  let H := attach G {v, z}
+  let J := attach G {v, z, w}
+  have hsub : H ≤ J := by
+    intro a b h
+    cases a <;> cases b <;> simp [H, J, attach] at h ⊢
+    all_goals tauto
+  rintro ⟨c⟩
+  let bigger := (Copy.ofLE H J hsub).comp c
+  have e : bigger.toSubgraph.Adj none (some w) := by
+    apply (attachment_shape hf hvz hvw hvz' hvw' bigger.isoToSubgraph).2 _ _ |>.mpr
+    simp [cross]
+  obtain ⟨i, j, hij, hi, hj⟩ :
+      ∃ i j, (cycleGraph 4).Adj i j ∧ bigger i = none ∧ bigger j = some w := by
+    simpa [Copy.toSubgraph, Subgraph.map_adj, Relation.Map] using e
+  have huv : H.Adj (c i) (c j) := c.toHom.map_adj hij
+  change c i = none at hi
+  change c j = some w at hj
+  rw [hi, hj] at huv
+  change w ∈ ({v, z} : Finset α) at huv
+  simp [hvw.ne.symm, hzw.symm] at huv
+
 end Uniqueness
 
 /-- Attaching a new vertex increases the edge count by its degree. -/

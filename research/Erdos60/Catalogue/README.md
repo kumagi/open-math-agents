@@ -86,14 +86,39 @@ the constructed graph exceeds the threshold. The Lean theorem
 would refute the eventual two-copy bound. The required asymptotic extremal-number
 bound is a hypothesis.
 
-To check both modules in the pinned Formal Conjectures environment, compile
+## Polarity graphs in characteristic two
+
+`Polarity.lean` constructs the orthogonal polarity graph using one-dimensional
+subspaces of a three-dimensional vector space over a finite field of characteristic two.
+Its bilinear form is the sum of the two cross terms in the first two coordinates
+and the product in the third coordinate. Each pair of distinct points has at
+most one common neighbor because the orthogonal complement of their span has
+dimension one. The graph has $q^2+q+1$ vertices and $q(q+1)^2/2$ edges. The
+proof counts the $q+1$ absolute points separately in the degree sum. It also
+checks that the point of $(1,0,0)$ lies on two edges that are in no triangle.
+
+For each $q=2^k$ with $k$ positive, attaching the new vertex along only one of
+the two edges proves the lower bound $q(q+1)^2/2+2$ on the extremal number at
+order $q^2+q+2$. Attaching it to the three vertices makes one four-cycle and
+adds three edges. The Lean theorem `neg_two_copies_of_cofinal_bound` shows that
+the matching extremal upper bound for unboundedly many exponents $k$ would
+refute the eventual two-copy conjecture. The matching upper bound is the
+remaining hypothesis, corresponding to Conjecture 10.2 in version 1 of He,
+Ma and Yang's preprint.
+
+To check the modules in the pinned Formal Conjectures environment, compile
 `Certificates.lean` into a scratch directory and add it to the Lean search path.
 
 ```sh
 catalogue_dir=/absolute/path/to/Catalogue
 module_dir=$(mktemp -d)
 lake env lean --root="$catalogue_dir" -o "$module_dir/Certificates.olean" "$catalogue_dir/Certificates.lean"
-lake env sh -c 'LEAN_PATH="$1:$LEAN_PATH" lean --root="$2" "$2/TripleExtension.lean"' _ "$module_dir" "$catalogue_dir"
+lake env sh -c '
+  set -e
+  export LEAN_PATH="$1:$LEAN_PATH"
+  lean --root="$2" -o "$1/TripleExtension.olean" "$2/TripleExtension.lean"
+  lean --root="$2" "$2/Polarity.lean"
+' _ "$module_dir" "$catalogue_dir"
 ```
 
 ## Sources
