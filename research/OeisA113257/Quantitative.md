@@ -89,3 +89,32 @@ giving $P(N)\le25N/\log N$. The theorems `primeCount_le_log` and
 
 The finite optimization uses the usual Selberg square and quadratic-form
 diagonalization. [Koukoulopoulos, The Distribution of Prime Numbers, Chapter 21](https://dms.umontreal.ca/~koukoulo/documents/publications/primes.pdf)
+
+## Unit-bounded Selberg weights
+
+The optimized weights in fact satisfy $|\lambda_d|\le 1$. For fixed
+positive $d$, map each pair $(r,e)$ with $r\in\mathcal D$, $d\mid r$,
+and $e\mid d$ to $x=(r/d)(d/e)$. Then $xe=r$ and
+$\gcd(x,d)=d/e$, so $x$ determines both inputs. Also $x\in\mathcal D$.
+Because $r$ is squarefree, $\varphi(r)=\varphi(x)\varphi(e)$.
+Summing over this injection and using $\sum_{e\mid d}\varphi(e)=d$ gives
+$$
+G\ge d\sum_{\substack{r\in\mathcal D\\ d\mid r}}\frac1{\varphi(r)}.
+$$
+The triangle inequality now gives $|\lambda_d|\le1$.
+
+The remainder sum is thus at most $z^6$. The Lean theorem
+`primeCount_le_selbergLevel_sharp` gives
+$$
+P(N)\le z+1+\frac{N}{\log(z+1)}+z^6.
+$$
+For $N\ge2$ and positive $t$, the cutoff $z=\lfloor N^t\rfloor$
+gives $P(N)\le (1/t)N/\log N+3N^{6t}$ in
+`primeCount_le_of_power_cutoff`. The choice $t=1/8$ and
+$\log N\le4N^{1/4}$ give the universal constant 20 in
+`primeCount_le_twenty_log`.
+
+For every $\varepsilon>0$, take $t=1/(6+\varepsilon/2)$.
+The error $3N^{6t}$ is $o(N/\log N)$ because $6t<1$.
+The Lean theorem `primeCount_eventually_le_six_add` proves that
+$P(N)\le (6+\varepsilon)N/\log N$ for all sufficiently large $N$.

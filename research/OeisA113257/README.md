@@ -37,9 +37,10 @@ The forty-two subinterval totals agree with independent quotient-summation count
 In Lean, `squarefree_divisor_count_remainder` proves that for every
 positive squarefree $d$, the count of indices $n<N$ with $d\mid a(n)$
 differs from $N/d$ by at most $d^2$. The Selberg-weight argument then
-gives `primeCount_le_selbergLevel` and, for $N\ge2$,
-$P(N)\le25N/\log N$ in `primeCount_le_log`. The corresponding
-asymptotic theorem is `primeCount_isBigO_log`. See
+gives `primeCount_le_selbergLevel_sharp`, with error $z^6$, and
+`primeCount_le_twenty_log`, which proves $P(N)\le20N/\log N$ for $N\ge2$.
+For every $\varepsilon>0$, `primeCount_eventually_le_six_add` proves
+$P(N)\le(6+\varepsilon)N/\log N$ for all sufficiently large $N$. See
 [Quantitative.md](Quantitative.md) for the proof in ordinary mathematical notation.
 
 The term at 406 has 1,439,750 bits. Independent construction by summing

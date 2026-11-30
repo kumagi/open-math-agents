@@ -5,6 +5,7 @@ import Mathlib.NumberTheory.EulerProduct.Basic
 import Mathlib.NumberTheory.Harmonic.Bounds
 import Mathlib.NumberTheory.Primorial
 import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-!
@@ -864,10 +865,11 @@ noncomputable def sieveQuadratic (z : ℕ) (w : ℕ → ℝ) : ℝ :=
 
 /-- Squaring the divisor sum and using the joint remainder bounds gives
 a Selberg inequality for any weights with the indicated support and size. -/
-theorem primeCount_le_of_square_weights (N z : ℕ) (hz : 1 ≤ z) (w : ℕ → ℝ)
-    (hone : w 1 = 1) (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ d) :
+private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ z)
+    (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hone : w 1 = 1)
+    (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ C) :
     (primeCount N : ℝ) ≤
-      (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + (z : ℝ)^8 := by
+      (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2 * (z : ℝ)^6 := by
   let V := squarefreeUpTo z
   let s := Nat.primesBelow (z + 1)
   let W (n : ℕ) := ∑ d ∈ V, if d ∣ a n then w d else 0
@@ -918,7 +920,7 @@ theorem primeCount_le_of_square_weights (N z : ℕ) (hz : 1 ≤ z) (w : ℕ → 
     by_cases h : Nat.lcm d e ∣ a n <;> simp [h]
   have point (d : ℕ) (hd : d ∈ V) (e : ℕ) (he : e ∈ V) :
       (w d * w e) * A (Nat.lcm d e) ≤
-        (N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + (z : ℝ)^6 := by
+        (N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + (C^2 * (z : ℝ)^4) := by
     let m := Nat.lcm d e
     have hdSq := (hv d hd).2.2
     have heSq := (hv e he).2.2
@@ -934,33 +936,33 @@ theorem primeCount_le_of_square_weights (N z : ℕ) (hz : 1 ≤ z) (w : ℕ → 
         (Nat.pos_of_ne_zero heSq.ne_zero)) (Nat.lcm_dvd_mul d e)).trans
         (Nat.mul_le_mul (hv d hd).2.1 (hv e he).2.1)
     have hmR : (m : ℝ) ≤ (z : ℝ)^2 := by rw [pow_two]; exact_mod_cast hm
-    have hwD : |w d| ≤ (z : ℝ) := (hsize d hd).trans (by exact_mod_cast (hv d hd).2.1)
-    have hwE : |w e| ≤ (z : ℝ) := (hsize e he).trans (by exact_mod_cast (hv e he).2.1)
-    change (w d * w e) * A m ≤ (N : ℝ) * (w d * w e / (m : ℝ)) + (z : ℝ)^6
+    have hwD := hsize d hd
+    have hwE := hsize e he
+    change (w d * w e) * A m ≤ (N : ℝ) * (w d * w e / (m : ℝ)) + (C^2 * (z : ℝ)^4)
     calc
       _ = (N : ℝ) * (w d * w e / (m : ℝ)) + (w d * w e) * (A m - (N : ℝ) / m) := by
         ring
       _ ≤ (N : ℝ) * (w d * w e / (m : ℝ)) +
           |(w d * w e) * (A m - (N : ℝ) / m)| := add_le_add le_rfl (le_abs_self _)
       _ ≤ _ := by
-        rw [abs_mul, abs_mul, ← show (z : ℝ) * z * ((z : ℝ)^2)^2 = (z : ℝ)^6 by ring]
+        rw [abs_mul, abs_mul, ← show C * C * ((z : ℝ)^2)^2 = C^2 * (z : ℝ)^4 by ring]
         have hrem' := hrem.trans (pow_le_pow_left₀ (by positivity) hmR 2)
         gcongr
   have sizeV : V.card ≤ z := by
     unfold V squarefreeUpTo
     exact (card_filter_le _ _).trans (by rw [Nat.card_Icc]; omega)
   have bounds : (∑ d ∈ V, ∑ e ∈ V, (w d * w e) * A (Nat.lcm d e)) ≤
-      (N : ℝ) * sieveQuadratic z w + (z : ℝ)^8 := by
+      (N : ℝ) * sieveQuadratic z w + C^2 * (z : ℝ)^6 := by
     calc
       _ ≤ ∑ d ∈ V, ∑ e ∈ V,
-          ((N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + (z : ℝ)^6) :=
+          ((N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + (C^2 * (z : ℝ)^4)) :=
         sum_le_sum fun d hd => sum_le_sum fun e he => point d hd e he
-      _ = (N : ℝ) * sieveQuadratic z w + ((V.card : ℝ)^2) * (z : ℝ)^6 := by
+      _ = (N : ℝ) * sieveQuadratic z w + ((V.card : ℝ)^2) * (C^2 * (z : ℝ)^4) := by
         unfold sieveQuadratic
         simp only [V, sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul]
         ring
       _ ≤ _ := by
-        rw [← show (z : ℝ)^2 * (z : ℝ)^6 = (z : ℝ)^8 by ring]
+        rw [← show (z : ℝ)^2 * (C^2 * (z : ℝ)^4) = C^2 * (z : ℝ)^6 by ring]
         gcongr
   have hs (p : ℕ) (hp : p ∈ s) : p.Prime := (Nat.mem_primesBelow.mp hp).2
   have hslt (p : ℕ) (hp : p ∈ s) : p < z + 1 := (Nat.mem_primesBelow.mp hp).1
@@ -968,6 +970,16 @@ theorem primeCount_le_of_square_weights (N z : ℕ) (hz : 1 ≤ z) (w : ℕ → 
   have hprimeR : (primeCount N : ℝ) ≤ (sieveCount s N : ℝ) + (z + 1 : ℕ) := by exact_mod_cast hprime
   rw [expand] at hupper
   linarith [hupper.trans bounds]
+
+/-- Selberg inequality for weights bounded by their divisor index. -/
+theorem primeCount_le_of_square_weights (N z : ℕ) (hz : 1 ≤ z) (w : ℕ → ℝ)
+    (hone : w 1 = 1) (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ d) :
+    (primeCount N : ℝ) ≤
+      (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + (z : ℝ)^8 := by
+  have h (d : ℕ) (hd : d ∈ squarefreeUpTo z) : |w d| ≤ (z : ℝ) := by
+    exact (hsize d hd).trans (by exact_mod_cast (mem_Icc.mp (mem_filter.mp hd).1).2)
+  simpa only [← pow_add, show 2+6 = 8 by decide] using
+    primeCount_le_of_square_weights_uniform N z hz w (z : ℝ) (Nat.cast_nonneg z) hone h
 
 end SquareWeights
 
@@ -1198,6 +1210,104 @@ private theorem selbergWeight_abs {z : ℕ} (hz : 1 ≤ z) (d : ℕ) :
   rw [invertedWeights, abs_mul, abs_of_nonneg (Nat.cast_nonneg d)]
   simpa only [mul_one] using mul_le_mul_of_nonneg_left bound (Nat.cast_nonneg d)
 
+
+/-- A block of squarefree multiples has enough mass in its divisor complements. -/
+private theorem selbergMass_multiple_charge (z d : ℕ) :
+    (d : ℝ) * (∑ r ∈ (squarefreeUpTo z).filter (fun r => d ∣ r),
+      (r.totient : ℝ)⁻¹) ≤ selbergMass z := by
+  classical
+  by_cases hd0 : d = 0
+  · subst d
+    simp only [Nat.cast_zero, zero_mul, selbergMass]
+    positivity
+  let V := squarefreeUpTo z
+  let multiples := V.filter (fun r => d ∣ r)
+  let pairs := multiples ×ˢ d.divisors
+  let out : ℕ × ℕ → ℕ := fun q => (q.1 / d) * (d / q.2)
+  have product (r e : ℕ) (hr : r ∈ multiples) (he : e ∈ d.divisors) :
+      out (r,e) * e = r := by
+    dsimp [out]
+    rw [Nat.mul_assoc, Nat.div_mul_cancel (Nat.mem_divisors.mp he).1,
+      Nat.div_mul_cancel (mem_filter.mp hr).2]
+  have contained (q : ℕ × ℕ) (hq : q ∈ pairs) : out q ∈ V := by
+    obtain ⟨hr,he⟩ := mem_product.mp hq
+    refine mem_squarefreeUpTo_of_dvd (mem_filter.mp hr).1 ?_
+    exact ⟨q.2, (product q.1 q.2 hr he).symm⟩
+  have gcdValue (q : ℕ × ℕ) (hq : q ∈ pairs) : (out q).gcd d = d / q.2 := by
+    obtain ⟨hr,he⟩ := mem_product.mp hq
+    have hp := (mem_filter.mp hr).2
+    have hsq := (mem_squarefreeUpTo.mp (mem_filter.mp hr).1).2.2
+    have he' := (Nat.mem_divisors.mp he).1
+    have hsq' : Squarefree ((q.1 / d) * d) := by rwa [Nat.div_mul_cancel hp]
+    exact Nat.gcd_mul_of_coprime_of_dvd (Nat.coprime_of_squarefree_mul hsq')
+      (Nat.div_dvd_of_dvd he')
+  have unique : Set.InjOn out (↑pairs : Set (ℕ × ℕ)) := by
+    intro q hq r hr eq
+    have ge : d / q.2 = d / r.2 := by rw [← gcdValue q hq, ← gcdValue r hr, eq]
+    have qd := (Nat.mem_divisors.mp (mem_product.mp hq).2).1
+    have rd := (Nat.mem_divisors.mp (mem_product.mp hr).2).1
+    have qe : q.2 = r.2 := by
+      rw [← Nat.div_div_self qd hd0, ge, Nat.div_div_self rd hd0]
+    apply Prod.ext _ qe
+    calc
+      q.1 = out q * q.2 := (product _ _ (mem_product.mp hq).1 (mem_product.mp hq).2).symm
+      _ = out r * r.2 := by rw [eq, qe]
+      _ = r.1 := product _ _ (mem_product.mp hr).1 (mem_product.mp hr).2
+  have term (r e : ℕ) (hr : r ∈ multiples) (he : e ∈ d.divisors) :
+      ((out (r,e)).totient : ℝ)⁻¹ = (e.totient : ℝ) * (r.totient : ℝ)⁻¹ := by
+    have hprod := product r e hr he
+    have hsr := (mem_squarefreeUpTo.mp (mem_filter.mp hr).1).2.2
+    have hsout : Squarefree (out (r,e) * e) := hprod.symm ▸ hsr
+    have hφ : r.totient = (out (r,e)).totient * e.totient := by
+      exact (congrArg Nat.totient hprod.symm).trans
+        (Nat.totient_mul (Nat.coprime_of_squarefree_mul hsout))
+    have hePos : (e.totient : ℝ) ≠ 0 := by
+      have he0 : e ≠ 0 := ne_zero_of_dvd_ne_zero hd0 (Nat.mem_divisors.mp he).1
+      exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero he0)).ne'
+    have hoPos : ((out (r,e)).totient : ℝ) ≠ 0 := by
+      have h := (mem_squarefreeUpTo.mp (contained (r,e) (mem_product.mpr ⟨hr,he⟩))).1
+      exact_mod_cast (Nat.totient_pos.mpr h).ne'
+    rw [hφ, Nat.cast_mul]
+    field_simp
+  calc
+    _ = ∑ r ∈ multiples, (d : ℝ) * (r.totient : ℝ)⁻¹ := by rw [mul_sum]
+    _ = ∑ q ∈ pairs, ((out q).totient : ℝ)⁻¹ := by
+      rw [Finset.sum_product]
+      apply sum_congr rfl
+      intro r hr
+      rw [show (∑ e ∈ d.divisors, ((out (r,e)).totient : ℝ)⁻¹) =
+          ∑ e ∈ d.divisors, (e.totient : ℝ) * (r.totient : ℝ)⁻¹ from
+        sum_congr rfl (fun e he => term r e hr he), ← sum_mul, ← Nat.cast_sum, Nat.sum_totient]
+    _ = ∑ x ∈ pairs.image out, (x.totient : ℝ)⁻¹ := by rw [Finset.sum_image unique]
+    _ ≤ selbergMass z := by
+      unfold selbergMass
+      exact sum_le_sum_of_subset_of_nonneg
+        (fun _ hx => by obtain ⟨q,hq,rfl⟩ := mem_image.mp hx; exact contained q hq)
+        (fun _ _ _ => by positivity)
+
+/-- The explicitly optimized Selberg weights have magnitude at most one. -/
+private theorem selbergWeight_abs_one {z : ℕ} (hz : 1 ≤ z) (d : ℕ) :
+    |invertedWeights z (selbergCoordinates z) d| ≤ 1 := by
+  let D := (squarefreeUpTo z).filter (fun r => d ∣ r)
+  have hG := selbergMass_pos hz
+  have h : |∑ r ∈ D, (μ (r / d) : ℝ) * selbergCoordinates z r| ≤
+      (∑ r ∈ D, (r.totient : ℝ)⁻¹) / selbergMass z := by
+    calc
+      _ ≤ ∑ r ∈ D, |(μ (r / d) : ℝ) * selbergCoordinates z r| := abs_sum_le_sum_abs _ _
+      _ ≤ ∑ r ∈ D, (r.totient : ℝ)⁻¹ / selbergMass z := by
+        apply sum_le_sum
+        intro r hr
+        have hmu : |(μ (r / d) : ℝ)| ≤ 1 := by
+          exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := r / d)
+        rw [abs_mul, ← selbergCoordinates_abs hz (mem_filter.mp hr).1]
+        simpa only [one_mul] using mul_le_mul_of_nonneg_right hmu (abs_nonneg _)
+      _ = _ := by rw [← sum_div]
+  rw [invertedWeights, abs_mul, abs_of_nonneg (Nat.cast_nonneg d)]
+  apply (mul_le_mul_of_nonneg_left h (Nat.cast_nonneg d)).trans
+  rw [← mul_div_assoc]
+  apply (div_le_iff₀ hG).mpr
+  simpa [D] using selbergMass_multiple_charge z d
+
 private theorem selbergQuadratic_inv_mass {z : ℕ} (hz : 1 ≤ z) :
     sieveQuadratic z (invertedWeights z (selbergCoordinates z)) = (selbergMass z)⁻¹ := by
   have hG := selbergMass_pos hz
@@ -1305,6 +1415,130 @@ theorem primeCount_le_selbergLevel (N z : ℕ) (hz : 1 ≤ z) :
   have hterm := div_le_div_of_nonneg_left (Nat.cast_nonneg (α := ℝ) N) hlog hmass
   linarith [primeCount_le_of_selbergMass N z hz]
 
+
+/-- Unit-bounded weights reduce the error at sieve level z to z^6. -/
+theorem primeCount_le_selbergLevel_sharp (N z : ℕ) (hz : 1 ≤ z) :
+    (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) / Real.log (z + 1 : ℕ) + (z : ℝ)^6 := by
+  have hm := primeCount_le_of_square_weights_uniform N z hz
+    (invertedWeights z (selbergCoordinates z)) 1 (by positivity)
+    (selbergWeight_one hz) (fun d _ => selbergWeight_abs_one hz d)
+  rw [selbergQuadratic_inv_mass hz, ← div_eq_mul_inv, one_pow, one_mul] at hm
+  have hlog : 0 < Real.log (z + 1 : ℕ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < z+1 by omega))
+  have hmass : Real.log (z + 1 : ℕ) ≤ selbergMass z :=
+    (log_add_one_le_harmonic z).trans (harmonic_le_selbergMass z)
+  linarith [div_le_div_of_nonneg_left (Nat.cast_nonneg (α := ℝ) N) hlog hmass]
+
+
+/-- With cutoff floor(N^t), the main coefficient is 1/t and the error is at most 3N^(6t). -/
+theorem primeCount_le_of_power_cutoff (N : ℕ) (hN : 2 ≤ N) {t : ℝ} (ht : 0 < t) :
+    (primeCount N : ℝ) ≤ (1/t) * ((N : ℝ) / Real.log N) + 3*(N : ℝ)^(6*t) := by
+  let n : ℝ := N
+  let x : ℝ := n^t
+  let z := ⌊x⌋₊
+  have hn : 1 < n := by
+    change (1 : ℝ) < (N : ℝ)
+    exact_mod_cast (show 1 < N by omega)
+  have hn0 := zero_lt_one.trans hn
+  have hlog := Real.log_pos hn
+  have hx : 1 ≤ x := Real.one_le_rpow hn.le ht.le
+  have hxp : 0 < x := zero_lt_one.trans_le hx
+  have hz : 1 ≤ z := by apply (Nat.le_floor_iff hxp.le).mpr; simpa using hx
+  have hzR : (z : ℝ) ≤ x := Nat.floor_le hxp.le
+  have hzS : x < (z + 1 : ℕ) := by
+    simpa only [Nat.cast_add, Nat.cast_one] using Nat.lt_floor_add_one x
+  have hlogcut : t * Real.log n ≤ Real.log (z+1 : ℕ) := by
+    have h := Real.log_le_log hxp hzS.le
+    change Real.log (n^t) ≤ _ at h
+    simpa only [Real.log_rpow hn0, mul_comm] using h
+  have hmain : n / Real.log (z+1 : ℕ) ≤ (1/t)*(n / Real.log n) := by
+    calc
+      _ ≤ n / (t * Real.log n) :=
+        div_le_div_of_nonneg_left hn0.le (mul_pos ht hlog) hlogcut
+      _ = _ := by ring
+  have hpow : x^6 = n^(6*t) := by
+    dsimp [x]
+    rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le]
+    norm_num [mul_comm]
+  have hx6 : x ≤ x^6 := by
+    simpa only [pow_one] using pow_le_pow_right₀ hx (show (1 : ℕ) ≤ 6 by decide)
+  have herr : ((z+1 : ℕ) : ℝ) + (z : ℝ)^6 ≤ 3*n^(6*t) := by
+    rw [← hpow, Nat.cast_add, Nat.cast_one]
+    have hp := pow_le_pow_left₀ (Nat.cast_nonneg (α := ℝ) z) hzR 6
+    linarith
+  linarith [primeCount_le_selbergLevel_sharp N z hz]
+
+/-- The limsup coefficient of P(N) relative to N/log N is at most six. -/
+theorem primeCount_eventually_le_six_add {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ N : ℕ in Filter.atTop,
+      (primeCount N : ℝ) ≤ (6+ε) * ((N : ℝ) / Real.log N) := by
+  let t : ℝ := 1/(6+ε/2)
+  have ht : 0 < t := by dsimp [t]; positivity
+  have hcoef : 1/t = 6+ε/2 := by simp [t]
+  have hlt : 6*t < 1 := by
+    dsimp [t]
+    rw [mul_one_div]
+    exact (div_lt_one (by positivity)).mpr (by linarith)
+  let δ : ℝ := (1-6*t)/2
+  have hδ : 0 < δ := by dsimp [δ]; linarith
+  have hgrow : Filter.Tendsto (fun N : ℕ => (N : ℝ)^δ) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop hδ).comp tendsto_natCast_atTop_atTop
+  filter_upwards [Filter.eventually_ge_atTop (2 : ℕ), hgrow.eventually
+      (Filter.eventually_ge_atTop (3 / ((ε/2)*δ) : ℝ))] with N hN hlarge
+  let n : ℝ := N
+  have hn : 1 < n := by
+    change (1 : ℝ) < (N : ℝ)
+    exact_mod_cast (show 1 < N by omega)
+  have hn0 := zero_lt_one.trans hn
+  have hl := Real.log_pos hn
+  have hsmall : 3*n^(6*t) ≤ (ε/2)*(n/Real.log n) := by
+    conv_rhs => rw [← mul_div_assoc]
+    apply (le_div_iff₀ hl).mpr
+    have hlog := Real.log_le_rpow_div hn0.le hδ
+    have he : n^δ * n^(6*t+δ) = n := by
+      rw [← Real.rpow_add hn0, show δ+(6*t+δ)=1 by dsimp [δ]; ring, Real.rpow_one]
+    have hc : 3 ≤ ((ε/2)*δ) * n^δ := by
+      rw [mul_comm]
+      exact (div_le_iff₀ (by positivity : 0 < (ε/2)*δ)).mp hlarge
+    calc
+      _ ≤ (3*n^(6*t))*(n^δ/δ) := mul_le_mul_of_nonneg_left hlog (by positivity)
+      _ = 3*n^(6*t+δ)/δ := by rw [Real.rpow_add hn0]; ring
+      _ ≤ (ε/2)*n := by
+        apply (div_le_iff₀ hδ).mpr
+        calc
+          _ ≤ (((ε/2)*δ)*n^δ)*n^(6*t+δ) := mul_le_mul_of_nonneg_right hc (by positivity)
+          _ = _ := by calc
+            _ = ((ε/2)*δ)*(n^δ*n^(6*t+δ)) := by ring
+            _ = _ := by rw [he]; ring
+  have h := primeCount_le_of_power_cutoff N hN ht
+  rw [hcoef] at h
+  change (primeCount N : ℝ) ≤ (6+ε)*(n/Real.log n)
+  linarith
+
+
+/-- A universal constant of 20 holds for every N≥2. -/
+theorem primeCount_le_twenty_log (N : ℕ) (hN : 2 ≤ N) :
+    (primeCount N : ℝ) ≤ 20 * ((N : ℝ) / Real.log N) := by
+  let n : ℝ := N
+  have hn : 1 < n := by
+    change (1 : ℝ) < (N : ℝ)
+    exact_mod_cast (show 1 < N by omega)
+  have hn0 := zero_lt_one.trans hn
+  have hlog := Real.log_pos hn
+  have he : 3*n^(3/4 : ℝ) ≤ 12*(n/Real.log n) := by
+    conv_rhs => rw [← mul_div_assoc]
+    apply (le_div_iff₀ hlog).mpr
+    have h := Real.log_le_rpow_div hn0.le (show (0 : ℝ) < 1/4 by norm_num)
+    calc
+      _ ≤ (3*n^(3/4 : ℝ))*(n^(1/4 : ℝ)/(1/4)) :=
+        mul_le_mul_of_nonneg_left h (by positivity)
+      _ = 12*(n^(3/4 : ℝ)*n^(1/4 : ℝ)) := by ring
+      _ = _ := by rw [← Real.rpow_add hn0]; norm_num
+  have h := primeCount_le_of_power_cutoff N hN (t := 1/8) (by norm_num)
+  norm_num at h
+  change (primeCount N : ℝ) ≤ 20*(n/Real.log n)
+  linarith
+
 /-- A polynomial sieve cutoff yields an explicit logarithmic prime-count bound. -/
 theorem primeCount_le_log (N : ℕ) (hN : 2 ≤ N) :
     (primeCount N : ℝ) ≤ 25 * ((N : ℝ) / Real.log N) := by
@@ -1369,6 +1603,7 @@ theorem primeCount_isBigO_log :
     Real.norm_of_nonneg (div_nonneg (Nat.cast_nonneg N) hlog.le)] using primeCount_le_log N hN
 
 end SelbergOptimization
+
 
 /- Kernel-checked divisor witnesses for A113257. -/
 
@@ -1910,3 +2145,7 @@ end A113257Sieve
 #print axioms A113257Sieve.primeCount_le_of_square_weights
 #print axioms A113257Sieve.primeCount_le_selbergLevel
 #print axioms A113257Sieve.primeCount_isBigO_log
+
+#print axioms A113257Sieve.primeCount_le_selbergLevel_sharp
+#print axioms A113257Sieve.primeCount_le_twenty_log
+#print axioms A113257Sieve.primeCount_eventually_le_six_add
