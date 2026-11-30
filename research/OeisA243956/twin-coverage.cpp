@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -69,11 +70,12 @@ int main(int argc, char** argv) {
     if (argc != 2) {
         return 2;
     }
-    const std::size_t limit = std::stoull(argv[1]);
+    const auto requested = std::stoull(argv[1]);
     constexpr std::size_t start = 702;
-    if (limit < start || limit > 1000000000) {
+    if (requested < start || requested > (std::numeric_limits<std::size_t>::max()-1)/6) {
         return 2;
     }
+    const auto limit = static_cast<std::size_t>(requested);
     const auto twin = twin_bits(limit);
     std::size_t pop = 0;
     for (Word word : twin) {

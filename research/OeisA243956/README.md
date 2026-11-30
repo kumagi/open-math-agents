@@ -1,7 +1,7 @@
-# Sums of two twin-prime indices through one billion
+# Sums of two twin-prime indices through two billion
 
 A twin-prime index is a positive integer $i$ for which $6i-1$ and
-$6i+1$ are prime. Every $n$ from 702 through 1,000,000,000 is a sum of
+$6i+1$ are prime. Every $n$ from 702 through 2,000,000,000 is a sum of
 two such indices. The complete list of exceptions up to this bound
 is $1,16,67,86,131,151,186,191,211,226,541,701$.
 The unbounded assertion remains open. [OEIS A243956](https://oeis.org/A243956)
@@ -20,16 +20,18 @@ in the checked range.
 
 These cases disprove the suggestion in the comments of A235644 that
 every $n>701$ has at least two unordered decompositions. Every
-$n$ from 4090 through 1,000,000,000 has at least two.
+$n$ from 4090 through 2,000,000,000 has at least two.
 [Associated counting sequence](https://oeis.org/A235644)
 
-## One-billion-index coverage
+## Bitset coverage
 
-The independent bitset method also checks all indices through one billion.
+The independent bitset method also checks all indices through two billion.
 The run at 200,000,000 has 4,033,837 twin-prime indices and completes
 2,328 remaining searches after the shifts. The run at one billion
 has 17,244,408 twin-prime indices and completes 56,654 remaining
-searches. Both runs give the same exceptions and the same six indices
+searches. The run at two billion has 32,352,146 twin-prime indices
+and completes 203,614 remaining searches. All three runs give the same
+exceptions and the same six indices
 with only one unordered decomposition. The transform counts all
 representations through 50,000,000. The larger bitset runs verify
 existence and the two-representation bound.
@@ -37,6 +39,7 @@ existence and the two-representation bound.
 ```sh
 ./twin-coverage 200000000 > replay-200000000.tsv
 ./twin-coverage 1000000000 > replay-1000000000.tsv
+./twin-coverage 2000000000 > replay-2000000000.tsv
 ```
 
 ## Exact convolution and independent verification
@@ -80,6 +83,8 @@ Lean certificate through 1,701. [Problem and desk notes](https://lefttosolve.com
 
 `TwinSums.lean` checks that the only unordered decomposition of 1641
 is $348+1293$, and checks the singleton witness list at 4089.
+`UniqueCases.lean` checks the singleton witness lists at 2124, 2521,
+2636 and 4016.
 It also proves that the unbounded tail assertion would force
 $N-1701\le\binom{T(N)+1}{2}$, where $T(N)$ counts the twin-prime
 indices up to $N$. The argument counts unordered pairs.
@@ -118,4 +123,6 @@ fc=/absolute/path/to/formal-conjectures
 build=$(mktemp -d)
 python3 generate-bounded.py 1702 100000 "$build"
 TWIN_SUM_JOBS=4 bash check-bounded.sh "$fc" . "$build"
+research="$PWD"
+(cd "$fc" && LEAN_PATH="$build" lake env lean "$research/UniqueCases.lean")
 ```
