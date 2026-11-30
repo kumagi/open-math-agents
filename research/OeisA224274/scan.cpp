@@ -57,13 +57,13 @@ struct PrimePower {
     Word cofactor;
 };
 
-std::vector<Word> smallest_prime(Word end) {
-    std::vector<Word> spf(end + 1, 0);
+std::vector<std::uint32_t> smallest_prime(Word end) {
+    std::vector<std::uint32_t> spf(end + 1, 0);
     for (Word p = 2; p <= end; ++p) {
         if (spf[p] == 0) {
             for (Word k = p; k <= end; k += p) {
                 if (spf[k] == 0) {
-                    spf[k] = p;
+                    spf[k] = static_cast<std::uint32_t>(p);
                 }
             }
         }
@@ -71,7 +71,7 @@ std::vector<Word> smallest_prime(Word end) {
     return spf;
 }
 
-std::vector<PrimePower> factors(Word n, const std::vector<Word>& spf) {
+std::vector<PrimePower> factors(Word n, const std::vector<std::uint32_t>& spf) {
     std::vector<PrimePower> result;
     for (Word q = n; q > 1;) {
         const Word p = spf[q];
@@ -119,13 +119,14 @@ Word residue_prime_power(Word n, const PrimePower& factor) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 3) {
-        std::cerr << "usage: scan lower-inclusive upper-inclusive\n";
+    const bool lucas_only = argc == 4 && std::string(argv[3]) == "--lucas-only";
+    if (argc != 3 && !lucas_only) {
+        std::cerr << "usage: scan lower-inclusive upper-inclusive [--lucas-only]\n";
         return 2;
     }
     const Word begin = std::stoull(argv[1]);
     const Word end = std::stoull(argv[2]);
-    if (begin < 2 || end < begin || end > 2'000'000) {
+    if (begin < 2 || end < begin || end > (lucas_only ? 100'000'000 : 2'000'000)) {
         return 2;
     }
     const auto spf = smallest_prime(end);
@@ -142,6 +143,11 @@ int main(int argc, char** argv) {
             continue;
         }
         ++lucas_pass;
+        if (lucas_only) {
+            std::cout << "candidate\t" << n << '\t' << decomposition.size()
+                      << '\t' << decomposition.front().prime << std::endl;
+            continue;
+        }
         bool all_match = true;
         for (const PrimePower& factor : decomposition) {
             const Word residue = residue_prime_power(n, factor);
@@ -158,6 +164,10 @@ int main(int argc, char** argv) {
             std::cout << "survivor\t" << n << std::endl;
         }
     }
-    std::cout << "complete\t" << begin << '\t' << end << '\t'
-              << composite << '\t' << lucas_pass << '\t' << survivor << std::endl;
+    std::cout << (lucas_only ? "scan_lucas" : "complete") << '\t' << begin << '\t' << end << '\t'
+              << composite << '\t' << lucas_pass;
+    if (!lucas_only) {
+        std::cout << '\t' << survivor;
+    }
+    std::cout << std::endl;
 }

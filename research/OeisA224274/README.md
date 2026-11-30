@@ -38,6 +38,38 @@ A separate program constructs the entire binomial coefficient with GMP
 and verifies all 314 residues. This search and its residue certificates
 use exact integer arithmetic. The unbounded converse remains open.
 
+## Scaling congruences
+
+For $n=pm$, the extra factors in the product for $a(n)/a(m)$ have
+the form $1+3n/j$ with $p
+mid j$. When $j$ and $n-j$ are both in
+the product, their two factors multiply to $1+12n^2/(j(n-j))$
+in the ring of residues modulo a power of $p$. The Lean theorem
+`a_prime_scale_modEq_paired` checks this identity and the cancellation
+over all pairs when the midpoint is absent. For odd $p$ it gives
+$a(p^{e+1}m)equiv a(pm)pmod{p^4}$. For $p=2$ it gives
+$a(2^{e+1}m)equiv a(2m)pmod{64}$. In particular, an obstruction at
+$a(p)$ modulo $p^4$ excludes all composite powers of an odd prime $p$.
+A separate scaling argument rules out twice a positive power of any prime.
+
+## Extension through 100,000,000
+
+The combined search excludes all 94,238,544 composite indices through
+100,000,000. In the additional interval from 2,000,001 through 100,000,000,
+1,104 indices pass every Lucas test. For the 1,102 prime powers, GMP
+computes the term at the prime base exactly. The scaling theorems
+above exclude the corresponding indices. The two other indices
+6,594,129 and 47,832,147 are excluded by direct GMP computation of
+the full binomial coefficients. The residues are respectively 328,120
+modulo 531,441 and 9,553 modulo 19,683.
+
+`large-candidates.tsv` and `large-witnesses.tsv` contain the records.
+The totals in `large-scan.tsv` record the interval, number of composites,
+number of Lucas candidates, prime-power exclusions, full-coefficient
+exclusions and unresolved count. The composite totals agree with the
+differences of the independent quotient-summation prime counts in
+`large-prime-counts.tsv`. [Prime-count checker](https://github.com/kumagi/open-math-agents/blob/ccad47f770e3f3e27f57e148632133c42c096475/research/OeisA113257/prime-count-check.py)
+
 ## Reproduction
 
 Use the pinned Formal Conjectures checkout with the Open Math Agents
@@ -60,4 +92,16 @@ c++ -O3 -std=c++17 -Wall -Wextra -Werror scan.cpp -o scan
 ./scan 1500001 2000000
 c++ -O3 -std=c++17 verify-candidates.cpp -lgmpxx -lgmp -o verify-candidates
 ./verify-candidates < witnesses.tsv
+```
+
+The extended scan uses the same executable. Filter the candidate rows and
+send them to the GMP program for the final checks.
+
+```sh
+./scan 2000001 25000000 --lucas-only
+./scan 25000001 50000000 --lucas-only
+./scan 50000001 75000000 --lucas-only
+./scan 75000001 100000000 --lucas-only
+c++ -O3 -std=c++17 check-lucas-candidates.cpp -lgmpxx -lgmp -o check-lucas-candidates
+./check-lucas-candidates < large-candidates.tsv
 ```

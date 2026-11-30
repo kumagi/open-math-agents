@@ -2,6 +2,8 @@ import OMAStatements.S_oeis_a224274
 import Mathlib.Data.Nat.Choose.Lucas
 import Mathlib.Data.Nat.Factorial.BigOperators
 
+set_option autoImplicit false
+
 open Finset
 open OMA.S_oeis_a224274
 
@@ -171,6 +173,269 @@ theorem not_congruent_two_pow (t : ℕ) (ht : 0 < t) :
   rw [a_two_pow_cast t ht, Nat.cast_one] at hc
   exact (by decide : (-1 : ZMod 8) ≠ 1) hc
 
+private theorem rising_prod (n : ℕ) (hn : 0 < n) :
+    (∏ j ∈ range (n-1), (j+1)) * a n = ∏ j ∈ range (n-1), (3*n+(j+1)) := by
+  rw [prod_range_add_one_eq_factorial, a_eq_choose hn, ← Nat.descFactorial_eq_factorial_mul_choose,
+    Nat.descFactorial_eq_prod_range, ← prod_range_reflect (fun j => 4*n-1-j)]
+  exact prod_congr rfl fun j hj => by have := mem_range.mp hj; omega
+
+private theorem prod_scaled_indices (p m : ℕ) (hp : 0 < p) (hm : 0 < m) (f : ℕ → ℕ) :
+    (∏ j ∈ (range (p*m-1)).filter (fun j => p ∣ j+1), f (j+1)) =
+      ∏ j ∈ range (m-1), f (p*(j+1)) := by
+  symm
+  refine prod_bij (fun j _ => p*(j+1)-1) ?_ ?_ ?_ ?_
+  · intro j hj
+    have h := mem_range.mp hj
+    have hlt : p*(j+1) < p*m := Nat.mul_lt_mul_of_pos_left (show j + 1 < m by omega) hp
+    have hpos : 1 ≤ p*(j+1) := Nat.mul_pos hp (Nat.succ_pos j)
+    have hlt' : p*(j+1)-1 < p*m-1 := Nat.sub_lt_sub_right hpos hlt
+    refine mem_filter.mpr ⟨mem_range.mpr hlt', ?_⟩
+    rw [Nat.sub_add_cancel (Nat.mul_pos hp (Nat.succ_pos j))]
+    exact dvd_mul_right _ _
+  · intro i _ j _ h
+    have he := congrArg (fun t : ℕ => t+1) h
+    simp only [Nat.sub_add_cancel (Nat.mul_pos hp (Nat.succ_pos i)),
+      Nat.sub_add_cancel (Nat.mul_pos hp (Nat.succ_pos j))] at he
+    exact Nat.succ.inj (Nat.eq_of_mul_eq_mul_left hp he)
+  · intro j hj
+    obtain ⟨hj, h⟩ := mem_filter.mp hj
+    obtain ⟨k, hk⟩ := h
+    have hkpos : 0 < k := by by_contra h; simp [show k = 0 by omega] at hk
+    have hklt : k < m := by
+      have hj' := mem_range.mp hj
+      by_contra h
+      have hmul := Nat.mul_le_mul_left p (show m ≤ k by omega)
+      omega
+    refine ⟨k-1, mem_range.mpr (by omega), ?_⟩
+    rw [Nat.sub_add_cancel hkpos, ← hk]
+    omega
+  · intro j _
+    rw [Nat.sub_add_cancel (Nat.mul_pos hp (Nat.succ_pos j))]
+
+private theorem prod_scale_split (p m c : ℕ) (hp : 0 < p) (hm : 0 < m) :
+    (∏ j ∈ range (p*m-1), (p*c+(j+1))) =
+      p^(m-1) * (∏ j ∈ range (m-1), (c+(j+1))) *
+        (∏ j ∈ (range (p*m-1)).filter (fun j => ¬p ∣ j+1), (p*c+(j+1))) := by
+  conv_lhs => rw [← prod_filter_mul_prod_filter_not (p := fun j => p ∣ j+1)]
+  rw [prod_scaled_indices p m hp hm (fun j => p*c+j)]
+  simp_rw [← Nat.mul_add]
+  rw [prod_mul_distrib, prod_const, card_range]
+
+private theorem prime_scaled_identity (p m : ℕ) (hp : 0 < p) (hm : 0 < m) :
+    (∏ j ∈ (range (p*m-1)).filter (fun j => ¬p ∣ j+1), (j+1)) * a (p*m) =
+    a m * (∏ j ∈ (range (p*m-1)).filter (fun j => ¬p ∣ j+1), (3*(p*m)+(j+1))) := by
+  let B := ∏ j ∈ (range (p*m-1)).filter (fun j => ¬p ∣ j+1), (j+1)
+  let C := ∏ j ∈ (range (p*m-1)).filter (fun j => ¬p ∣ j+1), (3*(p*m)+(j+1))
+  let A := ∏ j ∈ range (m-1), (j+1)
+  have den : (∏ j ∈ range (p*m-1), (j+1)) = p^(m-1)*A*B := by
+    simpa only [A, B, Nat.mul_zero, Nat.zero_add] using prod_scale_split p m 0 hp hm
+  have num : (∏ j ∈ range (p*m-1), (3*(p*m)+(j+1))) = p^(m-1)*(A*a m)*C := by
+    have h := prod_scale_split p m (3*m) hp hm
+    rw [show p*(3*m)=3*(p*m) by ring, ← rising_prod m hm] at h
+    exact h
+  have h := rising_prod (p*m) (Nat.mul_pos hp hm)
+  rw [den, num] at h
+  have hpos : 0 < p^(m-1)*A := Nat.mul_pos (Nat.pow_pos hp) (prod_pos fun _ _ => by positivity)
+  apply Nat.eq_of_mul_eq_mul_left hpos
+  simpa only [Nat.mul_assoc] using h
+
+/-- A single prime scale can be removed modulo any power of that prime dividing the
+shift in the numerators of the extra factors. -/
+theorem a_prime_scale_modEq {p m k : ℕ} (hp : p.Prime) (hm : 0 < m)
+    (hdiv : p^k ∣ 3*(p*m)) : a (p*m) ≡ a m [MOD p^k] := by
+  let S := (range (p*m-1)).filter (fun j => ¬p ∣ j+1)
+  let B := ∏ j ∈ S, (j+1)
+  let C := ∏ j ∈ S, (3*(p*m)+(j+1))
+  have hu : IsUnit (B : ZMod (p^k)) := by
+    apply (ZMod.isUnit_iff_coprime _ _).mpr
+    apply Nat.coprime_prod_left_iff.mpr
+    intro j hj
+    exact hp.coprime_pow_of_not_dvd (mem_filter.mp hj).2
+  have hc : (C : ZMod (p^k)) = (B : ZMod (p^k)) := by
+    dsimp only [B,C]
+    rw [Nat.cast_prod, Nat.cast_prod]
+    apply prod_congr rfl
+    intro j _
+    rw [Nat.cast_add, (ZMod.natCast_eq_zero_iff _ _).mpr hdiv, zero_add]
+  have h := congrArg (fun x : ℕ => (x : ZMod (p^k))) (prime_scaled_identity p m hp.pos hm)
+  change ((B*a (p*m) : ℕ) : ZMod (p^k)) = ↑(a m*C) at h
+  rw [Nat.cast_mul, Nat.cast_mul, hc, mul_comm (a m : ZMod (p^k))] at h
+  exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (hu.mul_left_cancel h)
+
+/-- Scaling by an arbitrary power of three preserves the term modulo nine. -/
+theorem a_three_pow_mul_modEq_nine (e m : ℕ) (hm : 0 < m) :
+    a (3^e*m) ≡ a m [MOD 9] := by
+  induction e with
+  | zero => simpa only [pow_zero, one_mul] using Nat.ModEq.refl (a m)
+  | succ e ih =>
+    rw [pow_succ', Nat.mul_assoc]
+    have h : 3^2 ∣ 3*(3*(3^e*m)) := ⟨3^e*m, by ring⟩
+    exact (a_prime_scale_modEq Nat.prime_three (by positivity) h).trans ih
+
+/-- Twice a positive power of any prime lies outside the A224274 congruence. -/
+theorem not_congruent_twice_prime_pow (p e : ℕ) [Fact p.Prime] (he : 0 < e) :
+    ¬ a (p^e*2) ≡ 1 [MOD (p^e*2)^3] := by
+  by_cases h₂ : p = 2
+  · subst p
+    rw [← pow_succ]
+    exact not_congruent_two_pow (e+1) (Nat.succ_pos _)
+  · intro h
+    have hdiv := cofactor_prime_dvd he (by decide : 2 ≤ 2) h
+    rw [show a 2 - 1 = 3 * 2 by decide] at hdiv
+    have hp : p.Prime := Fact.out
+    have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
+      ((hp.dvd_mul.mp hdiv).resolve_right (fun hd => h₂ ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hd)))
+    subst p
+    have hdiv' : 3 ∣ 3^e*2 := (dvd_pow_self _ he.ne').trans (dvd_mul_right _ _)
+    have hN : 9 ∣ (3^e*2)^3 := (by decide : 9 ∣ 3^3).trans (pow_dvd_pow_of_dvd hdiv' 3)
+    have hc := (a_three_pow_mul_modEq_nine e 2 (by decide)).symm.trans (h.of_dvd hN)
+    exact (by decide : ¬ a 2 ≡ 1 [MOD 9]) hc
+
+section PairedScaling
+
+open scoped Classical
+
+/-- Complementary unit factors cancel the linear term and preserve the binomial coefficient
+at any power of the prime dividing (12n^2), provided there is no unit midpoint. -/
+theorem a_prime_scale_modEq_paired {p m k : ℕ} (hp : p.Prime) (hm : 0 < m)
+    (hmid : ∀ x : ℕ, 2*x = p*m → p ∣ x) (hdiv : p^k ∣ 12*(p*m)^2) :
+    a (p*m) ≡ a m [MOD p^k] := by
+  let N := p*m
+  let S := (range (N-1)).filter (fun j => ¬p ∣ j+1)
+  let g (j : ℕ) := N-2-j
+  let x (j : ℕ) : ZMod (p^k) := ((j+1 : ℕ) : ZMod (p^k))
+  let y (j : ℕ) : ZMod (p^k) := ((3*N+(j+1) : ℕ) : ZMod (p^k))
+  let u (j : ℕ) : (ZMod (p^k))ˣ :=
+    if h : ¬p ∣ j+1 then ZMod.unitOfCoprime (j+1) (hp.coprime_pow_of_not_dvd h) else 1
+  let f (j : ℕ) : ZMod (p^k) := y j * ↑((u j)⁻¹)
+  have sum_indices (j : ℕ) (hj : j ∈ S) : (g j+1)+(j+1)=N := by
+    have h := mem_range.mp (mem_filter.mp hj).1
+    dsimp only [g]
+    omega
+  have gmem (j : ℕ) (hj : j ∈ S) : g j ∈ S := by
+    have hN : p ∣ N := dvd_mul_right _ _
+    have hs := sum_indices j hj
+    have hn : ¬p ∣ j+1 := (mem_filter.mp hj).2
+    apply mem_filter.mpr
+    refine ⟨mem_range.mpr (by omega), fun h => hn ((Nat.dvd_add_iff_right h).mpr (hs ▸ hN))⟩
+  have uval (j : ℕ) (hj : j ∈ S) : (u j : ZMod (p^k)) = x j := by
+    dsimp only [u,x]
+    rw [dif_pos (mem_filter.mp hj).2, ZMod.coe_unitOfCoprime]
+  have funit (j : ℕ) (hj : j ∈ S) : IsUnit (x j) := ⟨u j, uval j hj⟩
+  have cancel (j : ℕ) (hj : j ∈ S) : f j*x j = y j := by
+    rw [← uval j hj]
+    dsimp only [f]
+    rw [mul_assoc, ← Units.val_mul]
+    simp
+  have hsum (j : ℕ) (hj : j ∈ S) : x (g j)+x j = (N : ZMod (p^k)) := by
+    dsimp only [x]
+    rw [← Nat.cast_add, sum_indices j hj]
+  have h12 : (12 : ZMod (p^k))*(N : ZMod (p^k))^2 = 0 := by
+    have h := (ZMod.natCast_eq_zero_iff (12*N^2) _).mpr hdiv
+    simpa only [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] using h
+  have hpair (j : ℕ) (hj : j ∈ S) : y j*y (g j)=x j*x (g j) := by
+    dsimp only [y,x]
+    push_cast
+    have he := hsum j hj
+    dsimp only [x] at he
+    push_cast at he
+    linear_combination (3*(N : ZMod (p^k)))*he + h12
+  have hpairs : ∏ j ∈ S, f j = 1 := by
+    refine prod_involution (fun j _ => g j) ?_ ?_ gmem ?_
+    · intro j hj
+      apply ((funit j hj).mul (funit (g j) (gmem j hj))).mul_right_cancel
+      calc
+        _ = (f j*x j)*(f (g j)*x (g j)) := by ring
+        _ = y j*y (g j) := by rw [cancel j hj, cancel _ (gmem j hj)]
+        _ = _ := by rw [hpair j hj, one_mul]
+    · intro j hj _ he
+      have s := sum_indices j hj
+      rw [he] at s
+      exact (mem_filter.mp hj).2 (hmid _ (by dsimp only [N] at s; omega))
+    · intro j hj
+      have h := mem_range.mp (mem_filter.mp hj).1
+      dsimp only [g]
+      omega
+  have hprod : (∏ j ∈ S, y j) = ∏ j ∈ S, x j := by
+    calc
+      _ = ∏ j ∈ S, f j * x j := prod_congr rfl fun j hj => (cancel j hj).symm
+      _ = _ := by rw [prod_mul_distrib, hpairs, one_mul]
+  have hU : IsUnit (∏ j ∈ S, x j) := by
+    have ht : (∏ j ∈ S, (j+1)).Coprime (p^k) :=
+      Nat.coprime_prod_left_iff.mpr fun j hj => hp.coprime_pow_of_not_dvd (mem_filter.mp hj).2
+    simpa only [Nat.cast_prod, x] using (ZMod.isUnit_iff_coprime _ _).mpr ht
+  have he := congrArg (fun z : ℕ => (z : ZMod (p^k))) (prime_scaled_identity p m hp.pos hm)
+  simp only [Nat.cast_mul, Nat.cast_prod] at he
+  change (∏ j ∈ S, x j)*(a N : ZMod (p^k)) =
+    (a m : ZMod (p^k))*(∏ j ∈ S, y j) at he
+  rw [hprod, mul_comm (a m : ZMod (p^k))] at he
+  exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (hU.mul_left_cancel he)
+
+/-- Higher powers of an odd prime can be removed down to one power modulo (p^4). -/
+theorem a_odd_prime_pow_modEq_four (p e m : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) :
+    a (p^(e+1)*m) ≡ a (p*m) [MOD p^4] := by
+  have hpnd : ¬p ∣ 2 := (Nat.dvd_prime Nat.prime_two).not.mpr (not_or.mpr ⟨hp.ne_one, hp2⟩)
+  induction e with
+  | zero => simpa only [Nat.zero_add,pow_one] using Nat.ModEq.refl (a (p*m))
+  | succ e ih =>
+    rw [show p^(e+1+1)*m = p*(p^(e+1)*m) by rw [pow_succ', Nat.mul_assoc]]
+    let b := p^(e+1)*m
+    have hmid (x : ℕ) (h : 2*x=p*b) : p ∣ x :=
+      (hp.dvd_mul.mp (h ▸ dvd_mul_right p b)).resolve_left hpnd
+    have htwo : p^2 ∣ p*b := ⟨p^e*m, by dsimp [b]; rw [pow_succ', pow_two]; ring⟩
+    have h4 : p^4 ∣ (p*b)^2 := by
+      rw [show (4:ℕ)=2*2 by decide, pow_mul]
+      exact pow_dvd_pow_of_dvd htwo 2
+    exact (a_prime_scale_modEq_paired hp (Nat.mul_pos (Nat.pow_pos hp.pos) hm) hmid
+      (h4.trans (dvd_mul_left _ _))).trans ih
+
+/-- Removing all but one factor of two preserves the term modulo 64. -/
+theorem a_double_pow_modEq_64 (e m : ℕ) (hm : 0 < m) :
+    a (2^(e+1)*m) ≡ a (2*m) [MOD 64] := by
+  induction e with
+  | zero => simpa only [Nat.zero_add,pow_one] using Nat.ModEq.refl (a (2*m))
+  | succ e ih =>
+    rw [pow_succ', Nat.mul_assoc]
+    let b := 2^(e+1)*m
+    have hb : 2 ∣ b := (dvd_pow_self _ (Nat.succ_ne_zero e)).trans (dvd_mul_right _ _)
+    have hmid (x : ℕ) (h : 2*x=2*b) : 2 ∣ x := (Nat.eq_of_mul_eq_mul_left (by decide) h) ▸ hb
+    have hfour : 4 ∣ 2*b := Nat.mul_dvd_mul_left 2 hb
+    have hprod : (4 : ℕ)*4^2 ∣ 12*(2*b)^2 :=
+      mul_dvd_mul (by decide : 4 ∣ 12) (pow_dvd_pow_of_dvd hfour 2)
+    have h64 : (2 : ℕ)^6 ∣ 12*(2*b)^2 := hprod
+    exact (a_prime_scale_modEq_paired Nat.prime_two (by positivity) hmid h64).trans ih
+
+/-- An obstruction modulo the fourth power of an odd prime excludes all its composite powers. -/
+theorem not_congruent_odd_prime_pow_of_seed (p e : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (he : 1 ≤ e)
+    (hseed : ¬ a p ≡ 1 [MOD p^4]) :
+    ¬ a (p^(e+1)) ≡ 1 [MOD (p^(e+1))^3] := by
+  intro h
+  have hmod : p^4 ∣ (p^(e+1))^3 := by
+    rw [← pow_mul]
+    exact Nat.pow_dvd_pow p (show 4 ≤ (e+1)*3 by omega)
+  have hco := a_odd_prime_pow_modEq_four p e 1 hp hp2 (by decide)
+  simp only [Nat.mul_one] at hco
+  exact hseed (hco.symm.trans (h.of_dvd hmod))
+
+/-- No strictly composite power of three satisfies the A224274 congruence. -/
+theorem not_congruent_three_pow (t : ℕ) (ht : 2 ≤ t) :
+    ¬ a (3^t) ≡ 1 [MOD (3^t)^3] := by
+  obtain ⟨e, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show t ≠ 0 from by omega)
+  exact not_congruent_odd_prime_pow_of_seed 3 e Nat.prime_three (by decide) (by omega) (by decide)
+
+/-- A congruence obstruction at an even index propagates along successive doublings
+when the modulus is 64 and there have been at least two doublings of the cofactor. -/
+theorem not_congruent_double_pow_of_mod64 (e m : ℕ) (he : 1 ≤ e) (hm : 0 < m)
+    (hseed : ¬ a (2*m) ≡ 1 [MOD 64]) :
+    ¬ a (2^(e+1)*m) ≡ 1 [MOD (2^(e+1)*m)^3] := by
+  intro h
+  have hfour : 4 ∣ 2^(e+1)*m := (Nat.pow_dvd_pow 2 (show 2 ≤ e+1 by omega)).trans
+    (dvd_mul_right _ _)
+  have h64 : 64 ∣ (2^(e+1)*m)^3 := pow_dvd_pow_of_dvd hfour 3
+  exact hseed ((a_double_pow_modEq_64 e m hm).symm.trans (h.of_dvd h64))
+
+end PairedScaling
+
 #print axioms a_prime_power_mul_modEq
 #print axioms cofactor_prime_dvd
 #print axioms not_congruent_of_large_prime_factor
@@ -178,3 +443,11 @@ theorem not_congruent_two_pow (t : ℕ) (ht : 0 < t) :
 end A224274Converse
 
 #print axioms A224274Converse.not_congruent_two_pow
+
+#print axioms A224274Converse.a_prime_scale_modEq
+#print axioms A224274Converse.not_congruent_twice_prime_pow
+
+#print axioms A224274Converse.a_prime_scale_modEq_paired
+#print axioms A224274Converse.not_congruent_odd_prime_pow_of_seed
+#print axioms A224274Converse.not_congruent_three_pow
+#print axioms A224274Converse.not_congruent_double_pow_of_mod64
