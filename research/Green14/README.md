@@ -67,7 +67,7 @@ replay checks the upper bounds independently of the search. The rows of
 count, empty-list failures, packing failures and the red sites of
 a witness when feasible.
 
-## Minimum from 190 through 193 sites
+## Minimum from 190 through 194 sites
 
 Every avoiding coloring of 190 consecutive sites has at least 15 red sites
 according to the exact exhaustive search in `sparse-cuts.cpp`.
@@ -89,7 +89,7 @@ The row in `cut-bounds.tsv` appends the number of direct cut failures
 to the fields in `bounds.tsv`. Blue propagation from saturated cuts
 is applied before any branching.
 
-For every length from 190 through 193, the minimum is exactly 15. CaDiCaL 2.1.2 found
+For every length from 190 through 194, the minimum is exactly 15. CaDiCaL 2.1.2 found
 the following red sites on the 190-site board, and appending one blue
 site gives the 191-site board:
 
@@ -108,7 +108,39 @@ The positions and independent Python check are in `witness-192-193.tsv`.
 ```sh
 python3 sparse-cnf.py 190 15 > cap15.cnf
 cadical --seed=190 cap15.cnf
-python3 audit.py witness witness-190-191.tsv witness-192-193.tsv
+python3 audit.py witness witness-190-191.tsv witness-192-193.tsv witness-194.tsv
+```
+
+A third witness on the 194-site board uses red positions
+`18 34 37 44 63 80 91 99 110 113 130 132 149 156 175`.
+The generic packed witness checker in `WitnessCheck.lean` and the
+check in `Witness194.lean` give the 15-red existence theorem for
+every prefix length from 190 through 194.
+
+## At least sixteen red sites on 198 sites
+
+The CNF from `sparse-cnf.py 198 15` is unsatisfiable. Its first
+198 variables indicate the red sites. Red-triple clauses prohibit all
+three variables of a 3-term progression being set, and blue-progression
+clauses require some variable in each 19-term progression. The additional
+variables say that a prefix contains at least a given number of red sites.
+The implications propagate this count, and prohibit adding a red site
+when the preceding prefix already has 15. On a coloring within the cap,
+assigning each count variable its actual truth value satisfies these
+implications.
+
+CaDiCaL 2.1.2 emitted an LRAT refutation. The independent `lrat-check`
+from Marijn Heule's DRAT-trim repository verified all 5,450,651 additions.
+There are 3,168 variables and 16,800 initial clauses. The 2.3 GiB proof
+can be regenerated with the commands below. File digests and the checker
+output are in `lrat-audit-198.txt`.
+[LRAT checker source](https://github.com/marijnheule/drat-trim/blob/2e3b2dc0ecf938addbd779d42877b6ed69d9a985/lrat-check.c)
+
+```sh
+python3 sparse-cnf.py 198 15 > cap15-198.cnf
+cadical --seed=198 --lrat --no-binary -t 1800 cap15-198.cnf cap15-198.lrat
+cc -O2 -std=gnu11 lrat-check.c -o lrat-check
+./lrat-check cap15-198.cnf cap15-198.lrat
 ```
 
 ## Lean verification
@@ -131,6 +163,9 @@ research="$PWD"
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Consequences114.lean")
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness191.lean")
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness193.lean")
+(cd "$fc" && LEAN_PATH="$build" lake env lean --root="$research" \
+  -o "$build/WitnessCheck.olean" "$research/WitnessCheck.lean")
+(cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness194.lean")
 ```
 
 The full length-133 replay splits at the 19 root choices. Independent
