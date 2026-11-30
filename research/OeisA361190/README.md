@@ -140,9 +140,19 @@ matches the word coordinates, legality and return condition to the
 registered definition of $a$. It also proves the counts of each
 step type in a closed word. *BlockCounts.lean* verifies the initial
 and final constraints and the binomial count for an intermediate
-block. The axiom audits show only standard axioms. The exact total
-count identity and the cone local limit remain to be connected in
-Lean. The derivation above establishes both mathematically.
+block. The full correspondence is
+checked by *Excursions.lean*, *BlockWalk.lean*, *TailWords.lean* and
+*ExcursionData.lean*. *PathCounts.lean* checks that the factors of
+$2$ and $4$ telescope to the common excursion weight.
+*ExactDecomposition.lean* proves the exact identity (1) and the
+endpoint estimate for every $n,M$. These theorems use only standard
+axioms.
+
+*R2Compatibility.lean* checks that this proves the exact H1 in
+[R2](https://github.com/lefttosolve2/open-math-agents/pull/133514).
+H2 is the fixed-endpoint cone local limit. The proof above applies
+Denisov and Wachtel's published theorem for H2. The theorem's
+formalization is still needed to close the asymptotic result in Lean.
 
 *check-counts.py* compares the enumerations and checks the tail
 bound at seven cutoffs for every $n\le24$. The 25 exact counts
@@ -157,4 +167,15 @@ python3 check-counts.py 24 > replay.tsv
 diff -u checked-counts.tsv replay.tsv
 build=$(mktemp -d)
 bash check-lean.sh /absolute/path/to/formal-conjectures /absolute/path/to/open-math-agents "$build"
+```
+
+For the optional exact H1 replay, supply the pinned R2 source before
+running the same script. Its Git blob is
+e1fc18b9820983995f69d6a025d8238b8dfea2af.
+
+```sh
+curl -fsS https://raw.githubusercontent.com/evstki/open-math-agents/f93a23207bed68ae5236c25b4e66e2074a4d2073/reductions/oeis-a361190.R2.lean \
+  -o "$build/source-r2.lean"
+A361190_R2_SOURCE="$build/source-r2.lean" \
+  bash check-lean.sh /absolute/path/to/formal-conjectures /absolute/path/to/open-math-agents "$build"
 ```
