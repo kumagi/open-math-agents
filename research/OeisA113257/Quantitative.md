@@ -1,0 +1,85 @@
+# Upper bounds for prime-valued indices of A113257
+
+Write $P(N)$ for the number of indices $n<N$ for which $a(n)$ is prime.
+The sequence is the power sum defined in the repository. For a finite set
+of primes $S$, the common period used below is
+$T(S)=\prod_{p\in S}p^2(p-1)$. Both counts follow from the affine-shift
+argument of @Cortexyn, Left to Solve note #38886.
+
+## Formal bounds
+
+The Lean theorem `primeCount_le_of_cutoff` bounds $P(N)$ by
+$M+1+(N+64^M)/\log(M+1)$ for every integer $M\ge 1$. The period for
+primes up to $M$ is at most $\operatorname{primorial}(M)^3\le64^M$.
+The finite Euler product for the reciprocal sum over smooth numbers
+gives
+$\prod_{p\le M}(1-1/p)\le 1/H_M\le 1/\log(M+1)$.
+Full periods give the main term, and the remaining incomplete period
+contributes at most one full period's survivors.
+
+Taking $M=\lfloor\log_{64}N\rfloor$ gives
+$P(N)\le M+1+2N/\log(M+1)$ for $N\ge64$. The theorem
+`primeCount_le_loglog` gives $P(N)\le6N/\log\log N$ for $N\ge64^5$.
+`primeCount_isBigO_loglog` checks the corresponding asymptotic statement.
+
+For a squarefree positive integer $d$, let $A_d(N)$ count the indices
+$n<N$ with $d\mid a(n)$. The theorem `squarefree_divisor_count_remainder`
+proves
+$$
+\left|A_d(N)-\frac{N}{d}\right|\le d^2.
+$$
+Over a full period for the primes dividing $d$, the count is exactly
+$\prod_{p\mid d}p(p-1)$. Any remainder of the period contributes between
+zero and this full count, which is at most $d^2$.
+
+## Selberg deduction
+
+The following deduction uses the formal remainder estimate and a classical
+finite weight argument. It gives $P(N)=O(N/\log N)$. The weight
+optimization below is a mathematical proof written out here.
+
+For an integer $z\ge1$, let $S(N,z)$ count the indices surviving the primes
+at most $z$. Put $Q=\prod_{p\le z} p$ and let $\mathcal D$ consist of the
+squarefree integers at most $z$. Every member of $\mathcal D$ divides $Q$.
+Define
+$$
+G=\sum_{r\in\mathcal D}\frac1{\varphi(r)},\qquad
+u_r=\begin{cases}\mu(r)/(\varphi(r)G)&r\in\mathcal D,\\0&\text{otherwise},\end{cases}
+\qquad
+\lambda_d=d\sum_{\substack{r\mid Q\\d\mid r}}\mu(r/d)u_r
+\quad(d\mid Q).
+$$
+The weights satisfy $\lambda_1=1$, vanish for $d>z$ and have
+$|\lambda_d|\le d$. The first two statements follow from the support
+and $\mu(r)^2=1$ on $\mathcal D$. For the bound, the total of the
+absolute values $|u_r|$ is one. Möbius inversion on the divisors of $Q$
+gives $u_r=\sum_{r\mid d\mid Q}\lambda_d/d$.
+
+The square of $\sum_{d\mid a(n),\ d\mid Q}\lambda_d$ equals one at
+every survivor and is nonnegative elsewhere. Expanding the square and
+applying the remainder estimate at $[d,e]$ gives
+$$
+S(N,z)\le
+N\sum_{d,e\mid Q}\frac{\lambda_d\lambda_e}{[d,e]}
++\sum_{d,e\in\mathcal D}|\lambda_d\lambda_e|[d,e]^2.
+$$
+There are at most $z^2$ summands in the error, and each is at most
+$z^6$. For the main term, write $1/[d,e]=(d,e)/(de)$ and use
+$(d,e)=\sum_{r\mid(d,e)}\varphi(r)$. The quadratic form is therefore
+$\sum_{r\mid Q}\varphi(r)u_r^2=1/G$.
+
+Finally $G\ge H_z$. Group the summands of $H_z=\sum_{m\le z}1/m$ by
+their squarefree radical. For each squarefree $r$, the sum of $1/m$ over
+all positive integers with radical $r$ is $1/\varphi(r)$, by multiplying
+the geometric prime-power series. The truncated groups cover only
+$r\le z$, so their sum is at most $G$.
+
+Since $a(n)\ge n$ for $n\ge1$, prime values excluded by the sieve occur
+only at indices $n\le z$. It follows that
+$$
+P(N)\le z+1+\frac{N}{\log(z+1)}+z^8.
+$$
+Choosing $z=\lfloor N^{1/10}\rfloor$ gives the asserted order of growth.
+
+The finite optimization uses the usual Selberg square and quadratic-form
+diagonalization. [Koukoulopoulos, The Distribution of Prime Numbers, Chapter 21](https://dms.umontreal.ca/~koukoulo/documents/publications/primes.pdf)

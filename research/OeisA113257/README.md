@@ -20,10 +20,25 @@ witnesses through 320 and adds the witnesses at 330, 334, 358, and 397,
 recorded in `fermat-gmp.tsv`. Together with the Lean-checked results, these
 exact GMP computations exclude every index from 3 through 400.
 The theorem `not_prime_extra` excludes 96 of the 100 indices from 401
-through 500 by kernel-checked proper divisors. The new base-two Fermat
-witness at 406 then excludes every index from 3 through 406. Across
-3 through 500, 495 of the 498 terms are confirmed composite. The
-remaining indices are 430, 493, and 498.
+through 500 by kernel-checked proper divisors. The base-two Fermat
+test at 406 gives another witness. A segmented search found the proper
+divisors 6,328,815,457 at 430 and 2,301,891,959 at 498, checked in Lean
+by `not_prime_430` and `not_prime_498`. These results confirm that every
+index from 3 through 492 is composite. Across indices 3 through 500,
+497 of the 498 terms are confirmed composite. Only index 493 remains.
+
+The segmented search processed all 438,800,186 primes in
+$(3\cdot10^8,10^{10}]$. The prime counts for the four subintervals agree
+with differences from the independent quotient-summation counts in
+`prime-count-endpoints.tsv`. The two factors and the scan totals appear in
+`factor-scan.tsv`.
+
+`primeCount_isBigO_loglog` verifies $P(N)=O(N/\log\log N)$ for the
+number $P(N)$ of prime-valued indices below $N$. For every positive
+squarefree $d$, `squarefree_divisor_count_remainder` proves that the count
+of indices below $N$ with $d\mid a(n)$ differs from $N/d$ by at most
+$d^2$. A mathematical proof using this remainder bound and Selberg weights
+gives $P(N)=O(N/\log N)$ in [Quantitative.md](Quantitative.md).
 
 The term at 406 has 1,439,750 bits. Independent construction by summing
 the integer powers in Python gives SHA-256
@@ -62,4 +77,18 @@ c++ -O3 -std=c++17 check-fermat.cpp -lgmpxx -lgmp -o check-fermat
 c++ -O3 -std=c++17 fermat-prefix.cpp -lgmpxx -lgmp -o fermat-prefix
 ./fermat-prefix 118 2659
 ./fermat-prefix 137 3762
+```
+
+The segmented search uses an exclusive lower endpoint and an inclusive
+upper endpoint. It takes the gcd of each unresolved term with the
+product of the primes in each block, then checks each reported factor
+against the term itself.
+
+```sh
+c++ -O3 -std=c++17 scan-segmented.cpp -lgmpxx -lgmp -o scan-segmented
+./scan-segmented 300000000 1000000000 430 493 498
+./scan-segmented 1000000000 4000000000 430 493 498
+./scan-segmented 4000000000 7000000000 430 493 498
+./scan-segmented 7000000000 10000000000 430 493 498
+python3 prime-count-check.py 300000000 1000000000 4000000000 7000000000 10000000000
 ```

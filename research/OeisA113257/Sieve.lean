@@ -1,6 +1,10 @@
 import FormalConjectures.OEIS.«113257»
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.NumberTheory.SumPrimeReciprocals
+import Mathlib.NumberTheory.EulerProduct.Basic
+import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.NumberTheory.Primorial
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The A113257 prime sieve
@@ -445,6 +449,395 @@ theorem prime_density_zero : Tendsto (fun N : ℕ => (primeCount N : ℝ) / (N :
       linarith
 
 end Density
+
+
+section Quantitative
+
+open scoped Classical
+
+/-- The period of the sieve through M is at most 64^M. -/
+theorem sievePeriod_le_sixtyfour_pow (M : ℕ) :
+    sievePeriod (Nat.primesBelow (M + 1)) ≤ 64 ^ M := by
+  calc
+    _ ≤ ∏ p ∈ Nat.primesBelow (M + 1), p ^ 3 := by
+      unfold sievePeriod
+      apply prod_le_prod'
+      intro p _
+      calc p * (p * (p - 1)) ≤ p * (p * p) := by gcongr; exact Nat.sub_le p 1
+           _ = p ^ 3 := by ring
+    _ = (primorial M) ^ 3 := by
+      rw [Finset.prod_pow, primorial]
+      rfl
+    _ ≤ (4 ^ M) ^ 3 := Nat.pow_le_pow_left (primorial_le_four_pow M) _
+    _ = (64 : ℕ) ^ M := by rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
+
+private theorem full_survivor_ratio_le (M : ℕ) (hM : 0 < M) :
+    (∏ p ∈ Nat.primesBelow (M + 1), (1 - (p : ℝ)⁻¹)) ≤
+      1 / Real.log (M + 1 : ℕ) := by
+  let f : ℕ → ℝ := fun m => (m : ℝ)⁻¹
+  have fone : f 1 = 1 := by simp [f]
+  have fmul {m n : ℕ} (_ : m.Coprime n) : f (m * n) = f m * f n := by
+    simp [f, mul_comm]
+  have inverse_lt (p : ℕ) (hp : p.Prime) : (p : ℝ)⁻¹ < 1 :=
+    inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
+  have local_summable {p : ℕ} (hp : p.Prime) :
+      Summable (fun n : ℕ => ‖f (p ^ n)‖) := by
+    rw [summable_norm_iff]
+    simp only [f, Nat.cast_pow, ← inv_pow]
+    exact summable_geometric_of_lt_one (by positivity) (inverse_lt p hp)
+  obtain ⟨hsNorm, hs⟩ := EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_tsum
+    fone fmul local_summable (M + 1)
+  have euler : (∑' m : Nat.smoothNumbers (M + 1), f m) =
+      (∏ p ∈ Nat.primesBelow (M + 1), (1 - (p : ℝ)⁻¹))⁻¹ := by
+    rw [hs.tsum_eq, ← Finset.prod_inv_distrib]
+    apply prod_congr rfl
+    intro p hp
+    simp only [f, Nat.cast_pow, ← inv_pow]
+    exact tsum_geometric_of_lt_one (by positivity) (inverse_lt p (Nat.mem_primesBelow.mp hp).2)
+  let inclusion : (↥(Icc 1 M : Finset ℕ)) ↪ Nat.smoothNumbers (M + 1) :=
+    ⟨fun i => ⟨i.val, Nat.mem_smoothNumbers_of_lt
+      (by have := (mem_Icc.mp i.2).1; omega)
+      (Nat.lt_succ_of_le (mem_Icc.mp i.2).2)⟩,
+      fun _ _ h => Subtype.ext (congrArg (fun j : Nat.smoothNumbers (M + 1) => j.val) h)⟩
+  have lower : (harmonic M : ℝ) ≤ ∑' m : Nat.smoothNumbers (M + 1), f m := by
+    rw [harmonic_eq_sum_Icc, Rat.cast_sum]
+    simp only [Rat.cast_inv, Rat.cast_natCast]
+    calc
+      _ = ∑ i : ↥(Icc 1 M : Finset ℕ), f i.val := by
+        change _ = ∑ i ∈ (Icc 1 M).attach, f i.val
+        rw [Finset.sum_attach]
+      _ = ∑ j ∈ (Finset.univ.map inclusion), f j.val := by rw [Finset.sum_map]; rfl
+      _ ≤ _ := hsNorm.of_norm.sum_le_tsum _ (fun _ _ => by positivity)
+  have plog : 0 < Real.log (M + 1 : ℕ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < M + 1 by omega))
+  have positive : 0 < ∏ p ∈ Nat.primesBelow (M + 1), (1 - (p : ℝ)⁻¹) :=
+    prod_pos fun p hp => sub_pos.mpr (inverse_lt p (Nat.mem_primesBelow.mp hp).2)
+  apply (le_div_iff₀ plog).mpr
+  calc
+    _ ≤ (∏ p ∈ Nat.primesBelow (M + 1), (1 - (p : ℝ)⁻¹)) *
+        (∏ p ∈ Nat.primesBelow (M + 1), (1 - (p : ℝ)⁻¹))⁻¹ :=
+      mul_le_mul_of_nonneg_left ((log_add_one_le_harmonic M).trans (euler ▸ lower)) positive.le
+    _ = 1 := mul_inv_cancel₀ positive.ne'
+
+/-- An explicit upper bound using any positive cutoff for the divisibility sieve. -/
+theorem primeCount_le_of_cutoff (N M : ℕ) (hM : 0 < M) :
+    (primeCount N : ℝ) ≤ (M + 1 : ℕ) + ((N : ℝ) + (64 : ℝ) ^ M) / Real.log (M + 1 : ℕ) := by
+  let s := Nat.primesBelow (M + 1)
+  let P := sievePeriod s
+  let S := sieveCount s P
+  let rho := ∏ p ∈ s, (1 - (p : ℝ)⁻¹)
+  have hs (p : ℕ) (hp : p ∈ s) : p.Prime := (Nat.mem_primesBelow.mp hp).2
+  have hcut (p : ℕ) (hp : p ∈ s) : p < M + 1 := (Nat.mem_primesBelow.mp hp).1
+  have hP : 0 < P := by
+    unfold P sievePeriod
+    apply prod_pos
+    intro p hp
+    exact Nat.mul_pos (hs p hp).pos
+      (Nat.mul_pos (hs p hp).pos (Nat.sub_pos_of_lt (hs p hp).one_lt))
+  have full : (S : ℝ) / P = rho := by
+    simpa only [one_div, S, P, rho] using sieveRatio s hs
+  have full' : (S : ℝ) = (P : ℝ) * rho := by
+    simpa only [mul_comm] using
+      (div_eq_iff (by exact_mod_cast hP.ne' : (P : ℝ) ≠ 0)).mp full
+  have hPN : N ≤ (N / P + 1) * P := by
+    have := Nat.mod_lt N hP
+    have := Nat.mod_add_div N P
+    rw [Nat.add_mul, one_mul, Nat.mul_comm (N / P) P]
+    omega
+  have hS : sieveCount s N ≤ (N / P + 1) * S := by
+    rw [← sieve_count_period_mul s hs (N / P + 1)]
+    exact card_le_card (filter_subset_filter _ (range_mono hPN))
+  have rhoN : 0 ≤ rho := by rw [← full]; positivity
+  have hscale : ((N / P : ℕ) + 1 : ℕ) * P ≤ N + P := by
+    rw [Nat.add_mul, one_mul]
+    exact Nat.add_le_add_right (Nat.div_mul_le_self N P) P
+  have hlog : 0 < Real.log (M + 1 : ℕ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < M + 1 by omega))
+  calc
+    _ ≤ (((N / P + 1) * S + (M + 1) : ℕ) : ℝ) := by
+      exact_mod_cast (primeCount_le s hs N (M + 1) hcut).trans (Nat.add_le_add_right hS _)
+    _ = (M + 1 : ℕ) + (((N / P + 1 : ℕ) * P : ℕ) : ℝ) * rho := by
+      push_cast
+      rw [full']
+      ring
+    _ ≤ (M + 1 : ℕ) + ((N : ℝ) + (P : ℝ)) * rho := by
+      gcongr
+      exact_mod_cast hscale
+    _ ≤ (M + 1 : ℕ) + ((N : ℝ) + (64 : ℝ)^M) / Real.log (M + 1 : ℕ) := by
+      rw [div_eq_mul_one_div]
+      gcongr
+      · exact_mod_cast sievePeriod_le_sixtyfour_pow M
+      · exact full_survivor_ratio_le M hM
+
+/-- Taking M = floor(log base 64 of N) gives the explicit log-log sieve bound. -/
+theorem primeCount_le_logarithmic_cutoff (N : ℕ) (hN : 64 ≤ N) :
+    (primeCount N : ℝ) ≤ (Nat.log 64 N + 1 : ℕ) +
+      2 * (N : ℝ) / Real.log (Nat.log 64 N + 1 : ℕ) := by
+  let M := Nat.log 64 N
+  have hM : 0 < M := Nat.log_pos (by norm_num) hN
+  have hlog : 0 < Real.log (M + 1 : ℕ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < M + 1 by omega))
+  have pow_le : (64 : ℝ)^M ≤ N := by
+    exact_mod_cast Nat.pow_log_le_self 64 (show N ≠ 0 by omega)
+  refine (primeCount_le_of_cutoff N M hM).trans ?_
+  gcongr
+  linarith
+
+/-- For N at least 64^5, the number of prime-valued indices below N is at
+most 6N divided by log log N. -/
+theorem primeCount_le_loglog (N : ℕ) (hN : 64 ^ 5 ≤ N) :
+    (primeCount N : ℝ) ≤ 6 * (N : ℝ) / Real.log (Real.log N) := by
+  let M := Nat.log 64 N
+  have hm : 5 ≤ M := Nat.le_log_of_pow_le (by norm_num) hN
+  have hN₁ : 64 ≤ N := (by norm_num : 64 ≤ 64 ^ 5).trans hN
+  have hNpos : 0 < (N : ℝ) := by exact_mod_cast (show 0 < N by omega)
+  have logNpos : 1 < Real.log N := (Real.lt_log_iff_exp_lt hNpos).mpr
+    (Real.exp_one_lt_three.trans_le (by exact_mod_cast (show 3 ≤ N by omega)))
+  have loglog_pos : 0 < Real.log (Real.log N) := Real.log_pos logNpos
+  have logMpos : 0 < Real.log (M + 1 : ℕ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < M + 1 by omega))
+  have log64 : Real.log 64 ≤ 6 := by
+    rw [show (64 : ℝ) = 2 ^ 6 by norm_num, Real.log_pow]
+    have h := Real.log_lt_sub_one_of_pos (x := 2) (by norm_num) (by norm_num)
+    norm_num at h
+    norm_num only [Nat.cast_ofNat]
+    linarith
+  have hsmall : (N : ℝ) < (64 : ℝ) ^ (M + 1) := by
+    exact_mod_cast Nat.lt_pow_succ_log_self (b := 64) (by norm_num) N
+  have logN_le : Real.log N ≤ ((M + 1 : ℕ) : ℝ) ^ 2 := by
+    calc
+      _ ≤ Real.log ((64 : ℝ)^(M + 1)) := Real.log_le_log hNpos hsmall.le
+      _ = ((M + 1 : ℕ) : ℝ) * Real.log 64 := Real.log_pow _ _
+      _ ≤ _ := by
+        have hM6 : (6 : ℝ) ≤ (M + 1 : ℕ) := by
+          exact_mod_cast (show 6 ≤ M + 1 by omega)
+        rw [pow_two]
+        exact mul_le_mul_of_nonneg_left (log64.trans hM6) (by positivity)
+  have compare_logs : Real.log (Real.log N) ≤ 2 * Real.log (M + 1 : ℕ) := by
+    calc
+      _ ≤ Real.log (((M + 1 : ℕ) : ℝ) ^ 2) :=
+        Real.log_le_log (zero_lt_one.trans logNpos) logN_le
+      _ = _ := by rw [Real.log_pow]; norm_num
+  have exp_bound (m : ℕ) : m + 1 ≤ 8^m := by
+    induction m with
+    | zero => decide
+    | succ m ih =>
+      rw [pow_succ]
+      omega
+  have msquare : (M + 1)^2 ≤ N := by
+    calc
+      _ ≤ (8^M : ℕ)^2 := Nat.pow_le_pow_left (exp_bound M) 2
+      _ = (64 : ℕ)^M := by rw [← pow_mul, Nat.mul_comm, pow_mul]; norm_num
+      _ ≤ N := Nat.pow_log_le_self 64 (by omega)
+  have hfirst : ((M + 1 : ℕ) : ℝ) ≤ 2 * (N : ℝ) / Real.log (Real.log N) := by
+    apply (le_div_iff₀ loglog_pos).mpr
+    have hmpos : (0 : ℝ) < (M + 1 : ℕ) := by positivity
+    have hlog := Real.log_le_sub_one_of_pos hmpos
+    have hcompare : Real.log (Real.log N) ≤ 2 * ((M + 1 : ℕ) : ℝ) := by linarith
+    have hprod := mul_le_mul_of_nonneg_left hcompare hmpos.le
+    have msquare' : (((M + 1 : ℕ) : ℝ))^2 ≤ N := by exact_mod_cast msquare
+    nlinarith
+  have hsecond : 2 * (N : ℝ) / Real.log (M + 1 : ℕ) ≤
+      4 * (N : ℝ) / Real.log (Real.log N) := by
+    apply (div_le_div_iff₀ logMpos loglog_pos).mpr
+    have h := mul_le_mul_of_nonneg_left compare_logs (by positivity : 0 ≤ 2 * (N : ℝ))
+    linarith
+  calc
+    _ ≤ ((M + 1 : ℕ) : ℝ) + 2 * (N : ℝ) / Real.log (M + 1 : ℕ) :=
+      primeCount_le_logarithmic_cutoff N hN₁
+    _ ≤ 2 * (N : ℝ) / Real.log (Real.log N) +
+        4 * (N : ℝ) / Real.log (Real.log N) := add_le_add hfirst hsecond
+    _ = _ := by ring
+
+open Filter Asymptotics in
+open scoped Topology in
+/-- The number of prime-valued indices is O(N / log log N). -/
+theorem primeCount_isBigO_loglog :
+    (fun N : ℕ => (primeCount N : ℝ)) =O[atTop]
+      (fun N : ℕ => (N : ℝ) / Real.log (Real.log N)) := by
+  apply IsBigO.of_bound 6
+  filter_upwards [eventually_ge_atTop (64 ^ 5 : ℕ)] with N hN
+  have bound := primeCount_le_loglog N hN
+  have hnonneg : 0 ≤ (N : ℝ) / Real.log (Real.log N) := by
+    have h := (show (0 : ℝ) ≤ primeCount N by positivity).trans bound
+    rw [mul_div_assoc] at h
+    exact nonneg_of_mul_nonneg_right h (by norm_num)
+  simpa only [Real.norm_of_nonneg (Nat.cast_nonneg (primeCount N)),
+    Real.norm_of_nonneg hnonneg, mul_div_assoc] using bound
+
+end Quantitative
+
+section JointDivisibility
+
+open scoped Classical
+
+/-- The simultaneous divisibility test for a finite prime set. -/
+def hitsAll (s : Finset ℕ) (n : ℕ) : Prop := ∀ p ∈ s, p ∣ a n
+
+/-- Count the indices below N at which all the primes divide the term. -/
+noncomputable def hitCount (s : Finset ℕ) (N : ℕ) : ℕ := ((range N).filter (hitsAll s)).card
+
+private theorem hits_periodic (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (n d : ℕ)
+    (hd : sievePeriod s ∣ d) : hitsAll s (n + d) ↔ hitsAll s n := by
+  have eq (p : ℕ) (hp : p ∈ s) : (a (n + d) : ZMod p) = (a n : ZMod p) := by
+    let : Fact p.Prime := ⟨hs p hp⟩
+    obtain ⟨k, rfl⟩ := (dvd_prod_of_mem (fun x : ℕ => x * (x * (x - 1))) hp).trans hd
+    rw [Nat.mul_comm _ k, period]
+  simp only [hitsAll, ← ZMod.natCast_eq_zero_iff]
+  exact forall₂_congr fun p hp => by rw [eq p hp]
+
+private theorem hit_count_period_mul (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (k : ℕ) :
+    hitCount s (k * sievePeriod s) = k * hitCount s (sievePeriod s) := by
+  unfold hitCount
+  simp only [card_filter]
+  rw [sum_blocks]
+  calc
+    _ = ∑ _i ∈ range k, ∑ n ∈ range (sievePeriod s), if hitsAll s n then 1 else 0 := by
+      apply sum_congr rfl
+      intro i _
+      apply sum_congr rfl
+      intro n _
+      rw [Nat.add_comm, (hits_periodic s hs n _ (dvd_mul_left _ _))]
+    _ = _ := by simp
+
+private theorem count_bad_phases {p : ℕ} [Fact p.Prime] (n P : ℕ) (hP : ¬p ∣ P) :
+    (∑ i ∈ range p, if p ∣ a (n + i * (P * (p * (p - 1)))) then 1 else 0) = 1 := by
+  let bad (i : ℕ) := p ∣ a (n + i * (P * (p * (p - 1))))
+  have hgood : (∑ i ∈ range p, if ¬bad i then 1 else 0) = p - 1 :=
+    count_good_phases n P hP
+  have sum : (∑ i ∈ range p, if bad i then 1 else 0) +
+      (∑ i ∈ range p, if ¬bad i then 1 else 0) = p := by
+    rw [← card_filter bad, ← card_filter (fun i => ¬ bad i)]
+    simpa only [card_range] using card_filter_add_card_filter_not (s := range p) bad
+  have hp := (Fact.out : p.Prime).two_le
+  rw [hgood] at sum
+  change (∑ i ∈ range p, if bad i then 1 else 0) = 1
+  omega
+
+/-- The simultaneous multiples in one full period have density the
+reciprocal of the product of the tested primes. -/
+theorem hit_count (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
+    hitCount s (sievePeriod s) = ∏ p ∈ s, p * (p - 1) := by
+  induction s using Finset.induction_on_max with
+  | empty =>
+    rw [hitCount, sievePeriod, prod_empty, prod_empty, card_filter]
+    simp [hitsAll]
+  | insert p s hl ih =>
+    have hpn : p ∉ s := fun hp => (Nat.lt_irrefl p) (hl p hp)
+    have hp : p.Prime := hs p (mem_insert_self ..)
+    have hsmall (q : ℕ) (hq : q ∈ s) : q.Prime := hs q (mem_insert_of_mem hq)
+    let : Fact p.Prime := ⟨hp⟩
+    let P := sievePeriod s
+    let L := p * (p - 1)
+    let D := P * L
+    have hP : ¬p ∣ P := by
+      intro hd
+      obtain ⟨q, hq, hdq⟩ := (hp.prime.dvd_finsetProd_iff _).mp hd
+      have hqpos := (hsmall q hq).pos
+      have hq2 := (hsmall q hq).two_le
+      have hqsmall := hl q hq
+      have no1 := Nat.not_dvd_of_pos_of_lt hqpos hqsmall
+      have no2 : ¬p ∣ q - 1 := Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
+      rcases hp.dvd_mul.mp hdq with h | h
+      · exact no1 h
+      rcases hp.dvd_mul.mp h with h | h
+      · exact no1 h
+      · exact no2 h
+    have hD : P ∣ D := dvd_mul_right _ _
+    have hperiod : sievePeriod (insert p s) = p * D := by
+      rw [sievePeriod, prod_insert hpn]
+      change (p * L) * P = p * (P * L)
+      ac_rfl
+    have hcount : hitCount (insert p s) (p * D) = hitCount s D := by
+      unfold hitCount
+      rw [card_filter, sum_blocks, sum_comm, card_filter]
+      apply sum_congr rfl
+      intro n _
+      have hhit (i : ℕ) : hitsAll (insert p s) (i * D + n) ↔
+          p ∣ a (n + i * D) ∧ hitsAll s n := by
+        simp only [hitsAll, forall_mem_insert, Nat.add_comm (i * D) n]
+        exact and_congr_right (fun _ => hits_periodic s hsmall n _ (hD.trans (dvd_mul_left _ _)))
+      simp only [hhit]
+      by_cases h : hitsAll s n
+      · simp only [h, and_true, if_true]
+        exact count_bad_phases n P hP
+      · simp [h]
+    rw [hperiod, hcount, show D = L * P by exact Nat.mul_comm ..,
+      hit_count_period_mul s hsmall L, ih hsmall, prod_insert hpn]
+
+/-- Over an arbitrary initial segment the discrepancy in the joint
+divisibility count is at most the square of the product of tested primes. -/
+theorem hit_count_remainder (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (N : ℕ) :
+    let d := ∏ p ∈ s, p
+    |(hitCount s N : ℝ) - (N : ℝ) / d| ≤ (d : ℝ)^2 := by
+  let d := ∏ p ∈ s, p
+  let P := sievePeriod s
+  let A := hitCount s P
+  have hd : 0 < d := prod_pos fun p hp => (hs p hp).pos
+  have hP : 0 < P := by
+    unfold P sievePeriod
+    exact prod_pos fun p hp =>
+      Nat.mul_pos (hs p hp).pos (Nat.mul_pos (hs p hp).pos (Nat.sub_pos_of_lt (hs p hp).one_lt))
+  have hprod : P = d * A := by
+    change sievePeriod s = d * hitCount s (sievePeriod s)
+    rw [hit_count s hs, sievePeriod, ← prod_mul_distrib]
+  have hAn : A ≤ d ^ 2 := by
+    change hitCount s (sievePeriod s) ≤ d ^ 2
+    rw [hit_count s hs]
+    change (∏ p ∈ s, p * (p - 1)) ≤ (∏ p ∈ s, p) ^ 2
+    rw [← Finset.prod_pow]
+    exact prod_le_prod' fun p hp =>
+      (Nat.mul_le_mul_left p (Nat.sub_le p 1)).trans_eq (pow_two p).symm
+  let q := N / P
+  have lowerSize : q * P ≤ N := Nat.div_mul_le_self _ _
+  have upperSize : N ≤ (q + 1) * P := by
+    have := Nat.mod_lt N hP
+    have := Nat.mod_add_div N P
+    dsimp only [q]
+    rw [Nat.add_mul, one_mul, Nat.mul_comm (N / P) P]
+    omega
+  have lower : q * A ≤ hitCount s N := by
+    rw [← hit_count_period_mul s hs q]
+    exact card_le_card (filter_subset_filter _ (range_mono lowerSize))
+  have upper : hitCount s N ≤ (q + 1) * A := by
+    rw [← hit_count_period_mul s hs (q + 1)]
+    exact card_le_card (filter_subset_filter _ (range_mono upperSize))
+  have hpR : (P : ℝ) = (d : ℝ) * (A : ℝ) := by exact_mod_cast hprod
+  have hdR : 0 < (d : ℝ) := by exact_mod_cast hd
+  have loR : (q : ℝ) * A ≤ (N : ℝ) / d := by
+    apply (le_div_iff₀ hdR).mpr
+    rw [mul_assoc, mul_comm (A : ℝ) (d : ℝ), ← hpR]
+    exact_mod_cast lowerSize
+  have hiR : (N : ℝ) / d ≤ ((q : ℝ) + 1) * A := by
+    apply (div_le_iff₀ hdR).mpr
+    rw [mul_assoc, mul_comm (A : ℝ) (d : ℝ), ← hpR]
+    exact_mod_cast upperSize
+  have hl : (q : ℝ) * A ≤ (hitCount s N : ℝ) := by exact_mod_cast lower
+  have hu : (hitCount s N : ℝ) ≤ ((q : ℝ) + 1) * A := by exact_mod_cast upper
+  have ha : (A : ℝ) ≤ (d : ℝ)^2 := by exact_mod_cast hAn
+  apply abs_le.mpr
+  constructor <;> linarith [mul_add (A : ℝ) (q : ℝ) 1]
+
+/-- The periodic count gives a d^2 remainder for every squarefree modulus d. -/
+theorem squarefree_divisor_count_remainder {d : ℕ} (hd : Squarefree d) (N : ℕ) :
+    |(((range N).filter (fun n => d ∣ a n)).card : ℝ) - (N : ℝ) / d| ≤ (d : ℝ)^2 := by
+  have prime (p : ℕ) (hp : p ∈ d.primeFactors) : p.Prime :=
+    Nat.prime_of_mem_primeFactors hp
+  have product := Nat.prod_primeFactors_of_squarefree hd
+  have eq (n : ℕ) : hitsAll d.primeFactors n ↔ d ∣ a n := by
+    constructor
+    · intro h
+      by_cases hz : a n = 0
+      · simp [hz]
+      have sub : d.primeFactors ⊆ (a n).primeFactors := by
+        intro p hp
+        exact Nat.mem_primeFactors.mpr ⟨prime p hp, h p hp, hz⟩
+      exact product ▸ (Nat.prod_primeFactors_dvd_iff hz).mpr sub
+    · intro h p hp
+      exact (Nat.dvd_of_mem_primeFactors hp).trans h
+  simpa only [hitCount, eq, product] using hit_count_remainder d.primeFactors prime N
+
+end JointDivisibility
 
 /- Kernel-checked divisor witnesses for A113257. -/
 
@@ -941,6 +1334,45 @@ theorem not_prime_extra (n : ℕ) (hn : 401 ≤ n) (hn' : n ≤ 500)
   obtain ⟨hd1, hdlt, _, hres, hsmall⟩ := of_decide_eq_true hcheck
   exact not_prime_of_proper_divisor_row (by omega) hn' hd1 hdlt hres hsmall
 
+private theorem not_prime_of_large_factor {d n : ℕ} (hlo : 2 ≤ n) (hhi : n ≤ 500)
+    (hdone : 1 < d) (hdsize : d < (2 ^ 2 : ℕ)^((n - 1)^2))
+    (hres : residue d n n = 0) : ¬ (a n).Prime := by
+  have hdiv : d ∣ a n := by
+    apply (ZMod.natCast_eq_zero_iff _ _).mp
+    rw [cast_sum, ← residue_cast d n hhi, hres, Nat.cast_zero]
+  have ht : (2 ^ 2 : ℕ)^((n - 1)^2) ≤ a n := by
+    unfold a
+    simpa only [show n - 2 + 1 = n - 1 by omega] using
+      (single_le_sum (f := fun i => (i ^ 2) ^ ((n - i + 1)^2))
+        (fun i _ => Nat.zero_le _) (mem_Icc.mpr ⟨by decide, hlo⟩ : 2 ∈ Icc 1 n))
+  intro hp
+  exact (Nat.ne_of_lt (hdsize.trans_le ht)) ((hp.dvd_iff_eq (by omega)).mp hdiv).symm
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 65536 in
+/-- The segmented proper-factor search found the divisor 6,328,815,457. -/
+theorem not_prime_430 : ¬ (a 430).Prime := by
+  apply not_prime_of_large_factor (d := 6328815457) (by decide) (by decide) (by decide)
+  · exact (show 6328815457 < (2 ^ 2 : ℕ)^17 by decide).trans_le
+      (Nat.pow_le_pow_right (by decide) (by decide))
+  · decide +kernel
+
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 65536 in
+/-- The segmented proper-factor search found the divisor 2,301,891,959. -/
+theorem not_prime_498 : ¬ (a 498).Prime := by
+  apply not_prime_of_large_factor (d := 2301891959) (by decide) (by decide) (by decide)
+  · exact (show 2301891959 < (2 ^ 2 : ℕ)^17 by decide).trans_le
+      (Nat.pow_le_pow_right (by decide) (by decide))
+  · decide +kernel
+
+
 end A113257Sieve
 
 #print axioms A113257Sieve.not_prime_extra
+
+#print axioms A113257Sieve.primeCount_isBigO_loglog
+#print axioms A113257Sieve.squarefree_divisor_count_remainder
+#print axioms A113257Sieve.not_prime_430
+#print axioms A113257Sieve.not_prime_498
