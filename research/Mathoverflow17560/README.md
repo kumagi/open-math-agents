@@ -57,10 +57,10 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Kernel check through x = 21
+## Kernel check through x = 22
 
 Lean independently verifies the two-base implication for every
-real x ≤ 21. The proof uses an explicit 24-term logarithm series
+real x ≤ 22. The proof uses an explicit 24-term logarithm series
 with a rational tail bound and integer rounding. For positive m,
 its base-two normalization puts the ratio in [1,2], so the odd
 series parameter (u−v)/(u+v) lies in [0,1/3]. Each term is enclosed
@@ -71,12 +71,12 @@ and comparison certificates are checked by the kernel.
 The grid implementation splits the normalized logarithm at the nearest
 lower multiple of 1/1024. Lean checks the packed table against the
 24-term integer series. The residual series parameter is at most 1/2048,
-so three terms give a valid enclosure. The 1,024 independently compiled modules cover consecutive intervals.
-Three modules include candidates that require tighter logarithm bounds.
+so three terms give a valid enclosure. The 2,048 independently compiled modules cover consecutive intervals.
+Twenty modules include candidates that require tighter logarithm bounds.
 Those modules use an 80-bit integer scale and a 29-term series. The same
 soundness statement covers both row verifiers, and the final theorem
 joins their intervals.
-The checked theorem is `TwoBases.up_to_21`. Independent earlier
+The checked theorem is `TwoBases.up_to_22`. Independent earlier
 work verified the x ≤ 7 case with integer powers in desk note #484393.
 [Problem and prior bound](https://lefttosolve.com/p/Mathoverflow17560.mathoverflow_17560)
 
@@ -86,9 +86,24 @@ its Mathlib cache.
 
 ```sh
 build=$(mktemp -d)
-python3 generate-lean.py 21 "$build" --grid --module 16
-python3 prepare-mixed.py . "$build" 21 868 892 993
+python3 generate-lean.py 22 "$build" --grid --module 16
+python3 pick-high-blocks.py "$build" > "$build/high-blocks.txt"
+xargs python3 prepare-mixed.py . "$build" 22 < "$build/high-blocks.txt"
 TWO_BASES_JOBS=4 bash check-kernel.sh /absolute/path/to/formal-conjectures . "$build"
+```
+
+## Kernel check of closest points through x = 31
+
+Lean independently proves that the 388 closest non-power candidates
+reported by the MPFR shards cannot have integer outputs in both
+bases. The proof uses exact logarithm intervals with a 128-bit scale
+and 42 terms. The checked theorem is
+`TwoBasesClose.closest_cases_excluded` and uses only standard axioms.
+
+```sh
+close_build=$(mktemp -d)
+python3 prepare-close-cases.py . scan31.tsv "$close_build"
+bash check-close-cases.sh /absolute/path/to/formal-conjectures "$close_build"
 ```
 
 ## A primitive counterexample
