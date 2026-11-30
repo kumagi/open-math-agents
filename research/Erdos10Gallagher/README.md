@@ -1,5 +1,8 @@
 # A prime plus powers of two through 1,200,000,000
 
+The exact [Gallagher lower-density theorem](Density.md) is also checked
+in Lean, with a quantitative estimate in terms of the number of powers.
+
 For each integer $n$ from 2 to 1,200,000,000, two exact algorithms
 agree on the minimum number of powers of two needed in a
 representation of $n$ as a prime plus such a sum. The only integer in
@@ -34,6 +37,8 @@ the Formal Conjectures representation set is equivalent to having
 a prime $p\le n$ for which the binary weight of $n-p$ is at most
 the requested budget. It checks the two displayed representations
 and the shared prime using a Lucas certificate.
+For even $n\ge2$, the checked parity identity reduces membership to
+using the prime two or shifting a representation of $n-1$.
 The exact scan verifies a finite interval related to [Erdős Problem
 10](https://www.erdosproblems.com/10).
 

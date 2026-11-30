@@ -74,9 +74,38 @@ theorem odd_example_three : 1117175145 ∈ Erdos10.sumPrimeAndTwoPows 3 := by
 theorem even_example_four : 1117175146 ∈ Erdos10.sumPrimeAndTwoPows 4 := by
   refine ⟨1117175107, ([0,1,2,5] : List ℕ), example_prime, ?_, ?_⟩ <;> decide +kernel
 
+
+/-- An even integer either uses the prime two, or can be represented by
+adding the power one to a representation of its odd predecessor. -/
+theorem even_mem_succ_iff {n k : ℕ} (hn : 2 ≤ n) (he : Even n) :
+    n ∈ Erdos10.sumPrimeAndTwoPows (k+1) ↔
+      weight (n-2) ≤ k+1 ∨ n-1 ∈ Erdos10.sumPrimeAndTwoPows k := by
+  rw [mem_iff_binary_weight, mem_iff_binary_weight]
+  constructor
+  · rintro ⟨p,hpn,hp,hweight⟩
+    by_cases hp2 : p = 2
+    · exact Or.inl (hp2 ▸ hweight)
+    · have hpo := hp.odd_of_ne_two hp2
+      obtain ⟨a,ha⟩ := he
+      obtain ⟨b,hb⟩ := hpo
+      let d := a-b-1
+      have h1 : n-p = 2*d+1 := by dsimp [d]; omega
+      have h2 : n-1-p = 2*d := by dsimp [d]; omega
+      refine Or.inr ⟨p, by omega, hp, ?_⟩
+      rw [h1] at hweight
+      rw [h2]
+      simpa [weight] using hweight
+  · rintro (h | ⟨p,hpn,hp,hweight⟩)
+    · exact ⟨2,hn,Nat.prime_two,h⟩
+    · have hw := weight_add_two_pow (n-1-p) 0
+      rw [show n-1-p+2^0 = n-p by omega] at hw
+      exact ⟨p,by omega,hp,hw.trans (Nat.add_le_add_right hweight 1)⟩
+
 end GallagherBinaryWeight
 
 #print axioms GallagherBinaryWeight.mem_iff_binary_weight
 
 #print axioms GallagherBinaryWeight.odd_example_three
 #print axioms GallagherBinaryWeight.even_example_four
+
+#print axioms GallagherBinaryWeight.even_mem_succ_iff
