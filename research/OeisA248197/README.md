@@ -1,6 +1,33 @@
-# Least witnesses for A248197 through n = 2,000,000
+# Least witnesses for A248197 through n = 3,000,000
 
 Write $P_k$ for the $k$-th prime with $P_1=2$, and $Q_k=P_{P_k}$.
+
+Every $1\le n\le3{,}000{,}000$ has an exact least witness and every
+$n>2$ in that range satisfies $m<n(n-1)$. The three archive ranges
+are consecutive. In the third million, 16,494 inputs need the
+anchored continuation, and the independent rank audit checks
+both double-prime ranks and primality of both endpoints for each.
+The new and overall largest witness is $m=3{,}886{,}094{,}310$
+at $n=2{,}215{,}378$, with $Q_m=2{,}592{,}803{,}765{,}249$,
+$Q_n=698{,}796{,}647$, and quotient 667.
+
+## Replay the third million terms
+
+```sh
+./scan search double-primes.bin 3000000 4 --from 2000001 > initial-third.tsv
+awk '$1=="unresolved" {print $2}' initial-third.tsv > pending-third.txt
+./anchored-tail double-primes.bin pending-third.txt 20000001 6000000000 > tail-third.tsv
+diff -u tail-third-million.tsv tail-third.tsv
+./audit-ranks double-primes.bin tail-third.tsv > rank-third.tsv
+diff -u tail-ranks-third-million.tsv rank-third.tsv
+python3 audit-extension.py tail-third.tsv rank-third.tsv
+gzip -cd witnesses1000000.tsv.gz witnesses1000001-2000000.tsv.gz | awk '{print "witness\t"$0}' > initial-three.tsv
+cat initial-third.tsv >> initial-three.tsv
+python3 join-results.py initial-three.tsv tail-third.tsv 3000000 > witnesses-three.tsv
+gzip -cd witnesses2000001-3000000.tsv.gz | diff -u - <(tail -n +2000001 witnesses-three.tsv)
+```
+
+## First two million terms
 
 The least witness is now known for every $1\le n\le2{,}000{,}000$.
 Every $n>2$ in the range has $m<n(n-1)$. The two archives
