@@ -1,0 +1,6 @@
+'Erdos654CollisionCounting.pinned_twice_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos654CollisionCounting.exists_pin_of_collision_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos654CollisionCounting.pinned_collisions_add_three_distances_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos654CollisionCounting.near_one_iff_collision' depends on axioms: [propext, Classical.choice, Quot.sound]

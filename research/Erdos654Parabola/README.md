@@ -8,6 +8,14 @@ parabola. The same conclusion holds without the general-position
 assumption on the points of that parabola. The same bound holds on
 [noncircular ellipses and hyperbolas](Conics.md).
 
+[CollisionCounting.lean](CollisionCounting.lean) proves the counting step
+for arbitrary finite metric sets. It bounds twice the pinned distance
+deficit by the number of ordered same-distance pairs. For planar sets
+with no four concyclic, the reverse bound is three times the deficit.
+The theorem <code>Erdos654CollisionCounting.near_one_iff_collision</code>
+proves that the exact Erdős conjecture is equivalent to finding a pin
+with sublinear ordered collision count.
+
 For the integer parabola $\{(t,t^2):t\in\mathbb Z\}$, there is a point
 that sees all $n-1$ possible distances. Lean proves this stronger
 integer result in [IntegerParabola.lean](IntegerParabola.lean), in the
@@ -96,3 +104,7 @@ at commit <code>9097e2f90e66d2f6244209cb1c07f7120d17ec53</code>, run
     lake env lean /absolute/path/to/IntegerParabola.lean
 
 The axiom report is in [check-integer-parabola.log](check-integer-parabola.log).
+
+For the collision-counting equivalence, run the same Lean command on
+[CollisionCounting.lean](CollisionCounting.lean). Its axiom report is in
+[check-collision-counting.log](check-collision-counting.log).
