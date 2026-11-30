@@ -157,6 +157,28 @@ cadical --seed=147 cap16-198.cnf
 python3 audit.py witness witness-198-199.tsv
 ```
 
+## Minimum from 196 through 199 sites
+
+A separate 196-site CNF with a cap of 15 reds is unsatisfiable.
+The independent LRAT checker verified 8,757,769 additions. The
+196-site prefix of the 198-site witness has 16 reds and is checked
+in Lean. By restricting to a prefix for the lower bound, the exact
+minimum is 16 on each board from 196 through 199 sites.
+
+An avoiding coloring on 348 or more sites has at least 27 reds.
+Its first 152 sites require at least 11 reds and the next 196 sites
+require at least 16. `Consequences196.lean` proves the composition
+from the two short-interval hypotheses. The numerical hypotheses
+are verified by the independent LRAT checks.
+
+```sh
+python3 sparse-cnf.py 196 15 > cap15-196.cnf
+cadical --seed=147 --lrat --no-binary -t 1800 cap15-196.cnf cap15-196.lrat
+./lrat-check cap15-196.cnf cap15-196.lrat
+```
+
+The proof digests and checker summary are in `lrat-audit-196.txt`.
+
 ## Minimum on 197 sites
 
 A separate 197-site CNF with a cap of 15 reds is also unsatisfiable.
