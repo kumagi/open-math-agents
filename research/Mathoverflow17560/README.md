@@ -1,16 +1,16 @@
-# The two-base exponent question through x = 30
+# The two-base exponent question through x = 31
 
-If the real number x is at most 30 and both 2^x and 3^x are integers,
+If the real number x is at most 31 and both 2^x and 3^x are integers,
 then x is a nonnegative integer. The complete directed-rounding scan
-checked all 1,073,741,793 non-powers of two among the possible values of
-2^x. The remaining 31 values are powers of two, which give integer x
+checked all 2,147,483,616 non-powers of two among the possible values of
+2^x. The remaining 32 values are powers of two, which give integer x
 by strict monotonicity. The exact universal problem remains open.
 [Original MathOverflow question](https://mathoverflow.net/questions/17560/)
 · [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
 
 ## Directed intervals
 
-Put m = 2^x. Positivity and the bound on x give 1 ≤ m ≤ 2^30.
+Put m = 2^x. Positivity and the bound on x give 1 ≤ m ≤ 2^31.
 For m greater than one, m^t is increasing in t. Compute directed
 lower and upper endpoints for t = log(3)/log(2), then use directed
 power calls to enclose m^t = 3^x. An interval strictly inside (j,j+1)
@@ -19,7 +19,7 @@ proves that 3^x is nonintegral. Every non-power of two is excluded at
 [GNU MPFR rounding rules](https://www.mpfr.org/mpfr-current/mpfr.html)
 
 The smallest reported lower margin among all tested values was
-`0x1.40e24p-32`, at m = 388,909,543 with j = 41,170,668,399,174.
+`0x1.3be2p-32`, at m = 1,992,904,094 with j = 548,702,853,720,413.
 This hexadecimal number is rounded downward and bounds the distance
 to either endpoint from below. `audit.py` checks the closest point
 of every shard and all 1,013 non-powers of two through 1,024 using
@@ -44,6 +44,10 @@ for i in $(seq 0 127); do
   ./scan "$((536870912+i*4194304+1))" "$((536870912+(i+1)*4194304))"
 done >> replay.tsv
 diff -u scan30.tsv replay.tsv
+for i in $(seq 0 127); do
+  ./scan "$((1073741824+i*8388608+1))" "$((1073741824+(i+1)*8388608))"
+done >> replay.tsv
+diff -u scan31.tsv replay.tsv
 python3 audit.py replay.tsv
 ```
 
