@@ -1,0 +1,6 @@
+'SelfPowerSine.digit_500' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SelfPowerSine.margin_through_500' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SelfPowerSine.bounded_H1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SelfPowerSine.chain_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SelfPowerSine.digit_of_pi_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SelfPowerSine.pi_interval' depends on axioms: [propext, Classical.choice, Quot.sound]

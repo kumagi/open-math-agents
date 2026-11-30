@@ -62,7 +62,8 @@ def generate(limit, out):
 
     code = ["import PiData", "", "/-! Exact bounded digit values for the self-power sine. -/",
             "", "namespace SelfPowerSine", "", "open Real",
-            "set_option maxRecDepth 100000", "set_option maxHeartbeats 0", ""]
+            "set_option maxRecDepth 100000", "set_option maxHeartbeats 0",
+            "set_option exponentiation.threshold 10000", ""]
     for n, a, d in rows:
         code.extend([
             f"theorem digit_{n} : ⌊(({n}:ℕ):ℝ)^(({n}:ℕ)+1)/(2*π)⌋ % (({n}:ℕ):ℤ) = {d} := by",
@@ -72,6 +73,32 @@ def generate(limit, out):
         ])
     code.extend(["end SelfPowerSine", "", f"#print axioms SelfPowerSine.digit_{limit}", ""])
     (out/"Digits.lean").write_text("\n".join(code))
+
+    margin, witness = max((min(d, n-1-d), n) for n, _, d in rows)
+    code = [
+        "import Digits", "", "/-! Exact maximum of the bounded digit margin. -/", "",
+        "namespace SelfPowerSine", "", "open Real", "",
+        "noncomputable def margin (n : ℕ) : ℤ :=",
+        "  let digit := ⌊(n:ℝ)^(n+1)/(2*π)⌋ % (n:ℤ)",
+        "  min digit ((n:ℤ)-1-digit)", "",
+        f"theorem margin_{witness} : margin {witness} = {margin} := by",
+        "  unfold margin", f"  simp only [digit_{witness}]", "  decide +kernel", "",
+        "set_option maxHeartbeats 0 in",
+        f"theorem margin_through_{limit} {{n : ℕ}} (hn : 2 ≤ n) (hb : n ≤ {limit}) : margin n ≤ {margin} := by",
+        "  interval_cases n",
+    ]
+    for n, _, _ in rows:
+        code.extend(["  · unfold margin", f"    simp only [digit_{n}]", "    decide +kernel"])
+    code.extend([
+        "", f"theorem bounded_H1 (B : ℕ) (hB : B ≤ {margin}) :",
+        "    ∃ n : ℕ, 2 ≤ n ∧ (B:ℤ) ≤ margin n := by",
+        f"  refine ⟨{witness}, by decide, ?_⟩",
+        f"  rw [margin_{witness}]", "  exact_mod_cast hB", "",
+        "end SelfPowerSine", "",
+        f"#print axioms SelfPowerSine.margin_through_{limit}",
+        "#print axioms SelfPowerSine.bounded_H1", "",
+    ])
+    (out/"Finite.lean").write_text("\n".join(code))
 
 
 if __name__ == "__main__":

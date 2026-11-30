@@ -21,10 +21,10 @@ Two consecutive partial sums bound each arctangent. Outward
 integer rounding and cross division give a conservative interval
 for the target floor, independent of MPFR.
 
-Lean verifies the digit for every $2\le n\le100$ and the exact
-maximum margin 46, attained at $n=93$. The independent π certificate
-uses 383 nested square-root steps, each enclosed by exact integer
-square inequalities. The final result uses the standard axioms.
+Lean verifies the digit for every $2\le n\le500$ and the exact
+maximum margin 242, attained at $n=489$. The independent π certificate
+uses nested square-root steps, each enclosed by exact integer square
+inequalities. The 499 checked digits agree with the MPFR scan. The final result uses the standard axioms.
 The separate parameter analysis and its Lean category result give
 unbounded margins and exact zero returns for a dense $G_\delta$ set
 of real parameters. Lean also proves both limit statements for the
@@ -61,7 +61,7 @@ that checkout.
 ```sh
 build=$(mktemp -d)
 cp "$sources/"*.lean "$build/"
-python3 "$sources/generate-lean.py" 100 "$build"
+python3 "$sources/generate-lean.py" 500 "$build"
 export LEAN_PATH="$build${LEAN_PATH:+:$LEAN_PATH}"
 for file in PiCertificate PiData Digits Finite Parameter GenericDigits Oscillation; do
   lake env lean --root="$build" -o "$build/$file.olean" "$build/$file.lean"
