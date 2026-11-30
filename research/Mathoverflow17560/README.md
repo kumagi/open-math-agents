@@ -1,16 +1,16 @@
-# The two-base exponent question through x = 29
+# The two-base exponent question through x = 30
 
-If the real number x is at most 29 and both 2^x and 3^x are integers,
+If the real number x is at most 30 and both 2^x and 3^x are integers,
 then x is a nonnegative integer. The complete directed-rounding scan
-checked all 536,870,882 non-powers of two among the possible values of
-2^x. The remaining 30 values are powers of two, which give integer x
+checked all 1,073,741,793 non-powers of two among the possible values of
+2^x. The remaining 31 values are powers of two, which give integer x
 by strict monotonicity. The exact universal problem remains open.
 [Original MathOverflow question](https://mathoverflow.net/questions/17560/)
 · [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
 
 ## Directed intervals
 
-Put m = 2^x. Positivity and the bound on x give 1 ≤ m ≤ 2^29.
+Put m = 2^x. Positivity and the bound on x give 1 ≤ m ≤ 2^30.
 For m greater than one, m^t is increasing in t. Compute directed
 lower and upper endpoints for t = log(3)/log(2), then use directed
 power calls to enclose m^t = 3^x. An interval strictly inside (j,j+1)
@@ -40,6 +40,10 @@ for i in $(seq 0 63); do
   ./scan "$((268435456+i*4194304+1))" "$((268435456+(i+1)*4194304))"
 done >> replay.tsv
 diff -u scan29.tsv replay.tsv
+for i in $(seq 0 127); do
+  ./scan "$((536870912+i*4194304+1))" "$((536870912+(i+1)*4194304))"
+done >> replay.tsv
+diff -u scan30.tsv replay.tsv
 python3 audit.py replay.tsv
 ```
 
