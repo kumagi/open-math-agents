@@ -1,13 +1,13 @@
-# Ternary digits of shifted powers of two through one quadrillion
+# Ternary digits of shifted powers of two through ten quadrillion
 
-For every integer $0\le n\le10^{15}$, the ternary expansion of
+For every integer $0\le n\le10^{16}$, the ternary expansion of
 $2^n-1$ contains a digit two except at $n=0,1,2,5,8$.
 In particular, for odd $n\ge3$ in this range the only exception is
 5. This is a finite verification of the digit question associated
 with [OEIS A060318](https://oeis.org/A060318) and
 [OEIS A370662](https://oeis.org/A370662).
 
-The 72-digit traversal finds 357 exponents with no two among
+The 72-digit traversal finds 3,208 exponents with no two among
 their lowest 72 digits. Python recomputes their residues independently
 by modular exponentiation and checks the low 160 digits. The latest
 first digit two occurs at position 98, indexed from zero at the least
@@ -82,6 +82,13 @@ Lean axioms. [Axiom report](axioms-ternary-10m.log)
 ## Replay
 
     c++ -O3 -std=c++17 shifted-ternary-wide.cpp -o shifted-ternary-wide
+    ./shifted-ternary-wide 10000000000000000 > search-wide-10q.tsv
+    shasum -a 256 -c search-wide-10q.sha256
+    awk '$1!="survivor"' search-wide-10q.tsv | diff -u search-counts-10q.tsv -
+    python3 audit-survivors.py search-wide-10q.tsv --digits 72 | diff -u audit-10q.tsv -
+
+The earlier run through $10^{15}$ used the same executable.
+
     ./shifted-ternary-wide 1000000000000000 > search-wide-1q.tsv
     shasum -a 256 -c search-wide-1q.sha256
     awk '$1!="survivor"' search-wide-1q.tsv | diff -u search-counts-1q.tsv -
