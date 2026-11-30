@@ -29,8 +29,8 @@ index from 3 through 492 is composite. Across indices 3 through 500,
 
 The segmented search processed all 438,800,186 primes in
 $(3\cdot10^8,10^{10}]$. A separate pass for index 493 processed all
-2,470,647,028 primes in $(10^{10},7\cdot10^{10}]$ and found no divisor.
-The ten subinterval totals agree with independent quotient-summation counts in
+4,057,052,721 primes in $(10^{10},1.1\cdot10^{11}]$ and found no divisor.
+The fourteen subinterval totals agree with independent quotient-summation counts in
 `prime-count-endpoints.tsv`. The two factors and the scan totals appear in
 `factor-scan.tsv`.
 
@@ -98,5 +98,9 @@ c++ -O3 -std=c++17 scan-segmented.cpp -lgmpxx -lgmp -o scan-segmented
 ./scan-segmented 40000000000 50000000000 493
 ./scan-segmented 50000000000 60000000000 493
 ./scan-segmented 60000000000 70000000000 493
-python3 prime-count-check.py 300000000 1000000000 4000000000 7000000000 10000000000 20000000000 30000000000 40000000000 50000000000 60000000000 70000000000
+./scan-segmented 70000000000 80000000000 493
+./scan-segmented 80000000000 90000000000 493
+./scan-segmented 90000000000 100000000000 493
+./scan-segmented 100000000000 110000000000 493
+python3 prime-count-check.py 300000000 1000000000 4000000000 7000000000 10000000000 20000000000 30000000000 40000000000 50000000000 60000000000 70000000000 80000000000 90000000000 100000000000 110000000000
 ```
