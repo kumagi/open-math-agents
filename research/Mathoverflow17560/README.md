@@ -1,9 +1,9 @@
-# The two-base exponent question through x = 36
+# The two-base exponent question through x = 37
 
-If the real number x is at most 36 and both 2^x and 3^x are integers,
+If the real number x is at most 37 and both 2^x and 3^x are integers,
 then x is a nonnegative integer. The full numerical certificate
-excludes 68,719,476,699 non-powers of two among the candidate values
-of 2^x. The 37 powers of two give the integer exponents directly.
+excludes 137,438,953,434 non-powers of two among the candidate values
+of 2^x. The 38 powers of two give the integer exponents directly.
 The universal problem remains open.
 [Original MathOverflow question](https://mathoverflow.net/questions/17560/)
 · [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
@@ -57,7 +57,7 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Interpolation certificates from x = 31 to x = 36
+## Interpolation certificates from x = 31 to x = 37
 
 For $f(m)=m^t$ with $t=\log(3)/\log(2)$, use directed MPFR bounds
 on $f(A),\ldots,f(A+4)$ at the start $A$ of each block. Their
@@ -82,11 +82,12 @@ rechecked with direct MPFR arithmetic.
 | x = 33 to 34 | 8,589,934,591 | 261 |
 | x = 34 to 35 | 17,179,869,183 | 553 |
 | x = 35 to 36 | 34,359,738,367 | 1,120 |
+| x = 36 to 37 | 68,719,476,735 | 2,157 |
 
-The additional 640 shards are contiguous. Every shard has an
+The additional 768 shards are contiguous. Every shard has an
 independent integer-log check of its tightest reported point.
 The tightest overall certified margin is
-`0x1.9dd80afffffffp-41` at m = 25,250,506,710.
+`0x1.9040cbfffffffp-43` at m = 102,083,400,587.
 A separate standard MPFR run checks every x = 31 to 32 candidate
 and gives the same exclusion count, in *scan32-direct.tsv*.
 The *compare* option also checks 799,995 non-power candidates
@@ -96,7 +97,7 @@ reports are in *compare-direct.tsv* and *compare-wide.tsv*.
 ```sh
 c++ -O3 -std=c++17 scan-interpolated.cpp -lmpfr -lgmp -o scan-interpolated
 c++ -O3 -std=c++17 -DTWO_BASES_WIDE scan-interpolated.cpp -lmpfr -lgmp -o scan-wide
-for e in 32 33 34 35 36; do
+for e in 32 33 34 35 36 37; do
   mkdir -p "work-$e"
   base=$((1 << (e-1)))
   stride=$((base/128))
@@ -108,7 +109,7 @@ for e in 32 33 34 35 36; do
   python3 collect-interpolation.py "work-$e" "$e" "check-$e.tsv"
   diff -u "interpolation$e.tsv" "check-$e.tsv"
 done
-cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv > combined.tsv
+cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv interpolation37.tsv > combined.tsv
 python3 audit.py combined.tsv
 ```
 
