@@ -18,8 +18,9 @@ def first_two(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--digits", type=int, choices=(40, 72), default=40)
     args = parser.parse_args()
-    powers40, powers160 = 3**40, 3**160
+    modulus, high_modulus = 3**args.digits, 3**160
     seen = set()
     late = {}
     largest = (-1, 0)
@@ -28,16 +29,21 @@ def main():
         for line in report:
             kind, *parts = line.split()
             if kind == "survivor":
-                n, residue = map(int, parts)
+                if args.digits == 40:
+                    n, residue = map(int, parts)
+                else:
+                    n, low, high = map(int, parts)
+                    assert low < 3**36 and high < 3**36
+                    residue = low + high*3**36
                 assert n not in seen
                 seen.add(n)
-                value = pow(2, n, powers160)-1
-                assert residue == value % powers40 and first_two(residue) is None
+                value = pow(2, n, high_modulus)-1
+                assert residue == value % modulus and first_two(residue) is None
                 position = first_two(value)
                 if position is None:
                     late[n] = value
                 else:
-                    assert position >= 40
+                    assert position >= args.digits
                     positions[position] += 1
                     largest = max(largest, (position,n))
             elif kind == "nodes":
@@ -46,7 +52,7 @@ def main():
             else:
                 assert kind == "complete"
                 limit, digits, count = map(int, parts)
-                assert digits == 40 and count == len(seen) and max(seen) <= limit
+                assert digits == args.digits and count == len(seen) and max(seen) <= limit
                 assert report.readline() == ""
                 break
         else:
