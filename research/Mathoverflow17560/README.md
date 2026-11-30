@@ -237,7 +237,9 @@ exponent, with unique coordinates. The exponents with two rational
 outputs are the integer combinations of the same generators.
 For a fixed irrational solution, the positive rational bases with
 algebraic powers are precisely the integer-power products of 2 and 3.
-This also follows from the Six Exponentials Theorem and prime valuations.
+Among all positive algebraic bases, the algebraic powers come from
+positive roots of these same products. Both classifications follow
+from the Six Exponentials Theorem.
 [Proof](SolutionStructure.md)
 
 

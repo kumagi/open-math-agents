@@ -89,3 +89,16 @@ logarithm identity give $r=2^{v_2(r)}3^{v_3(r)}$. For the converse,
 $\left(2^a3^b\right)^x=(2^x)^a(3^x)^b$.
 
 [Lean statement and proof](BaseClassification.lean) · [Axiom report](check-base-classification.log)
+
+## Positive algebraic bases with algebraic powers
+
+The same fixed irrational exponent admits a classification among all
+positive real bases. Both $r$ and $r^x$ are algebraic over $\mathbb Q$
+if and only if $r^k=2^a3^b$ for some positive integer $k$ and integers
+$a,b$. The forward direction applies Six Exponentials as above with
+the three logarithms of $2,3,r$. The resulting relation
+$2^A3^B r^C=1$ has $C\ne0$, so raising it to $C$ gives the
+positive exponent $k=C^2$. Conversely, both $r^k$ and
+$(r^x)^k=(2^x)^a(3^x)^b$ are rational. Each original number
+satisfies a polynomial obtained from that rational value.
+[Lean proof](BaseClassification.lean) · [Axiom report](check-algebraic-bases.log)
