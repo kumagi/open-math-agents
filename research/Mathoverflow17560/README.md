@@ -125,7 +125,7 @@ fixed-point fractional bits. Its fourth-derivative remainder is bounded
 by $L^4/A^2$. The integer floor may use 65 bits, so the direct fallback
 uses a GMP integer and the output stores the floor in 128 bits.
 The pass rechecks 36,337,924 overlaps, including 56,092 precision
-increases. The 499,999 direct MPFR comparisons in *compare-x41.tsv*
+increases. The 799,998 direct MPFR comparisons in *compare-x41.tsv*
 agree. The combined integer-log audit independently checks 2,681 pairs.
 
 ```sh
