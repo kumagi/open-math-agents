@@ -1,0 +1,47 @@
+setup	50000000	134217728	1166479
+exception	1
+exception	16
+exception	67
+exception	86
+exception	131
+exception	151
+exception	186
+exception	191
+exception	211
+exception	226
+exception	541
+exception	701
+last_at_most	0	701
+last_at_most	1	4089
+last_at_most	2	4819
+last_at_most	3	4819
+last_at_most	4	8634
+last_at_most	5	11346
+last_at_most	6	12256
+last_at_most	7	14869
+last_at_most	8	14869
+last_at_most	9	28524
+last_at_most	10	28524
+last_at_most	11	28524
+last_at_most	12	28524
+last_at_most	13	28631
+last_at_most	14	28631
+last_at_most	15	31424
+last_at_most	16	31469
+last_at_most	17	34299
+last_at_most	18	41229
+last_at_most	19	43161
+last_at_most	20	43161
+last_at_most	21	47884
+last_at_most	22	47884
+last_at_most	23	53994
+last_at_most	24	58631
+last_at_most	25	58631
+last_at_most	26	58631
+last_at_most	27	61396
+last_at_most	28	74281
+last_at_most	29	74281
+last_at_most	30	77949
+last_at_most	31	77949
+last_at_most	32	92186
+minimum_tail	1	1641
