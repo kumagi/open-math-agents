@@ -1,0 +1,3 @@
+'OMA.BB4Assembly.writeZeroCase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.BB4Assembly.writeOneCase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.BB4Assembly.four' depends on axioms: [propext, Classical.choice, Quot.sound]
