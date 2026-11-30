@@ -93,3 +93,29 @@ $t=6n$ modulo $p$. The forbidden set is $\{1,-1,t+1,t-1\}$.
 It has size 2 for $t=0$, size 3 for $t=2$ or $t=-2$, and size 4
 otherwise. The four forms have a simultaneous nonzero residue at every
 prime, including 2 and 3. This develops the direction in desk note #532021.
+
+
+The theorem `TwinSums.finite_sieve_nonempty` combines the local classes
+using the Chinese remainder theorem. If $P$ is the product of any finite
+set of primes and $n\ge 2P$, there are positive indices $i,j$ with
+$i+j=n$ such that none of the four forms is divisible by those primes.
+
+## Kernel verification through 100,000
+
+Lean checks every index from 1,702 through 100,000. It first verifies
+the twin-prime entries in a packed table and then checks an explicit
+witness for each index against that table. All 49 table modules and
+48 witness modules are checked by the kernel. The final result is
+`TwinSums.twin_sums_1702_through_100000`, which uses only the standard
+axioms. The earlier merged result supplies the interval from 702 through
+1,701.
+
+Use Formal Conjectures commit 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+with Lean 4.33.1 and the Mathlib cache.
+
+```sh
+fc=/absolute/path/to/formal-conjectures
+build=$(mktemp -d)
+python3 generate-bounded.py 1702 100000 "$build"
+TWIN_SUM_JOBS=4 bash check-bounded.sh "$fc" . "$build"
+```

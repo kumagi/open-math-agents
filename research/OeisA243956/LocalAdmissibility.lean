@@ -139,7 +139,59 @@ theorem four_forms_admissible (p : ℕ) [Fact p.Prime] (n : ZMod p) :
         (ZMod.natCast_eq_zero_iff 6 3).mpr (by decide)
       exact ⟨0, by simp [h6]⟩
 
+
+/-- At any sufficiently large sum, a positive decomposition survives an
+arbitrary finite set of divisibility tests on the four forms. -/
+theorem finite_sieve_nonempty (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
+    (n : ℕ) (hn : 2*(∏ p ∈ s, p) ≤ n) :
+    ∃ i j : ℕ, 0 < i ∧ 0 < j ∧ i+j = n ∧ ∀ p ∈ s,
+      ¬p ∣ 6*i-1 ∧ ¬p ∣ 6*i+1 ∧ ¬p ∣ 6*j-1 ∧ ¬p ∣ 6*j+1 := by
+  classical
+  let P := ∏ p ∈ s, p
+  have hP : 0 < P := prod_pos fun p hp => (hs p hp).pos
+  have choices (p : ℕ) (hp : p ∈ s) :
+      ∃ x : ZMod p, 6*x-1 ≠ 0 ∧ 6*x+1 ≠ 0 ∧
+        6*((n : ZMod p)-x)-1 ≠ 0 ∧ 6*((n : ZMod p)-x)+1 ≠ 0 := by
+    let : Fact p.Prime := ⟨hs p hp⟩
+    exact four_forms_admissible p n
+  let residue (p : ℕ) : ℕ := if hp : p ∈ s then (choices p hp).choose.val else 0
+  have hne0 (p : ℕ) (hp : p ∈ s) : id p ≠ 0 := (hs p hp).ne_zero
+  have cop : Set.Pairwise (s : Set ℕ) (fun p q => (id p).Coprime (id q)) := by
+    intro p hp q hq hdiff
+    exact (Nat.coprime_primes (hs p hp) (hs q hq)).mpr hdiff
+  let c := Nat.chineseRemainderOfFinset residue id s hne0 cop
+  have hbound : c.val < P := Nat.chineseRemainderOfFinset_lt_prod residue id hne0 cop
+  let i := c.val+P
+  let j := n-i
+  have hi : 0 < i := by dsimp [i]; omega
+  have hlt : i < n := by change 2*P ≤ n at hn; dsimp [i]; omega
+  have hj : 0 < j := by dsimp [j]; omega
+  refine ⟨i, j, hi, hj, by dsimp [j]; omega, ?_⟩
+  intro p hp
+  let u := (choices p hp).choose
+  have hu := (choices p hp).choose_spec
+  have hdiv : p ∣ P := dvd_prod_of_mem id hp
+  have hzero : (P : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hdiv
+  let : NeZero p := ⟨(hs p hp).ne_zero⟩
+  have hcast : (i : ZMod p) = u := by
+    dsimp [i]
+    rw [Nat.cast_add, hzero, add_zero]
+    have hh := (ZMod.natCast_eq_natCast_iff _ _ _).mpr (c.property p hp)
+    change (c.val : ZMod p) = (residue p : ZMod p) at hh
+    rw [hh]
+    change ((if h : p ∈ s then (choices p h).choose.val else 0 : ℕ) : ZMod p) = u
+    rw [dif_pos hp, ZMod.natCast_zmod_val]
+  have hCastJ : (j : ZMod p) = (n : ZMod p)-u := by
+    dsimp [j]
+    rw [Nat.cast_sub hlt.le, hcast]
+  have hsubI : 1 ≤ 6*i := by omega
+  have hsubJ : 1 ≤ 6*j := by omega
+  simp only [← ZMod.natCast_eq_zero_iff, Nat.cast_sub hsubI, Nat.cast_sub hsubJ,
+    Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one, hcast, hCastJ]
+  exact hu
+
 end TwinSums
 
 #print axioms TwinSums.forbidden_card
 #print axioms TwinSums.four_forms_admissible
+#print axioms TwinSums.finite_sieve_nonempty
