@@ -2666,6 +2666,120 @@ theorem modulusPeriod_eq (d : ℕ) (hd : d ≠ 0) :
 
 end PrimePowerPatterns
 
+section PrimePowerRemainder
+
+open scoped Classical
+
+/-- Count indices of a given residue in an interval starting at n. -/
+noncomputable def modulusIntervalCount (d v n length : ℕ) : ℕ :=
+  ((range length).filter (fun j => a (n+j) ≡ v [MOD d])).card
+
+private theorem modulusIntervalCount_mono (d v n : ℕ) :
+    Monotone (modulusIntervalCount d v n) := by
+  intro a b hab
+  exact card_le_card (filter_subset_filter _ (range_mono hab))
+
+private theorem modulusIntervalCount_add (d v n a b : ℕ) :
+    modulusIntervalCount d v n (a+b) =
+      modulusIntervalCount d v n a + modulusIntervalCount d v (n+a) b := by
+  simp only [modulusIntervalCount, card_filter, sum_range_add, Nat.add_assoc]
+
+private theorem modulusIntervalCount_multiple (d v n k : ℕ) (hd : d ≠ 0)
+    (hn : ∀ p ∈ d.primeFactors, d.factorization p ≤ n) :
+    modulusIntervalCount d v n (k*modulusPeriod d) =
+      k*(∏ p ∈ d.primeFactors, p*(p-1)) := by
+  induction k with
+  | zero => simp [modulusIntervalCount]
+  | succ k ih =>
+    rw [Nat.succ_mul, modulusIntervalCount_add, ih]
+    have hnp (p : ℕ) (hp : p ∈ d.primeFactors) :
+        d.factorization p ≤ n+k*modulusPeriod d := (hn p hp).trans (Nat.le_add_right _ _)
+    have h := modulus_count d v (n+k*modulusPeriod d) hd hnp
+    change modulusIntervalCount d v (n+k*modulusPeriod d) (modulusPeriod d) = _ at h
+    rw [h, Nat.succ_mul]
+
+private theorem modulusIntervalCount_error (d v n N : ℕ) (hd : d ≠ 0)
+    (hn : ∀ p ∈ d.primeFactors, d.factorization p ≤ n) :
+    |(modulusIntervalCount d v n N : ℝ) - (N : ℝ)/d| ≤
+      ((∏ p ∈ d.primeFactors, p*(p-1) : ℕ) : ℝ) := by
+  let T := modulusPeriod d
+  let D := ∏ p ∈ d.primeFactors, p*(p-1)
+  have hD0 : 0 < D := by
+    apply prod_pos
+    intro p hp
+    have h := Nat.prime_of_mem_primeFactors hp
+    exact Nat.mul_pos h.pos (Nat.sub_pos_of_lt h.one_lt)
+  have hT : T = d*D := modulusPeriod_eq d hd
+  have hT0 : 0 < T := hT ▸ Nat.mul_pos (Nat.pos_of_ne_zero hd) hD0
+  let q := N / T
+  have lower : q*T ≤ N := Nat.div_mul_le_self N T
+  have upper : N ≤ (q+1)*T := by
+    have h1 := Nat.mod_lt N hT0
+    have h2 := Nat.mod_add_div N T
+    dsimp [q]
+    rw [Nat.add_mul, one_mul, Nat.mul_comm (N/T) T]
+    omega
+  have brackets (k : ℕ) : modulusIntervalCount d v n (k*T) = k*D :=
+    modulusIntervalCount_multiple d v n k hd hn
+  have hlo := modulusIntervalCount_mono d v n lower
+  have hhi := modulusIntervalCount_mono d v n upper
+  rw [brackets] at hlo hhi
+  have hdR : 0 < (d : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hd
+  have hTR : (T : ℝ) = (d : ℝ)*(D : ℝ) := by exact_mod_cast hT
+  have hLowExp : (q : ℝ)*D ≤ (N : ℝ)/d := by
+    apply (le_div_iff₀ hdR).mpr
+    rw [mul_assoc, mul_comm (D : ℝ), ← hTR]
+    exact_mod_cast lower
+  have hHighExp : (N : ℝ)/d ≤ ((q : ℝ)+1)*D := by
+    apply (div_le_iff₀ hdR).mpr
+    rw [mul_assoc, mul_comm (D : ℝ), ← hTR]
+    exact_mod_cast upper
+  have hLowActual : (q : ℝ)*D ≤ modulusIntervalCount d v n N := by exact_mod_cast hlo
+  have hHighActual : (modulusIntervalCount d v n N : ℝ) ≤ ((q : ℝ)+1)*D := by exact_mod_cast hhi
+  change |(modulusIntervalCount d v n N : ℝ) - (N : ℝ)/d| ≤ (D : ℝ)
+  exact abs_le.mpr ⟨by linarith only [hLowActual,hHighExp], by linarith only [hHighActual,hLowExp]⟩
+
+/-- The initial discrepancy is at most the largest prime exponent plus
+the square of the product of the distinct primes of d. -/
+theorem modulus_count_remainder (d v N : ℕ) (hd : d ≠ 0) :
+    |(modulusIntervalCount d v 0 N : ℝ) - (N : ℝ)/d| ≤
+      ((d.primeFactors.sup fun p => d.factorization p : ℕ) : ℝ) +
+        ((∏ p ∈ d.primeFactors, p : ℕ) : ℝ)^2 := by
+  let M := d.primeFactors.sup fun p => d.factorization p
+  let D := ∏ p ∈ d.primeFactors, p*(p-1)
+  let P := ∏ p ∈ d.primeFactors, p
+  have hD : D ≤ P^2 := by
+    unfold D P
+    rw [← Finset.prod_pow]
+    exact prod_le_prod' fun p _ =>
+      (Nat.mul_le_mul_left p (Nat.sub_le p 1)).trans_eq (pow_two p).symm
+  have hDR : (D : ℝ) ≤ (P : ℝ)^2 := by exact_mod_cast hD
+  have prefix_error (K : ℕ) :
+      |(modulusIntervalCount d v 0 K : ℝ) - (K : ℝ)/d| ≤ (K : ℝ) := by
+    have hNat : modulusIntervalCount d v 0 K ≤ K :=
+      (card_filter_le _ _).trans_eq (card_range K)
+    have hcount : (modulusIntervalCount d v 0 K : ℝ) ≤ K := by exact_mod_cast hNat
+    have hdiv : (K : ℝ)/d ≤ K := div_le_self (by positivity)
+      (by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hd)
+    exact abs_le.mpr ⟨by linarith [Nat.cast_nonneg (α := ℝ) (modulusIntervalCount d v 0 K)],
+      by linarith [show (0 : ℝ) ≤ (K : ℝ)/d by positivity]⟩
+  change |(modulusIntervalCount d v 0 N : ℝ) - (N : ℝ)/d| ≤ (M : ℝ)+(P : ℝ)^2
+  by_cases hNM : N ≤ M
+  · exact (prefix_error N).trans (by exact_mod_cast show N ≤ M+P^2 by omega)
+  let K := N-M
+  have hsum : M+K = N := by dsimp [K]; omega
+  have hsplit := modulusIntervalCount_add d v 0 M K
+  rw [hsum, Nat.zero_add] at hsplit
+  have hK : (N : ℝ) = (M : ℝ)+(K : ℝ) := by exact_mod_cast hsum.symm
+  have hs' (p : ℕ) (hp : p ∈ d.primeFactors) : d.factorization p ≤ M := le_sup hp
+  have he := modulusIntervalCount_error d v M K hd hs'
+  rw [hsplit, Nat.cast_add, hK, add_div, add_sub_add_comm]
+  exact (abs_add_le ..).trans ((add_le_add (prefix_error M) he).trans
+    (add_le_add_right hDR _))
+
+end PrimePowerRemainder
+
+
 
 
 
@@ -3225,3 +3339,5 @@ end A113257Sieve
 #print axioms A113257Sieve.power_count
 #print axioms A113257Sieve.modulus_count
 #print axioms A113257Sieve.modulusPeriod_eq
+
+#print axioms A113257Sieve.modulus_count_remainder
