@@ -1,0 +1,2 @@
+'BlankPrefix.full_walk_never_exits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.not_halting_of_directed_walk' depends on axioms: [propext, Classical.choice, Quot.sound]

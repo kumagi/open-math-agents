@@ -76,6 +76,26 @@ directly as a separate calculation.
 [Independent enumeration](check-five-counts.py) ·
 [Counts](five-counts.tsv)
 
+## A further nonhalting test after the first mark
+
+A machine that always moves in one direction reads a fresh blank
+at every step. Its future is determined by the finite partial graph
+of blank-read instructions that continue in that direction. A walk
+that lasts five transitions in a five-state machine repeats a state
+and therefore continues forever.
+
+Starting this test at the first mark certifies another 89,754 blank
+tables. Its count by preceding silent steps is 70,257, 16,785, 2,526,
+and 186. For each such table any read-one instructions give a
+nonhalting machine, adding 876,503,906,250 named tables to the
+earlier entirely blank cycles. Lean checks the soundness of the
+directed-walk test and its use with arbitrary read-one instructions.
+The concrete counts come from running the Lean program and agree
+with the independent Python enumeration. The Lean runner also
+checks disjointness from the entirely blank-cycle class.
+[Soundness proof](DirectedCounts.lean) · [Axiom report](check-directed-counts.log) ·
+[Lean count](lean-directed.tsv) · [Independent count](directed-counts.tsv)
+
 ## Replay
 
 Use Formal Conjectures at commit
@@ -86,11 +106,14 @@ Lean 4.33.1 and the package cache installed. From this directory:
     cd "$fc"
     lake build FormalConjectures.Wikipedia.BusyBeaver
     export LEAN_PATH="$work"
-    for module in BlankPrefix Remaining Five; do
+    for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
-    lake env lean --root="$work" "$work/FiveCounts.lean"
+    lake env lean --run "$work/run-directed.lean"
     lake env lean --root="$work" "$work/Chains.lean"
 
 The independent counts can be reproduced in the research directory
 with <code>python3 check-five-counts.py</code>.
+
+Run <code>python3 check-five-counts.py --directed</code> for the
+independent directed-walk count.
