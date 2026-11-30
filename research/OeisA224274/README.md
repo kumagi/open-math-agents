@@ -70,6 +70,33 @@ exclusions and unresolved count. The composite totals agree with the
 differences of the independent quotient-summation prime counts in
 `large-prime-counts.tsv`. [Prime-count checker](https://github.com/kumagi/open-math-agents/blob/ccad47f770e3f3e27f57e148632133c42c096475/research/OeisA113257/prime-count-check.py)
 
+## Extension through 1,000,000,000
+
+The segmented search excludes all 949,152,465 composite indices through
+1,000,000,000. The interval above 100,000,000 contributes 854,913,921
+composites, of which 2,286 pass the Lucas tests. The base-prime
+congruences exclude 2,284 of them. Direct GMP binomial computations
+exclude the last two.
+
+| Index | Modulus | Residue |
+| ---: | ---: | ---: |
+| 283,686,649 | 22,830,566,711,363,945,166,017,449 | 16,560,305,691,576,408,828,653,227 |
+| 526,153,617 | 19,683 | 11,644 |
+
+The first index is $16{,}843^2$. The term at 16,843 itself is
+congruent to one modulo $16{,}843^4$, so the scan computes the full
+binomial coefficient at the square. The Lean theorem
+`prime_pow_candidate_forces_square` proves that any counterexample
+at a composite prime power forces one at the corresponding prime
+square. In combination with the finite search, this excludes
+every composite power of every prime up to 31,622.
+
+The segmented implementation removes prime factors in ascending
+order and uses a fixed-size interval buffer. It reproduces the exact
+candidate set of the original implementation through 2,000,000.
+The files `billion-candidates.tsv`, `billion-witnesses.tsv`,
+`billion-scan.tsv` and `billion-prime-counts.tsv` record the extension.
+
 ## Reproduction
 
 Use the pinned Formal Conjectures checkout with the Open Math Agents
@@ -104,4 +131,15 @@ send them to the GMP program for the final checks.
 ./scan 75000001 100000000 --lucas-only
 c++ -O3 -std=c++17 check-lucas-candidates.cpp -lgmpxx -lgmp -o check-lucas-candidates
 ./check-lucas-candidates < large-candidates.tsv
+```
+
+For the segmented extension, run the same scanner on these inclusive
+intervals. The checker verifies the candidate rows using the two
+prime-power congruences and the full binomial computations.
+
+```sh
+for hi in 200000000 300000000 400000000 500000000 600000000 700000000 800000000 900000000 1000000000; do
+  ./scan "$((hi - 99999999))" "$hi" --segmented-lucas
+done
+./check-lucas-candidates < billion-candidates.tsv
 ```

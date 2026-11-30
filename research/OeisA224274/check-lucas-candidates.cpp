@@ -6,6 +6,7 @@
 #include <vector>
 
 using Word = unsigned long;
+static_assert(sizeof(Word) >= 8, "64-bit unsigned long is required");
 
 std::vector<std::pair<Word, Word>> factor(Word n) {
     std::vector<std::pair<Word, Word>> result;
@@ -43,7 +44,7 @@ int main() {
     Word index, count, largest;
     Word seeds = 0, full = 0, unresolved = 0;
     while (std::cin >> tag >> index >> count >> largest) {
-        if (tag != "candidate" || index < 4 || index > 100'000'000) {
+        if (tag != "candidate" || index < 4 || index > 1'000'000'000) {
             return 2;
         }
         const auto decomposition = factor(index);

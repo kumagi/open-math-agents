@@ -118,16 +118,94 @@ Word residue_prime_power(Word n, const PrimePower& factor) {
     return mul_mod(top, inverse, modulus);
 }
 
+
+// Sieve each interval in increasing prime order. The quotient of a passing
+// composite is either one or a prime larger than the primes already visited.
+void scan_segmented_lucas(Word begin, Word end) {
+    Word root = 1;
+    while (root + 1 <= end / (root + 1)) {
+        ++root;
+    }
+    const auto spf = smallest_prime(root);
+    constexpr Word block_size = 1'000'000;
+    Word composite = 0, passing = 0;
+    for (Word low = begin; low <= end; low += block_size) {
+        const Word high = std::min(end, low + block_size - 1);
+        const Word size = high - low + 1;
+        std::vector<std::uint32_t> remaining(size), largest(size, 0);
+        std::vector<std::uint8_t> distinct(size, 0);
+        for (Word i = 0; i < size; ++i) {
+            remaining[i] = static_cast<std::uint32_t>(low + i);
+        }
+        for (Word p = 2; p <= high / p; ++p) {
+            if (spf[p] != p) {
+                continue;
+            }
+            const Word first = std::max(p * p, ((low + p - 1) / p) * p);
+            for (Word n = first; n <= high; n += p) {
+                const Word i = n - low;
+                if (remaining[i] == 0) {
+                    continue;
+                }
+                Word power = 1;
+                do {
+                    remaining[i] /= p;
+                    power *= p;
+                } while (remaining[i] % p == 0);
+                const Word m = n / power;
+                if (choose_lucas(4 * m - 1, m - 1, p) != 1) {
+                    remaining[i] = 0;
+                } else {
+                    largest[i] = static_cast<std::uint32_t>(p);
+                    ++distinct[i];
+                }
+            }
+        }
+        for (Word i = 0; i < size; ++i) {
+            const Word n = low + i;
+            const Word residue = remaining[i];
+            if (residue == n) {
+                continue;
+            }
+            ++composite;
+            if (residue == 0) {
+                continue;
+            }
+            if (residue > 1) {
+                const Word p = residue;
+                const Word m = n / p;
+                if (choose_lucas(4 * m - 1, m - 1, p) != 1) {
+                    continue;
+                }
+                largest[i] = static_cast<std::uint32_t>(p);
+                ++distinct[i];
+            }
+            ++passing;
+            std::cout << "candidate	" << n << '	' << static_cast<unsigned>(distinct[i])
+                      << '	' << largest[i] << std::endl;
+        }
+    }
+    std::cout << "scan_lucas	" << begin << '	' << end << '	'
+              << composite << '	' << passing << std::endl;
+}
+
 int main(int argc, char** argv) {
-    const bool lucas_only = argc == 4 && std::string(argv[3]) == "--lucas-only";
-    if (argc != 3 && !lucas_only) {
-        std::cerr << "usage: scan lower-inclusive upper-inclusive [--lucas-only]\n";
+    const std::string mode = argc == 4 ? argv[3] : "";
+    const bool lucas_only = mode == "--lucas-only";
+    const bool segmented = mode == "--segmented-lucas";
+    if (argc != 3 && !lucas_only && !segmented) {
+        std::cerr << "usage: scan lower-inclusive upper-inclusive [--lucas-only|--segmented-lucas]\n";
         return 2;
     }
     const Word begin = std::stoull(argv[1]);
     const Word end = std::stoull(argv[2]);
-    if (begin < 2 || end < begin || end > (lucas_only ? 100'000'000 : 2'000'000)) {
+    const Word limit = segmented ? 1'000'000'000 : (lucas_only ? 100'000'000 : 2'000'000);
+    if (begin < 2 || end < begin || end > limit) {
         return 2;
+    }
+    if (segmented) {
+        scan_segmented_lucas(begin, end);
+        return 0;
     }
     const auto spf = smallest_prime(end);
     Word composite = 0, lucas_pass = 0, survivor = 0;

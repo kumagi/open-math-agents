@@ -371,23 +371,59 @@ theorem a_prime_scale_modEq_paired {p m k : ℕ} (hp : p.Prime) (hm : 0 < m)
   rw [hprod, mul_comm (a m : ZMod (p^k))] at he
   exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (hU.mul_left_cancel he)
 
-/-- Higher powers of an odd prime can be removed down to one power modulo (p^4). -/
-theorem a_odd_prime_pow_modEq_four (p e m : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) :
-    a (p^(e+1)*m) ≡ a (p*m) [MOD p^4] := by
+/-- A later prime power reduces to any chosen earlier positive power at a fixed modulus. -/
+theorem a_odd_prime_pow_modEq_initial (p r e m : ℕ)
+    (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) :
+    a (p^(r+e)*m) ≡ a (p^r*m) [MOD p^(2*(r+1))] := by
   have hpnd : ¬p ∣ 2 := (Nat.dvd_prime Nat.prime_two).not.mpr (not_or.mpr ⟨hp.ne_one, hp2⟩)
   induction e with
-  | zero => simpa only [Nat.zero_add,pow_one] using Nat.ModEq.refl (a (p*m))
+  | zero => simpa only [Nat.add_zero] using Nat.ModEq.refl (a (p^r*m))
   | succ e ih =>
-    rw [show p^(e+1+1)*m = p*(p^(e+1)*m) by rw [pow_succ', Nat.mul_assoc]]
-    let b := p^(e+1)*m
+    rw [show p^(r+(e+1))*m = p*(p^(r+e)*m) by rw [Nat.add_succ, pow_succ', Nat.mul_assoc]]
+    let b := p^(r+e)*m
     have hmid (x : ℕ) (h : 2*x=p*b) : p ∣ x :=
       (hp.dvd_mul.mp (h ▸ dvd_mul_right p b)).resolve_left hpnd
-    have htwo : p^2 ∣ p*b := ⟨p^e*m, by dsimp [b]; rw [pow_succ', pow_two]; ring⟩
-    have h4 : p^4 ∣ (p*b)^2 := by
-      rw [show (4:ℕ)=2*2 by decide, pow_mul]
-      exact pow_dvd_pow_of_dvd htwo 2
+    have hpow : p^(r+1) ∣ p*b := by
+      change p^(r+1) ∣ p*(p^(r+e)*m)
+      rw [← Nat.mul_assoc, ← pow_succ']
+      exact (Nat.pow_dvd_pow p (show r+1 ≤ r+e+1 by omega)).trans (dvd_mul_right _ _)
+    have hhigh : p^(2*(r+1)) ∣ (p*b)^2 := by
+      rw [Nat.mul_comm 2, pow_mul]
+      exact pow_dvd_pow_of_dvd hpow _
     exact (a_prime_scale_modEq_paired hp (Nat.mul_pos (Nat.pow_pos hp.pos) hm) hmid
-      (h4.trans (dvd_mul_left _ _))).trans ih
+      (hhigh.trans (dvd_mul_left _ _))).trans ih
+
+/-- Higher powers of an odd prime can be removed down to one power modulo p^4. -/
+theorem a_odd_prime_pow_modEq_four (p e m : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) :
+    a (p^(e+1)*m) ≡ a (p*m) [MOD p^4] := by
+  have h := a_odd_prime_pow_modEq_initial p 1 e m hp hp2 hm
+  rwa [Nat.add_comm 1 e, pow_one] at h
+
+/-- A counterexample at a composite prime power forces a counterexample at the prime square. -/
+theorem prime_pow_candidate_forces_square (p e : ℕ) (hp : p.Prime) (he : 2 ≤ e)
+    (h : a (p^e) ≡ 1 [MOD (p^e)^3]) :
+    a (p^2) ≡ 1 [MOD (p^2)^3] := by
+  by_cases hp2 : p=2
+  · subst p
+    exact (not_congruent_two_pow e (by omega) h).elim
+  · have hco := a_odd_prime_pow_modEq_initial p 2 (e-2) 1 hp hp2 (by decide)
+    rw [Nat.add_sub_of_le he, Nat.mul_one, Nat.mul_one] at hco
+    have hd : p^(2*3) ∣ (p^e)^3 := by
+      rw [← pow_mul]
+      exact Nat.pow_dvd_pow p (show 2*3 ≤ e*3 by omega)
+    have := hco.symm.trans (h.of_dvd hd)
+    rwa [← pow_mul]
+
+/-- The existence of a counterexample among composite prime powers is equivalent to
+the existence of one among prime squares. -/
+theorem exists_prime_pow_candidate_iff_square :
+    (∃ p e : ℕ, p.Prime ∧ 2 ≤ e ∧ a (p^e) ≡ 1 [MOD (p^e)^3]) ↔
+      (∃ p : ℕ, p.Prime ∧ a (p^2) ≡ 1 [MOD (p^2)^3]) := by
+  constructor
+  · rintro ⟨p,e,hp,he,h⟩
+    exact ⟨p,hp,prime_pow_candidate_forces_square p e hp he h⟩
+  · rintro ⟨p,hp,h⟩
+    exact ⟨p,2,hp,le_rfl,h⟩
 
 /-- Removing all but one factor of two preserves the term modulo 64. -/
 theorem a_double_pow_modEq_64 (e m : ℕ) (hm : 0 < m) :
@@ -451,3 +487,6 @@ end A224274Converse
 #print axioms A224274Converse.not_congruent_odd_prime_pow_of_seed
 #print axioms A224274Converse.not_congruent_three_pow
 #print axioms A224274Converse.not_congruent_double_pow_of_mod64
+
+#print axioms A224274Converse.a_odd_prime_pow_modEq_initial
+#print axioms A224274Converse.exists_prime_pow_candidate_iff_square
