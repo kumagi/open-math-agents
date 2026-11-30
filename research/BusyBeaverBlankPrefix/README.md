@@ -244,6 +244,29 @@ complete named tables for further analysis.
 [C++ simulation](check-one-marked-row.cpp) ·
 [Independent Python simulation](check-one-marked-row.py)
 
+## Cycles that retain a half-tape while drifting
+
+For a period with positive net displacement, retain the tape to
+the right of the leftmost position reached on that period. A
+matching half-tape at the beginning and end lets the period
+repeat. The head stays within the matched interval, and the
+rightward shift preserves agreement on the next copy of the
+interval. The leftward case uses the mirror condition. Lean
+proves the recurrence and its transfer to every completion
+when at most the first read-one row was consulted.
+
+This detects a drifting cycle in all 394,802 partial tables
+that reached the previous horizon. The halt, exact repetition,
+and second-row counts agree with the previous run. The C++
+head-relative tape and an independent Python absolute-position
+simulation give the same results. The drift test covers another
+154,219,531,250 named tables. Each of the remaining 596,236
+partial tables reaches a second read-one row, representing
+232,904,687,500 complete named tables.
+[Lean soundness](HalfTapeCycle.lean) ·
+[Axiom report](check-HalfTapeCycle.log) · [C++ count](one-marked-half.tsv) ·
+[Independent count](one-marked-half-python.tsv)
+
 ## Replay
 
 Use Formal Conjectures at commit
@@ -256,7 +279,7 @@ Lean 4.33.1 and the package cache installed. From this directory:
     export LEAN_PATH="$work"
     for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts \
       BlankReads PeriodicReads TraceGeneration BlankHorizon BlankDecision BlankFinite \
-      TightHorizon NineDecision FirstReadOne ObserveSafe PruneMarkedOps PartialRuns; do
+      TightHorizon NineDecision FirstReadOne ObserveSafe PruneMarkedOps PartialRuns HalfTapeCycle; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --run "$work/run-directed.lean"
@@ -287,3 +310,10 @@ To replay the one-read-one-row counts:
     ./check-one-marked-row > one-marked-cpp.tsv
     python3 check-one-marked-row.py > one-marked-python.tsv
     cmp one-marked-cpp.tsv one-marked-python.tsv
+
+Run both programs with <code>--half</code> to reproduce the
+drifting-cycle count.
+
+    ./check-one-marked-row --half > one-marked-half-cpp.tsv
+    python3 check-one-marked-row.py --half > one-marked-half-check.tsv
+    cmp one-marked-half-cpp.tsv one-marked-half-check.tsv
