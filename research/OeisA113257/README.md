@@ -28,6 +28,15 @@ index 493 completes the computational compositeness verification
 for all 498 indices from 3 through 500. There are 484 proper divisor
 certificates and 14 Fermat cases, four of them kernel-checked.
 
+[FiniteExtension.lean](FiniteExtension.lean) proves that 195 of the 200
+terms at indices 501 through 700 are composite by exact proper-divisor
+certificates. The theorem `A113257Extension.not_prime_extension_except_five`
+lists the five remaining indices, 510, 606, 609, 637 and 678.
+The complete positive results are recorded in [finite-extension.tsv](finite-extension.tsv).
+The two larger divisors are 85,036,321 at index 653 and 111,509,771 at
+index 694. Python modular exponentiation independently checks all 195
+certificate rows against the defining sum.
+
 The segmented search processed all 438,800,186 primes in
 $(3\cdot10^8,10^{10}]$. A separate pass for index 493 processed all
 32,436,385,024 primes in $(10^{10},8.7\cdot10^{11}]$ and found no divisor.

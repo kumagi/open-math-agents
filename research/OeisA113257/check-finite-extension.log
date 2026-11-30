@@ -1,0 +1,5 @@
+/Users/kumagi/develop/math/lefttosolve/open-math-agents/.oma/attempts/a113257-remaining/FiniteExtension.lean:190:26: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'A113257Extension.not_prime_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A113257Extension.not_prime_extension_except_five' depends on axioms: [propext, Classical.choice, Quot.sound]
