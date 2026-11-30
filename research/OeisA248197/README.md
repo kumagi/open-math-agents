@@ -1,10 +1,45 @@
-# Least witnesses for A248197 through n = 4,000,000
+# Least witnesses for A248197 through n = 5,000,000
 
 Write $P_k$ for the $k$-th prime with $P_1=2$, and $Q_k=P_{P_k}$.
 A witness at $n$ is a positive $m$ for which $m+n$ divides $Q_m+Q_n$.
 
+Every $1\le n\le5{,}000{,}000$ now has an exact least witness, and
+every $n>2$ in this range satisfies $m<n(n-1)$. The five archives
+cover consecutive million-term intervals. The largest witness
+in the fifth million is $m=9{,}997{,}052{,}426$ at $n=4{,}356{,}618$.
+Its double primes are $Q_m=7{,}199{,}523{,}154{,}739$ and
+$Q_n=1{,}491{,}356{,}941$, with quotient 720.
+The earlier fourth-million record remains larger.
+
+The initial fifth-million pass leaves 42,962 candidates after the first
+20 million values of $m$. The anchored tail resolves all but one
+by $m=9{,}000{,}000{,}000$. A contiguous adaptive pass reaches the
+remaining least witness. An independent quotient-summation audit
+checks primality and both ranks of both endpoints for all 42,962 tail
+witnesses. It separately checks the two boundaries of the last pass.
+
+## Replay the fifth million terms
+
+    ./scan search double-primes.bin 5000000 4 --from 4000001 > initial-fifth.tsv
+    awk '$1=="unresolved"{print $2}' initial-fifth.tsv > pending-fifth.txt
+    ./anchored-tail double-primes.bin pending-fifth.txt 20000001 9000000000 > tail-fifth.tsv
+    diff -u tail-fifth-million.tsv tail-fifth.tsv
+    ./single-tail double-primes.bin 4356618 9000000001 13000000000 0 > replay-last.tsv
+    diff -u fifth-single-9-13b.tsv replay-last.tsv
+    python3 verify-single-tail.py double-primes.bin 4356618 tail-fifth.tsv replay-last.tsv
+    awk '$1=="witness"' tail-fifth.tsv replay-last.tsv > fifth-resolved.tsv
+    ./audit-ranks double-primes.bin fifth-resolved.tsv | sort -n > ranks-fifth.tsv
+    diff -u tail-ranks-fifth-million.tsv ranks-fifth.tsv
+    python3 audit-extension.py fifth-resolved.tsv ranks-fifth.tsv
+    python3 join-results.py initial-fifth.tsv fifth-resolved.tsv 5000000 --from 4000001 > witnesses-fifth.tsv
+    gzip -cd witnesses4000001-5000000.tsv.gz | diff -u - witnesses-fifth.tsv
+    ./audit-endpoints < fifth-endpoints.tsv | diff -u fifth-endpoints.tsv -
+
+## Through four million
+
+
 Every $1\le n\le4{,}000{,}000$ now has an exact least witness.
-Every $n>2$ in the range satisfies $m<n(n-1)$. The largest witness is
+Every $n>2$ in the range satisfies $m<n(n-1)$. The largest witness through four million is
 $m=18{,}630{,}745{,}944$ at $n=3{,}977{,}668$, with
 $Q_m=14{,}086{,}504{,}075{,}223$, $Q_n=1{,}346{,}975{,}449$,
 and quotient 756. The fourth-million archive has 1,000,000 consecutive
@@ -94,7 +129,7 @@ gzip -cd witnesses2000001-3000000.tsv.gz | diff -u - <(tail -n +2000001 witnesse
 The least witness is now known for every $1\le n\le2{,}000{,}000$.
 Every $n>2$ in the range has $m<n(n-1)$. The two archives
 `witnesses1000000.tsv.gz` and `witnesses1000001-2000000.tsv.gz`
-cover that range in order. The largest witness is
+cover that range in order. The largest witness through four million is
 $m=2{,}744{,}942{,}464$ at $n=1{,}498{,}999$. The exact
 double primes are $Q_m=1{,}779{,}243{,}873{,}073$ and
 $Q_n=450{,}194{,}951$, with quotient 648. For $n>100$ the
@@ -127,7 +162,7 @@ gzip -cd witnesses1000001-2000000.tsv.gz | diff -u - <(gzip -cd second.tsv.gz)
 
 For every $1\le n\le1{,}000{,}000$, the search now gives the least
 positive $m$ such that $m+n$ divides $Q_m+Q_n$. Every $n>2$ in the
-range satisfies $m<n(n-1)$. The largest witness is
+range satisfies $m<n(n-1)$. The largest witness through four million is
 $m=1{,}965{,}762{,}140$ at $n=981{,}124$, with quotient 630.
 The complete table is `witnesses1000000.tsv.gz`. The
 first 200,000 rows match the earlier table exactly.
