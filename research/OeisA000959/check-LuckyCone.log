@@ -1,0 +1,2 @@
+'LuckyBounded.heads_from_binary_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LuckyBounded.heads_four_from_binary_tail' depends on axioms: [propext, Classical.choice, Quot.sound]

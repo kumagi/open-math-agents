@@ -95,6 +95,7 @@ uint32_t inverse_rank(const std::vector<uint32_t>& values, uint32_t index) {
     return 2*index+1;
 }
 
+#ifndef LUCKY_SIEVE_LIBRARY_ONLY
 int main(int argc, char** argv) {
     if (argc != 3) {
         return 2;
@@ -142,3 +143,4 @@ int main(int argc, char** argv) {
         }
     }
 }
+#endif

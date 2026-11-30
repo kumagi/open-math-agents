@@ -1,0 +1,5 @@
+'LuckyBounded.stage_translate' depends on axioms: [propext, Quot.sound]
+'LuckyBounded.dyadic_dvd_denominator' depends on axioms: [propext, Quot.sound]
+'LuckyBounded.stage_antiperiod' depends on axioms: [propext, Quot.sound]
+'LuckyBounded.stage_mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LuckyBounded.mismatches_per_window' depends on axioms: [propext, Classical.choice, Quot.sound]

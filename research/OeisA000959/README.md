@@ -56,3 +56,39 @@ To replay Lean, make the repository's statement and reduction modules
 available on LEAN_PATH, then check the file with Lean 4.33.1 inside
 the [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures)
 checkout at revision <code>9097e2f90e66d2f6244209cb1c07f7120d17ec53</code>.
+
+## The two modified Gilbreath heads through 67,108,864
+
+Using the same 67,108,865-term input prefix, the exact difference
+calculation checks head one at depths 1 through 268. At depth 268
+all 67,108,596 positive columns are in $\{0,2\}$. Absolute
+differences preserve this set, and $|0-1|=|2-1|=1$, so all remaining
+heads in the finite triangle are one. The two first terms 2 and 4
+give identical first difference rows. This verifies both proposed
+first terms through depth 67,108,864. In the same triangle, the
+amplitude hypothesis H1 holds for all dyadic depths through $2^{24}$.
+
+The smaller run independently reproduces convergence at depth 139
+for the 200,000-term prefix reported on the [problem board](https://lefttosolve.com/p/oeis-a000959).
+[Larger run](gilbreath-67m.tsv) · [Control run](gilbreath-200k.tsv)
+
+[LuckyCone.lean](LuckyCone.lean) proves the finite implication for
+both modified sequences using the merged reduction's tail parity
+and cone lemmas. [Axiom report](check-LuckyCone.log)
+
+    c++ -O3 -std=c++17 gilbreath-window.cpp -o gilbreath-window
+    ./gilbreath-window 4000000 200000 512 | diff -u gilbreath-200k.tsv -
+    ./gilbreath-window 1073741824 67108865 2048 | diff -u gilbreath-67m.tsv -
+
+## Residue translations at a finite sieve stage
+
+Let $L_1,\ldots,L_k$ be the first $k$ odd strides, and write
+$D=\prod_j(L_j-1)$ and $E=\prod_j L_j$. The stage $s_k$ satisfies
+$s_k(i+tD)=s_k(i)+2tE$ for every $i,t\ge0$. Since $E$ is odd,
+translation by $D$ swaps its two residue classes modulo four.
+The product $D$ is divisible by $2^k$. For any positive divisor
+$r$ of $D$, each residue class of indices modulo $r$ has an adjacent
+pair of different output residues along its first $D/r$ comparisons.
+Consequently each length-$D$ window contains at least $r$ indices
+whose output residues change under the shift by $r$.
+[Lean proofs](LuckyPeriods.lean) · [Axiom report](check-LuckyPeriods.log)

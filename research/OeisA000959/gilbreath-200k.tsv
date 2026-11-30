@@ -1,0 +1,14 @@
+input	200000	3022281
+tail-height	1	114884	158
+dyadic-height	2	4	4
+dyadic-height	4	11	4
+dyadic-height	8	24	4
+dyadic-height	16	1	2
+dyadic-height	32	3	2
+tail-height	32	107701	88
+dyadic-height	64	1	2
+tail-height	64	107700	58
+tail-height	96	107706	36
+dyadic-height	128	2	2
+tail-height	128	107707	8
+converged	139	199861	199999
