@@ -1,0 +1,9 @@
+single-7-8b.tsv: 207000000 scanned and 793000000 excluded by endpoints
+single-8-9b.tsv: 171000000 scanned and 829000000 excluded by endpoints
+single-9-10b.tsv: 15600000 scanned and 984400000 excluded by endpoints
+single-10-11b.tsv: 13000000 scanned and 987000000 excluded by endpoints
+single-11-13b.tsv: 26500000 scanned and 1973500000 excluded by endpoints
+single-13-15b.tsv: 21300000 scanned and 1978700000 excluded by endpoints
+single-15-18b.tsv: 26900000 scanned and 2973100000 excluded by endpoints
+single-18-21b.tsv: 6733308 scanned and 624012636 excluded by endpoints
+final 3977668 18630745944 481764981433 14086504075223

@@ -1,21 +1,22 @@
-# Least witnesses for A248197 through n = 4,000,000, with one unresolved index
+# Least witnesses for A248197 through n = 4,000,000
 
 Write $P_k$ for the $k$-th prime with $P_1=2$, and $Q_k=P_{P_k}$.
 A witness at $n$ is a positive $m$ for which $m+n$ divides $Q_m+Q_n$.
 
-Exact least witnesses are known for 3,999,999 of the first 4,000,000
-indices. The unresolved index $n=3{,}977{,}668$ has no witness
-$m\le11{,}000{,}000{,}000$. Every resolved $n>2$ in the range satisfies
-$m<n(n-1)$. The largest resolved witness in the fourth million is
-$m=2{,}962{,}606{,}289$ at $n=3{,}132{,}554$, with quotient 652.
-The overall largest resolved witness remains the third-million
-value listed below.
+Every $1\le n\le4{,}000{,}000$ now has an exact least witness.
+Every $n>2$ in the range satisfies $m<n(n-1)$. The largest witness is
+$m=18{,}630{,}745{,}944$ at $n=3{,}977{,}668$, with
+$Q_m=14{,}086{,}504{,}075{,}223$, $Q_n=1{,}346{,}975{,}449$,
+and quotient 756. The fourth-million archive has 1,000,000 consecutive
+rows, and all 999,999 entries from the previous archive agree exactly.
 
-The fourth-million archive has 999,999 rows and skips the unresolved
-index. Of the 28,465 inputs without a witness in the first 20 million
-values of $m$, the anchored sieve finds 28,464 exact least witnesses.
-An independent quotient-summation audit checks both double-prime ranks
-and primality of both endpoints for each of those 28,464 witnesses.
+Of the 28,465 inputs without a witness in the first 20 million values
+of $m$, the anchored sieve finds 28,464 by $m=7{,}000{,}000{,}000$.
+Eight contiguous single-index reports extend the coverage to the
+last witness. Independent quotient summation checks the inner
+and outer prime ranks and primality for both endpoints of all
+28,465 witnesses. The same procedure separately checks the nine
+boundaries used in the last search.
 
 ## Replay the fourth million terms
 
@@ -23,35 +24,30 @@ and primality of both endpoints for each of those 28,464 witnesses.
     awk '$1=="unresolved"{print $2}' initial-fourth.tsv > pending-fourth.txt
     ./anchored-tail double-primes.bin pending-fourth.txt 20000001 7000000000 > tail-fourth.tsv
     diff -u tail-fourth-million.tsv tail-fourth.tsv
-    awk '$1=="witness"' tail-fourth.tsv > fourth-resolved.tsv
+    c++ -O3 -std=c++17 -pthread single-tail.cpp -lprimesieve -o single-tail
+    for range in '7 8 1000000' '8 9 1000000' '9 10 0' '10 11 0' '11 13 0' '13 15 0' '15 18 0' '18 21 0'; do
+      read -r lo hi step <<< "$range"
+      ./single-tail double-primes.bin 3977668 "$((lo*1000000000+1))" "$((hi*1000000000))" "$step" > "replay-$lo-$hi"b.tsv
+      diff -u "single-$lo-$hi"b.tsv "replay-$lo-$hi"b.tsv
+    done
+    python3 verify-single-tail.py double-primes.bin 3977668 tail-fourth.tsv replay-7-8b.tsv replay-8-9b.tsv replay-9-10b.tsv replay-10-11b.tsv replay-11-13b.tsv replay-13-15b.tsv replay-15-18b.tsv replay-18-21b.tsv
+    awk '$1=="witness"' tail-fourth.tsv replay-7-8b.tsv replay-8-9b.tsv replay-9-10b.tsv replay-10-11b.tsv replay-11-13b.tsv replay-13-15b.tsv replay-15-18b.tsv replay-18-21b.tsv > fourth-resolved.tsv
     ./audit-ranks double-primes.bin fourth-resolved.tsv | sort -n > ranks-fourth.tsv
     diff -u tail-ranks-fourth-million.tsv ranks-fourth.tsv
     python3 audit-extension.py fourth-resolved.tsv ranks-fourth.tsv
-    python3 join-results.py initial-fourth.tsv tail-fourth.tsv 4000000 --from 3000001 --expect-unresolved 3977668 > witnesses-fourth.tsv
-    gzip -cd witnesses3000001-4000000-partial.tsv.gz | diff -u - witnesses-fourth.tsv
-
-For the last index, the single-index sieve advances between exact
-double-prime ranks, testing every block that can contain an integer
-quotient. Let $Q_\ell,Q_r$ be its endpoint values. For $m\in(\ell,r]$
-the possible quotient lies between
-$(Q_\ell+1+Q_n)/(r+n)$ and $(Q_r+Q_n)/(\ell+1+n)$.
-The sieve skips the block only when this interval contains no integer.
-Otherwise it enumerates every value in that block in increasing order.
-Adaptive block size uses the remainder at the left endpoint to choose
-the next length. Every skip uses the exact right endpoint and both
-integer quotient bounds.
-
-    c++ -O3 -std=c++17 -pthread single-tail.cpp -lprimesieve -o single-tail
-    ./single-tail double-primes.bin 3977668 7000000001 8000000000 1000000 > replay-7-8b.tsv
-    ./single-tail double-primes.bin 3977668 8000000001 9000000000 1000000 > replay-8-9b.tsv
-    ./single-tail double-primes.bin 3977668 9000000001 10000000000 0 > replay-9-10b.tsv
-    ./single-tail double-primes.bin 3977668 10000000001 11000000000 0 > replay-10-11b.tsv
-    for range in 7-8 8-9 9-10 10-11; do
-      diff -u "single-$range"b.tsv "replay-$range"b.tsv
-    done
-    python3 verify-single-tail.py double-primes.bin 3977668 tail-fourth.tsv replay-7-8b.tsv replay-8-9b.tsv replay-9-10b.tsv replay-10-11b.tsv
+    python3 join-results.py initial-fourth.tsv fourth-resolved.tsv 4000000 --from 3000001 > witnesses-fourth.tsv
+    gzip -cd witnesses3000001-4000000.tsv.gz | diff -u - witnesses-fourth.tsv
     c++ -O3 -std=c++17 -pthread audit-endpoints.cpp -o audit-endpoints
     ./audit-endpoints < fourth-endpoints.tsv | diff -u fourth-endpoints.tsv -
+
+The single-index sieve advances between exact double-prime ranks.
+For $m\in(\ell,r]$ the possible quotient lies between
+$(Q_\ell+1+Q_n)/(r+n)$ and $(Q_r+Q_n)/(\ell+1+n)$.
+When the closed interval has no integer, the entire block is excluded.
+Otherwise the sieve enumerates its positions in order. Adaptive
+block size uses the remainder at the left endpoint to choose the
+next length. The verifier checks every quotient interval and the
+contiguity of the logs. The search stops at the first witness.
 
 ## Through three million
 
@@ -60,7 +56,7 @@ $n>2$ in that range satisfies $m<n(n-1)$. The three archive ranges
 are consecutive. In the third million, 16,494 inputs need the
 anchored continuation, and the independent rank audit checks
 both double-prime ranks and primality of both endpoints for each.
-The new and overall largest witness is $m=3{,}886{,}094{,}310$
+The largest witness through three million is $m=3{,}886{,}094{,}310$
 at $n=2{,}215{,}378$, with $Q_m=2{,}592{,}803{,}765{,}249$,
 $Q_n=698{,}796{,}647$, and quotient 667.
 
