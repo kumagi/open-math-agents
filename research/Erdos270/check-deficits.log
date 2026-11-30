@@ -1,0 +1,2 @@
+'Erdos270Deficits.affine_of_eventually_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Deficits.irrational_of_eventually_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
