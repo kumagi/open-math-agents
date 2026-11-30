@@ -1,0 +1,2 @@
+'TwoBasesClose.closest_chunk_checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TwoBasesClose.closest_cases_excluded' depends on axioms: [propext, Classical.choice, Quot.sound]

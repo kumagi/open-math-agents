@@ -1,16 +1,16 @@
-# The two-base exponent question through x = 41
+# The two-base exponent question through x = 42
 
-If the real number x is at most 41 and both 2^x and 3^x are integers,
+If the real number x is at most 42 and both 2^x and 3^x are integers,
 then x is a nonnegative integer. The full numerical certificate
-excludes 2,199,023,255,510 non-powers of two among the candidate values
-of 2^x. The 42 powers of two give the integer exponents directly.
+excludes 4,398,046,511,061 non-powers of two among the candidate values
+of 2^x. The 43 powers of two give the integer exponents directly.
 The universal problem remains open.
 
 Lean's <code>TwoBasesClose.closest_cases_excluded</code> independently
-excludes the closest reported candidate from every one of the 1,668
-numerical shards through $x=41$. The proof validates a sixteen-entry
+excludes the closest reported candidate from every one of the 1,796
+numerical shards through $x=42$. The proof validates a sixteen-entry
 table of 128-bit integer logarithm brackets and a thirteen-term
-residual expansion. It checks the rows in thirty-five separate theorem
+residual expansion. It checks the rows in thirty-eight separate theorem
 modules. The full Lean interval theorem still covers $x\le23$.
 
 To replay the closest-case proof, use the Formal Conjectures checkout
@@ -70,7 +70,7 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Interpolation certificates from x = 31 to x = 40
+## Interpolation certificates from x = 31 to x = 42
 
 For $f(m)=m^t$ with $t=\log(3)/\log(2)$, use directed MPFR bounds
 on $f(A),\ldots,f(A+4)$ at the start $A$ of each block. Their
@@ -126,7 +126,20 @@ by $L^4/A^2$. The integer floor may use 65 bits, so the direct fallback
 uses a GMP integer and the output stores the floor in 128 bits.
 The pass rechecks 36,337,924 overlaps, including 56,092 precision
 increases. The 799,998 direct MPFR comparisons in *compare-x41.tsv*
-agree. The combined integer-log audit independently checks 2,681 pairs.
+agree. The integer-log audit through $x=41$ checks 2,681 pairs independently.
+
+The $x=42$ pass returns to degree four, with blocks of 32,768
+positions. It subtracts the exact integer floor of the lower endpoint
+at the block start before building its forward differences. The
+translation allows 84 fractional bits in signed 128-bit arithmetic
+even though the original function value has a much larger integer
+part. The enclosure restores the integer anchor and uses a remainder
+at most $L^5/A^3$. Of the 2,199,023,255,551 new non-powers, 1,058 use the
+direct interval fallback. The 128 new closest cases all pass both the
+independent integer-log audit and the Lean kernel check. The cumulative
+integer audit checks 2,809 pairs, and the smallest reported margin in
+the new range is <code>0x1.3c776857bffffp-47</code> at
+$m=3{,}844{,}849{,}689{,}287$.
 
 ```sh
 c++ -O3 -std=c++17 scan-interpolated.cpp -lmpfr -lgmp -o scan-interpolated
@@ -134,7 +147,8 @@ c++ -O3 -std=c++17 -DTWO_BASES_WIDE scan-interpolated.cpp -lmpfr -lgmp -o scan-w
 c++ -O3 -std=c++17 -DTWO_BASES_EXTENDED scan-interpolated.cpp -lmpfr -lgmp -o scan-extended
 c++ -O3 -std=c++17 -DTWO_BASES_LONG scan-interpolated-x40.cpp -lmpfr -lgmp -o scan-long
 c++ -O3 -std=c++17 -DTWO_BASES_X41 scan-interpolated-x41.cpp -lmpfr -lgmp -o scan-x41
-for e in 32 33 34 35 36 37 38 39 40 41; do
+c++ -O3 -std=c++17 scan-interpolated-anchored.cpp -lmpfr -lgmp -o scan-anchored
+for e in 32 33 34 35 36 37 38 39 40 41 42; do
   mkdir -p "work-$e"
   base=$((1 << (e-1)))
   stride=$((base/128))
@@ -143,13 +157,14 @@ for e in 32 33 34 35 36 37 38 39 40 41; do
   if [ "$e" -eq 39 ]; then scanner=./scan-extended; fi
   if [ "$e" -eq 40 ]; then scanner=./scan-long; fi
   if [ "$e" -eq 41 ]; then scanner=./scan-x41; fi
+  if [ "$e" -eq 42 ]; then scanner=./scan-anchored; fi
   for i in $(seq 0 127); do
     "$scanner" "$((base+i*stride+1))" "$((base+(i+1)*stride))" > "work-$e/scan-$i.tsv"
   done
   python3 collect-interpolation.py "work-$e" "$e" "check-$e.tsv"
   diff -u "interpolation$e.tsv" "check-$e.tsv"
 done
-cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv interpolation37.tsv interpolation38.tsv interpolation39.tsv interpolation40.tsv interpolation41.tsv > combined.tsv
+cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv interpolation37.tsv interpolation38.tsv interpolation39.tsv interpolation40.tsv interpolation41.tsv interpolation42.tsv > combined.tsv
 python3 audit.py combined.tsv
 ```
 
@@ -237,9 +252,7 @@ exponent, with unique coordinates. The exponents with two rational
 outputs are the integer combinations of the same generators.
 For a fixed irrational solution, the positive rational bases with
 algebraic powers are precisely the integer-power products of 2 and 3.
-Among all positive algebraic bases, the algebraic powers come from
-positive roots of these same products. Both classifications follow
-from the Six Exponentials Theorem.
+This also follows from the Six Exponentials Theorem and prime valuations.
 [Proof](SolutionStructure.md)
 
 
