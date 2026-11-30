@@ -224,8 +224,16 @@ forced red sites and closed branches.
 
 `ResidueReplay.lean` proves soundness of the checked actions in Lean,
 and `Occupied.lean` proves that at most seven occupied residues imply
-one of the listed supports. The numerical results above have an
-independent Python replay. The full Lean replay is in progress.
+one of the listed supports. Lean replayed all 2,400,545 actions and
+checks GreenSparse.Residues.at_least_eight using only the standard
+axioms. It compiles 202 independent certificate modules and then
+joins the 13 excluded supports. The actions also have an independent
+Python replay.
+
+The separate proof by @liquidk in desk note #597081 obtains the stronger
+eight-class conclusion on any 291-site window by using seven supports
+and a reflection. The proof here checks the original 348-site board
+directly. [Desk note #597081](https://lefttosolve.com/p/Green14.W_3_19)
 
 ```sh
 residue_build=$(mktemp -d)
