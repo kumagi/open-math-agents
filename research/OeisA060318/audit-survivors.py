@@ -18,9 +18,10 @@ def first_two(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
-    parser.add_argument("--digits", type=int, choices=(40, 72), default=40)
+    parser.add_argument("--digits", type=int, choices=(40, 72, 80), default=40)
     args = parser.parse_args()
     modulus, high_modulus = 3**args.digits, 3**160
+    limb = 3 ** (args.digits//2)
     seen = set()
     late = {}
     largest = (-1, 0)
@@ -33,8 +34,8 @@ def main():
                     n, residue = map(int, parts)
                 else:
                     n, low, high = map(int, parts)
-                    assert low < 3**36 and high < 3**36
-                    residue = low + high*3**36
+                    assert 0 <= low < limb and 0 <= high < limb
+                    residue = low + high*limb
                 assert n not in seen
                 seen.add(n)
                 value = pow(2, n, high_modulus)-1

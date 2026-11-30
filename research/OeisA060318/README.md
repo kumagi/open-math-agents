@@ -1,14 +1,14 @@
-# Ternary digits of shifted powers of two through ten quadrillion
+# Ternary digits of shifted powers of two through one hundred quadrillion
 
-For every integer $0\le n\le10^{16}$, the ternary expansion of
+For every integer $0\le n\le10^{17}$, the ternary expansion of
 $2^n-1$ contains a digit two except at $n=0,1,2,5,8$.
 In particular, for odd $n\ge3$ in this range the only exception is
 5. This is a finite verification of the digit question associated
 with [OEIS A060318](https://oeis.org/A060318) and
 [OEIS A370662](https://oeis.org/A370662).
 
-The 72-digit traversal finds 3,208 exponents with no two among
-their lowest 72 digits. Python recomputes their residues independently
+The 80-digit traversal finds 1,244 exponents with no two among
+their lowest 80 digits. Python recomputes their residues independently
 by modular exponentiation and checks the low 160 digits. The latest
 first digit two occurs at position 98, indexed from zero at the least
 significant digit, for $n=201{,}015{,}414{,}581{,}294$.
@@ -38,6 +38,15 @@ next-digit increment to discard a child before multiplying its two-limb
 residue. For each retained child, exact 128-bit products and a carry
 compute its residue modulo $3^{72}$. Both limbs are independently
 checked in the Python pass.
+
+The wider traversal stores its two limbs in radix $3^{40}$. Each reduction
+uses the upper half of the product by $\lfloor2^{128}/3^{40}\rfloor$.
+This estimates the quotient from below with error less than one before
+taking the floor. One remainder comparison and correction then give
+the exact quotient and remainder. The two cross products and carry
+are less than $2^{128}$. The depth-eight frontier contains 256
+permitted classes and is divided into 32 consecutive groups. The
+collector checks each group and recombines their traversal order.
 
 [TernaryPeriods.lean](TernaryPeriods.lean) proves the period identity,
 preservation of the already checked digits, and that exactly two of
@@ -79,7 +88,25 @@ traversal through $10^7$ and proves that the five listed exceptions are
 exact throughout that range. It uses kernel reduction and the standard
 Lean axioms. [Axiom report](axioms-ternary-10m.log)
 
+[TernaryShards.lean](TernaryShards.lean) proves that splitting the initial
+traversal frontier gives the same check as the single traversal. The
+replay generator builds 16 independent Lean modules whose conclusions
+give the exact bounded theorem through $10^8$.
+[Kernel axiom report](check-ternary-100m-sharded.log)
+
 ## Replay
+
+    c++ -O3 -std=c++17 shifted-ternary-shards.cpp -o shifted-ternary-shards
+    mkdir -p shards
+    for i in $(seq 0 31); do
+      ./shifted-ternary-shards 100000000000000000 "$i" 32 > "shards/$i.tsv"
+    done
+    python3 collect-shards.py shards 100000000000000000 32 > search-wide-100q.tsv
+    shasum -a 256 -c search-wide-100q.sha256
+    awk '$1!="survivor"' search-wide-100q.tsv | diff -u search-counts-100q.tsv -
+    python3 audit-survivors.py search-wide-100q.tsv --digits 80 | diff -u audit-100q.tsv -
+
+The earlier run through $10^{16}$ used 72 digits.
 
     c++ -O3 -std=c++17 shifted-ternary-wide.cpp -o shifted-ternary-wide
     ./shifted-ternary-wide 10000000000000000 > search-wide-10q.tsv
@@ -112,5 +139,17 @@ checkout at <code>9097e2f90e66d2f6244209cb1c07f7120d17ec53</code>.
     lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryDensity.olean" "$LEAN_PATH/TernaryDensity.lean"
     lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryBounded.olean" "$LEAN_PATH/TernaryBounded.lean"
     lake env lean --root="$LEAN_PATH" "$LEAN_PATH/TernaryFinite10m.lean"
+
+To replay the $10^8$ kernel check after building the common modules above, run
+
+    source_dir="$LEAN_PATH"
+    batch=$(mktemp -d)
+    python3 "$source_dir/prepare-kernel-shards.py" "$batch" 100000000 75 8 32
+    export LEAN_PATH="$source_dir:$batch"
+    lake env lean --root="$source_dir" -o "$source_dir/TernaryShards.olean" "$source_dir/TernaryShards.lean"
+    for file in "$batch"/TernaryChunk*.lean; do
+      lake env lean --root="$batch" -o "${file%.lean}.olean" "$file"
+    done
+    lake env lean --root="$batch" "$batch/TernaryFiniteSharded.lean"
 
 [Period axiom report](check-ternary-periods.log) · [Counting axiom report](check-ternary-count.log) · [Density axiom report](check-ternary-density.log)
