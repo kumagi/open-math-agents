@@ -42,6 +42,26 @@ The sieve covers all multipliers in these finite ranges, including
 classes excluded by the original reduction. Each output row gives a
 witness or marks a multiplier for further checking.
 
+## Irreducibility of the gap polynomial
+
+For $k\ge2$ and $0\le r\le n$, the polynomial
+$$F_{k,r}(X)=X^{2^r k}-X^{2^r}+2$$
+evaluates to twice $D(n,2^n k-1)$ at $X=2^{2^{n-r}}$. Lean checks
+this identity and proves that $F_{k,r}$ is irreducible over $\mathbb Q$.
+In fact, $X^a-X^b+2$ is irreducible over $\mathbb Q$ whenever
+$a>b>0$ and $b\mid a$. This is a special case of the published
+trinomial criterion of Koley and Reddy.
+[An irreducibility criterion for polynomials over integers, Theorem 10](https://arxiv.org/abs/1907.03307)
+
+The proof in `Trinomial.lean` shows that a root of norm at most one
+would have $z^b=1$ by taking real parts, which contradicts the
+trinomial equation because $b\mid a$. For a monic integer polynomial
+with prime absolute constant term, roots outside the closed unit disk
+force irreducibility. In a nontrivial factorization both absolute
+constant terms would exceed one. Gauss's lemma transfers the result
+to $\mathbb Q$. The compositeness of the specialized integer gaps
+remains open.
+
 ## Reproduction
 
 From the pinned Formal Conjectures checkout, with the project
@@ -50,6 +70,7 @@ statement and reduction modules available, run the Lean check.
 ```sh
 lake build OMAReductions.R_oeis_a369375_R1
 lake env lean /absolute/path/to/research/OeisA369375/NoFiniteCover.lean
+lake env lean /absolute/path/to/research/OeisA369375/Trinomial.lean
 ```
 
 Run the sieve and verify the rows independently.
