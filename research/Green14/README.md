@@ -157,35 +157,34 @@ cadical --seed=147 cap16-198.cnf
 python3 audit.py witness witness-198-199.tsv
 ```
 
-## Minimum from 196 through 199 sites
+## Minimum from 195 through 199 sites
 
-A separate 196-site CNF with a cap of 15 reds is unsatisfiable.
-The independent LRAT checker verified 8,757,769 additions. The
-196-site prefix of the 198-site witness has 16 reds and is checked
-in Lean. By restricting to a prefix for the lower bound, the exact
-minimum is 16 on each board from 196 through 199 sites.
+CaDiCaL produced independent refutations of the cap of 15 reds at lengths
+195, 196 and 197. The LRAT checker verified 9,771,740, 8,757,769 and
+7,860,632 additions, respectively. Restricting any larger avoiding
+board to its first 195 sites gives the lower bound of 16 reds.
 
-An avoiding coloring on 348 or more sites has at least 27 reds.
-Its first 152 sites require at least 11 reds and the next 196 sites
-require at least 16. `Consequences196.lean` proves the composition
-from the two short-interval hypotheses. The numerical hypotheses
-are verified by the independent LRAT checks.
+The 198-site witness extends to 199 sites and keeps all 16 red sites
+on the 195-site prefix. Lean checks the upper bound at each length from 195
+through 199 in `Witness195Through199.lean`. The exact minimum is 16
+at each of those five lengths.
+
+An avoiding coloring on 347 or more sites has at least 27 reds.
+Its first 152 sites require at least 11 reds and the next 195 sites
+require at least 16. `Consequences195.lean` proves the composition
+from the two short-interval hypotheses. The numerical hypotheses are
+established by the independent LRAT checks.
 
 ```sh
-python3 sparse-cnf.py 196 15 > cap15-196.cnf
-cadical --seed=147 --lrat --no-binary -t 1800 cap15-196.cnf cap15-196.lrat
-./lrat-check cap15-196.cnf cap15-196.lrat
+python3 sparse-cnf.py 195 15 > cap15-195.cnf
+cadical --seed=147 --lrat --no-binary -t 2400 cap15-195.cnf cap15-195.lrat.gz
+gzip -dc cap15-195.lrat.gz | ./lrat-check cap15-195.cnf /dev/stdin
+for n in 196 197; do
+  python3 sparse-cnf.py "$n" 15 > "cap15-$n.cnf"
+  cadical --seed=147 --lrat --no-binary -t 1800 "cap15-$n.cnf" "cap15-$n.lrat"
+  ./lrat-check "cap15-$n.cnf" "cap15-$n.lrat"
+done
 ```
-
-The proof digests and checker summary are in `lrat-audit-196.txt`.
-
-## Minimum on 197 sites
-
-A separate 197-site CNF with a cap of 15 reds is also unsatisfiable.
-The independent LRAT checker verified 7,860,632 additions. The 197-site
-prefix of the 198-site witness has the same 16 red sites, so the exact
-minimum is 16 on 197, 198 and 199 sites. Lean checks the constructive
-bound on these prefixes in `Witness196Through199.lean`.
 
 The same LRAT method independently verifies the earlier lower bound of
 11 red sites on 152 sites. The sparse search above gives the matching
