@@ -473,6 +473,105 @@ theorem not_congruent_double_pow_of_mod64 (e m : ℕ) (he : 1 ≤ e) (hm : 0 < m
 
 end PairedScaling
 
+section UnitSquares
+
+private theorem three_mul_sum_unit_inv_squares {q : ℕ} [NeZero q]
+    (h₂ : (2 : ℕ).Coprime q) :
+    (3 : ZMod q) * (∑ u : (ZMod q)ˣ, ((u : ZMod q)⁻¹)^2) = 0 := by
+  let t := ZMod.unitOfCoprime 2 h₂
+  let S := ∑ u : (ZMod q)ˣ, ((u : ZMod q)⁻¹)^2
+  have hS : S = ∑ u : (ZMod q)ˣ, (u : ZMod q)^2 := by
+    apply Fintype.sum_equiv (Equiv.inv _)
+    intro u
+    exact congrArg (· ^ 2) (ZMod.inv_coe_unit u)
+  have hperm :
+      (∑ u : (ZMod q)ˣ, ((t*u : (ZMod q)ˣ) : ZMod q)^2) =
+      ∑ u : (ZMod q)ˣ, (u : ZMod q)^2 :=
+    Fintype.sum_equiv (Equiv.mulLeft t) _ _ (fun _ => rfl)
+  have hfour : S = 4*S := by
+    calc
+      S = ∑ u : (ZMod q)ˣ, ((t*u : (ZMod q)ˣ) : ZMod q)^2 :=
+        hS.trans hperm.symm
+      _ = 4 * (∑ u : (ZMod q)ˣ, (u : ZMod q)^2) := by
+        rw [mul_sum]
+        apply sum_congr rfl
+        intro u _
+        rw [Units.val_mul]
+        change ((t : ZMod q)*(u : ZMod q))^2 = _
+        rw [show (t : ZMod q) = 2 by exact_mod_cast ZMod.coe_unitOfCoprime 2 h₂]
+        ring
+      _ = 4*S := by rw [← hS]
+  change 3*S = 0
+  linear_combination -hfour
+
+private theorem three_mul_sum_inv_squares_one_period {p r : ℕ} (hp : p.Prime)
+    (hp2 : p ≠ 2) (hr : 0 < r) :
+    (3 : ZMod (p^r)) *
+      (∑ j ∈ (range (p^r)).filter (fun j => ¬p ∣ j),
+        (((j : ZMod (p^r))⁻¹)^2)) = 0 := by
+  let : NeZero (p^r) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have equiv_sum :
+      (∑ u : (ZMod (p^r))ˣ, ((u : ZMod (p^r))⁻¹)^2) =
+      ∑ j ∈ (range (p^r)).filter (fun j => ¬p ∣ j), (((j : ZMod (p^r))⁻¹)^2) := by
+    apply sum_bij (fun (u : (ZMod (p^r))ˣ) _ => (u : ZMod (p^r)).val)
+    · intro u _
+      have h := ZMod.val_coe_unit_coprime u
+      exact mem_filter.mpr ⟨mem_range.mpr (ZMod.val_lt _),
+        hp.coprime_iff_not_dvd.mp ((Nat.coprime_pow_right_iff hr _ _).mp h).symm⟩
+    · intro u _ v _ huv
+      exact Units.ext (ZMod.val_injective _ huv)
+    · intro j hj
+      obtain ⟨hj, hnd⟩ := mem_filter.mp hj
+      refine ⟨ZMod.unitOfCoprime j (hp.coprime_pow_of_not_dvd hnd), mem_univ _, ?_⟩
+      rw [ZMod.coe_unitOfCoprime, ZMod.val_natCast, Nat.mod_eq_of_lt (mem_range.mp hj)]
+    · intro u _
+      rw [ZMod.natCast_zmod_val]
+  have h₂ : (2 : ℕ).Coprime (p^r) :=
+    hp.coprime_pow_of_not_dvd (fun hd => hp2 ((Nat.dvd_prime Nat.prime_two).mp hd |>.resolve_left hp.ne_one))
+  rw [← equiv_sum]
+  exact three_mul_sum_unit_inv_squares h₂
+
+private theorem three_mul_sum_inv_squares_range {p r N : ℕ} (hp : p.Prime)
+    (hp2 : p ≠ 2) (hr : 0 < r) (hN : 0 < N) (hdiv : p^r ∣ N) :
+    (3 : ZMod (p^r)) *
+      (∑ j ∈ (range (N-1)).filter (fun j => ¬p ∣ j+1),
+        ((((j+1 : ℕ) : ZMod (p^r))⁻¹)^2)) = 0 := by
+  let f (j : ℕ) : ZMod (p^r) := if ¬p ∣ j then ((j : ZMod (p^r))⁻¹)^2 else 0
+  have hpN : p ∣ N := (dvd_pow_self p hr.ne').trans hdiv
+  have h_period (j b : ℕ) : f (p^r*b+j) = f j := by
+    have hd : p ∣ p^r*b := (dvd_pow_self p hr.ne').trans (dvd_mul_right _ _)
+    have hmulcast : ((p^r*b : ℕ) : ZMod (p^r)) = 0 := by
+      rw [Nat.cast_mul, ZMod.natCast_self, zero_mul]
+    have hcase : (p ∣ p^r*b+j) ↔ p ∣ j := (Nat.dvd_add_iff_right hd).symm
+    by_cases hj : p ∣ j
+    · simp [f, hj, hcase.mpr hj]
+    · have hx : ¬p ∣ p^r*b+j := fun h => hj (hcase.mp h)
+      simp only [f, if_pos hj, if_pos hx, Nat.cast_add, hmulcast, zero_add]
+  have hwhole : ∀ b : ℕ, (3 : ZMod (p^r)) * (∑ j ∈ range (p^r*b), f j) = 0 := by
+    intro b
+    induction b with
+    | zero => simp
+    | succ b ih =>
+      rw [Nat.mul_succ, sum_range_add, mul_add, ih, zero_add]
+      have hshift : (∑ j ∈ range (p^r), f (p^r*b+j)) = ∑ j ∈ range (p^r), f j :=
+        sum_congr rfl (fun j _ => h_period j b)
+      rw [hshift]
+      dsimp only [f]
+      rw [← sum_filter]
+      exact three_mul_sum_inv_squares_one_period hp hp2 hr
+  have hshifted :
+      (∑ j ∈ (range (N-1)).filter (fun j => ¬p ∣ j+1),
+        ((((j+1 : ℕ) : ZMod (p^r))⁻¹)^2)) = ∑ j ∈ range N, f j := by
+    rw [sum_filter]
+    change (∑ j ∈ range (N-1), f (j+1)) = ∑ j ∈ range N, f j
+    conv_rhs => rw [← Nat.sub_add_cancel hN, sum_range_succ']
+    simp [f]
+  obtain ⟨b, hb⟩ := hdiv
+  rw [hshifted, hb]
+  exact hwhole b
+
+end UnitSquares
+
 section CubicScaling
 
 open scoped Classical
@@ -487,80 +586,21 @@ private theorem prod_one_add_sqzero {R : Type*} [CommRing R] {ι : Type*}
     rw [prod_insert hj, sum_insert hj, ih]
     linear_combination f j*(∑ k ∈ s, f k)*hc
 
-private theorem inv_square_sum_field (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p) :
-    (∑ x : ZMod p, (x⁻¹)^2) = 0 := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  let inv : ZMod p ≃ ZMod p := ⟨Inv.inv, Inv.inv, inv_inv, inv_inv⟩
-  have hInv : (∑ x : ZMod p, (x⁻¹)^2) = ∑ x : ZMod p, x^2 :=
-    Fintype.sum_equiv inv _ _ (fun _ => rfl)
-  rw [hInv]
-  let φ : (ZMod p)ˣ ↪ ZMod p := ⟨(↑), Units.val_injective⟩
-  have h : univ.map φ = univ \ {0} := by
-    ext x
-    simpa only [mem_map, mem_univ, Function.Embedding.coeFn_mk, true_and, mem_sdiff,
-      mem_singleton, φ] using! (isUnit_iff_ne_zero (a := x))
-  rw [← sum_sdiff ({0} : Finset (ZMod p)).subset_univ, sum_singleton,
-    zero_pow (by decide : 2 ≠ 0), add_zero, ← h, sum_map]
-  have hd : ¬ (p-1) ∣ 2 := Nat.not_dvd_of_pos_of_lt (by decide) (by omega)
-  simpa [φ, ZMod.card, hd] using FiniteField.sum_pow_units (ZMod p) 2
-
-private theorem inv_square_sum_range (p m : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p) :
-    (∑ j ∈ range (p*m), ((((j+1 : ℕ) : ZMod p)⁻¹)^2)) = 0 := by
-  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
-  have one_period : (∑ j ∈ range p, ((((j+1 : ℕ) : ZMod p)⁻¹)^2)) = 0 := by
-    have key (i : Fin p) : ZMod.finEquiv p i = (i.val : ZMod p) := by
-      obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (NeZero.ne p)
-      apply ZMod.val_injective
-      rw [ZMod.val_natCast, Nat.mod_eq_of_lt i.isLt]
-      rfl
-    rw [← Fin.sum_univ_eq_sum_range, ← inv_square_sum_field p hp5]
-    exact Fintype.sum_equiv ((ZMod.finEquiv p).toEquiv.trans (Equiv.addRight 1)) _ _ (by
-      intro i
-      change ((((i.val+1 : ℕ) : ZMod p)⁻¹)^2) = (((ZMod.finEquiv p i+1)⁻¹)^2)
-      rw [key, Nat.cast_succ])
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.mul_succ, sum_range_add, ih, zero_add, ← one_period]
-    apply sum_congr rfl
-    intro j _
-    simp only [Nat.cast_succ, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self, zero_mul, zero_add]
-
-private theorem inv_square_sum_units_range (p m : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p) (hm : 0 < m) :
-    (∑ j ∈ (range (p*m-1)).filter (fun j => ¬p ∣ j+1), ((((j+1 : ℕ) : ZMod p)⁻¹)^2)) = 0 := by
-  let f (j : ℕ) : ZMod p := ((((j+1 : ℕ) : ZMod p)⁻¹)^2)
-  change (∑ j ∈ (range (p*m-1)).filter (fun j => ¬p ∣ j+1), f j) = 0
-  have hpos : 0 < p*m := Nat.mul_pos (Fact.out : p.Prime).pos hm
-  have zero_of_dvd (j : ℕ) (hj : p ∣ j+1) : f j = 0 := by
-    dsimp only [f]
-    rw [(ZMod.natCast_eq_zero_iff _ _).mpr hj, inv_zero, zero_pow (by decide : 2 ≠ 0)]
-  calc
-    _ = ∑ j ∈ range (p*m-1), f j := by
-      rw [sum_filter]
-      apply sum_congr rfl
-      intro j _
-      by_cases h : p ∣ j+1
-      · simp [h, zero_of_dvd j h]
-      · simp [h]
-    _ = ∑ j ∈ range (p*m), f j := by
-      conv_rhs => rw [← Nat.sub_add_cancel hpos, sum_range_succ]
-      rw [zero_of_dvd _ (by rw [Nat.sub_add_cancel hpos]; exact dvd_mul_right _ _), add_zero]
-    _ = _ := inv_square_sum_range p m hp5
-
-/-- For primes at least five this scaling preserves the binomial coefficient
-modulo the cube of the prime. -/
-theorem a_prime_scale_modEq_cube {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hm : 0 < m) :
-    a (p*m) ≡ a m [MOD p^3] := by
+/-- Scaling an index by an odd prime preserves the term modulo the cube of any
+prime power dividing the scaled index. -/
+theorem a_odd_prime_scale_modEq_power {p r m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hr : 0 < r) (hm : 0 < m) (hd : p^r ∣ p*m) :
+    a (p*m) ≡ a m [MOD p^(3*r)] := by
   let : Fact p.Prime := ⟨hp⟩
-  have : NeZero (p^3) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have : NeZero (p^(3*r)) := ⟨pow_ne_zero _ hp.ne_zero⟩
   let N := p*m
   let S := (range (N-1)).filter (fun j => ¬p ∣ j+1)
   let g (j : ℕ) := N-2-j
-  let x (j : ℕ) : ZMod (p^3) := ((j+1 : ℕ) : ZMod (p^3))
-  let y (j : ℕ) : ZMod (p^3) := ((3*N+(j+1) : ℕ) : ZMod (p^3))
+  let x (j : ℕ) : ZMod (p^(3*r)) := ((j+1 : ℕ) : ZMod (p^(3*r)))
+  let y (j : ℕ) : ZMod (p^(3*r)) := ((3*N+(j+1) : ℕ) : ZMod (p^(3*r)))
   let B := ∏ j ∈ S, (j+1)
   let C := ∏ j ∈ S, (3*N+(j+1))
-  let c : ZMod (p^3) := ((12*N^2 : ℕ) : ZMod (p^3))
+  let c : ZMod (p^(3*r)) := ((12*N^2 : ℕ) : ZMod (p^(3*r)))
   have hN : p ∣ N := dvd_mul_right _ _
   have sum_indices (j : ℕ) (hj : j ∈ S) : (g j+1)+(j+1)=N := by
     have h := mem_range.mp (mem_filter.mp hj).1
@@ -575,19 +615,19 @@ theorem a_prime_scale_modEq_cube {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hm 
     have h := mem_range.mp (mem_filter.mp hj).1
     dsimp only [g]
     omega
-  have prod_invariant (f : ℕ → ZMod (p^3)) : (∏ j ∈ S, f (g j)) = ∏ j ∈ S, f j := by
+  have prod_invariant (f : ℕ → ZMod (p^(3*r))) : (∏ j ∈ S, f (g j)) = ∏ j ∈ S, f j := by
     refine prod_bij (fun j _ => g j) gmem ?_ ?_ (fun _ _ => rfl)
     · intro i hi j hj eq
       exact (gg i hi).symm.trans ((congrArg g eq).trans (gg j hj))
     · intro j hj
       exact ⟨g j, gmem j hj, gg j hj⟩
-  have co (j : ℕ) (hj : j ∈ S) : (j+1).Coprime (p^3) :=
+  have co (j : ℕ) (hj : j ∈ S) : (j+1).Coprime (p^(3*r)) :=
     hp.coprime_pow_of_not_dvd (mem_filter.mp hj).2
-  let u (j : ℕ) : (ZMod (p^3))ˣ :=
+  let u (j : ℕ) : (ZMod (p^(3*r)))ˣ :=
     if h : j ∈ S then ZMod.unitOfCoprime ((j+1)*(g j+1)) ((co j h).mul_left (co (g j) (gmem j h)))
     else 1
-  let b (j : ℕ) : ZMod (p^3) := ↑((u j)⁻¹)
-  have uval (j : ℕ) (hj : j ∈ S) : (u j : ZMod (p^3)) = x j*x (g j) := by
+  let b (j : ℕ) : ZMod (p^(3*r)) := ↑((u j)⁻¹)
+  have uval (j : ℕ) (hj : j ∈ S) : (u j : ZMod (p^(3*r))) = x j*x (g j) := by
     dsimp only [u,x]
     rw [dif_pos hj, ZMod.coe_unitOfCoprime, Nat.cast_mul]
   have bval (j : ℕ) (hj : j ∈ S) : b j*(x j*x (g j)) = 1 := by
@@ -596,58 +636,64 @@ theorem a_prime_scale_modEq_cube {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hm 
     rw [← Units.val_mul]
     simp
   have pair_eq (j : ℕ) (hj : j ∈ S) : y j*y (g j) = (x j*x (g j))*(1+c*b j) := by
-    have hsum : x (g j)+x j = (N : ZMod (p^3)) := by
+    have hsum : x (g j)+x j = (N : ZMod (p^(3*r))) := by
       dsimp only [x]
       rw [← Nat.cast_add, sum_indices j hj]
     have hdiff : y j*y (g j) = x j*x (g j)+c := by
       dsimp only [y,x,c] at *
       push_cast at *
-      linear_combination (3*(N : ZMod (p^3)))*hsum
+      linear_combination (3*(N : ZMod (p^(3*r))))*hsum
     rw [hdiff, mul_add, mul_one]
     rw [show x j*x (g j)*(c*b j) = c*(b j*(x j*x (g j))) by ring, bval j hj, mul_one]
-  have hcDiv : p^2 ∣ 12*N^2 := (pow_dvd_pow_of_dvd hN 2).trans (dvd_mul_left _ _)
+  have hN_square : p^(2*r) ∣ N^2 := by
+    rw [Nat.mul_comm 2, pow_mul]
+    exact pow_dvd_pow_of_dvd hd 2
+  have hcDiv : p^(2*r) ∣ 12*N^2 := hN_square.trans (dvd_mul_left _ _)
   have hc : c*c = 0 := by
-    have hd : p^3 ∣ (12*N^2)*(12*N^2) := (Nat.pow_dvd_pow p (by decide : 3 ≤ 2+2)).trans
-      (by rw [pow_add]; exact mul_dvd_mul hcDiv hcDiv)
+    have h : p^(3*r) ∣ (12*N^2)*(12*N^2) :=
+      (Nat.pow_dvd_pow p (show 3*r ≤ 2*r+2*r by omega)).trans
+        (by rw [pow_add]; exact mul_dvd_mul hcDiv hcDiv)
     dsimp only [c]
     rw [← Nat.cast_mul]
-    exact (ZMod.natCast_eq_zero_iff _ _).mpr hd
-  let R := ZMod.castHom (dvd_pow_self p (by decide : 3 ≠ 0)) (ZMod p)
+    exact (ZMod.natCast_eq_zero_iff _ _).mpr h
+  let R := ZMod.castHom (Nat.pow_dvd_pow p (show r ≤ 3*r by omega)) (ZMod (p^r))
   have b_reduction (j : ℕ) (hj : j ∈ S) :
-      R (b j) = -((((j+1 : ℕ) : ZMod p)⁻¹)^2) := by
-    let t : ZMod p := ((j+1 : ℕ) : ZMod p)
-    have ht : t ≠ 0 := fun h => (mem_filter.mp hj).2 ((ZMod.natCast_eq_zero_iff _ _).mp h)
-    have hg : ((g j+1 : ℕ) : ZMod p) = -t := by
+      R (b j) = -((((j+1 : ℕ) : ZMod (p^r))⁻¹)^2) := by
+    let t : ZMod (p^r) := ((j+1 : ℕ) : ZMod (p^r))
+    have ht : IsUnit t := (ZMod.isUnit_iff_coprime _ _).mpr
+      (hp.coprime_pow_of_not_dvd (mem_filter.mp hj).2)
+    have hg : ((g j+1 : ℕ) : ZMod (p^r)) = -t := by
       apply eq_neg_of_add_eq_zero_left
       dsimp only [t]
-      rw [← Nat.cast_add, sum_indices j hj, (ZMod.natCast_eq_zero_iff _ _).mpr hN]
+      rw [← Nat.cast_add, sum_indices j hj, (ZMod.natCast_eq_zero_iff _ _).mpr hd]
     have hb := congrArg R (bval j hj)
     dsimp only [x] at hb
     rw [map_mul, map_mul, map_natCast, map_natCast, map_one, hg] at hb
-    change R (b j)*(t*(-t)) = 1 at hb
-    calc
-      _ = 1/(t*(-t)) := (eq_div_iff (mul_ne_zero ht (neg_ne_zero.mpr ht))).mpr hb
-      _ = _ := by
-        change 1/(t*(-t)) = -(t⁻¹)^2
-        field_simp [ht]
+    have hbl : (t*(-t))*R (b j) = 1 := by rwa [mul_comm]
+    have hbr : (t*(-t))*(-(t⁻¹)^2) = 1 := by
+      calc
+        _ = (t*t⁻¹)^2 := by ring
+        _ = 1 := by rw [ZMod.mul_inv_of_unit _ ht, one_pow]
+    exact (ZMod.inv_eq_of_mul_eq_one _ _ _ hbl).symm.trans
+      (ZMod.inv_eq_of_mul_eq_one _ _ _ hbr)
   let v := ∑ j ∈ S, b j
-  have hR : R v = 0 := by
-    dsimp only [v]
-    rw [map_sum]
-    calc
-      _ = ∑ j ∈ S, -((((j+1 : ℕ) : ZMod p)⁻¹)^2) := sum_congr rfl b_reduction
-      _ = _ := by
-        rw [sum_neg_distrib]
-        exact neg_eq_zero.mpr (inv_square_sum_units_range p m hp5 hm)
+  have hR : (3 : ZMod (p^r))*R v = 0 := by
+    have hs : R v = -(∑ j ∈ S, ((((j+1 : ℕ) : ZMod (p^r))⁻¹)^2)) := by
+      dsimp only [v]
+      rw [map_sum, ← sum_neg_distrib]
+      exact sum_congr rfl b_reduction
+    rw [hs, mul_neg, three_mul_sum_inv_squares_range hp hp2 hr (Nat.mul_pos hp.pos hm) hd, neg_zero]
   have cv : c*v = 0 := by
-    have hv : (v.val : ZMod (p^3)) = v := ZMod.natCast_zmod_val v
-    have hpd : p ∣ v.val := (ZMod.natCast_eq_zero_iff _ _).mp (by
-      rw [← map_natCast R, hv, hR])
-    have hd : p^3 ∣ (12*N^2)*v.val :=
-      (dvd_of_eq (pow_succ p 2)).trans (mul_dvd_mul hcDiv hpd)
-    have hh := (ZMod.natCast_eq_zero_iff _ _).mpr hd
+    have hv : (v.val : ZMod (p^(3*r))) = v := ZMod.natCast_zmod_val v
+    have hpd : p^r ∣ 3*v.val := (ZMod.natCast_eq_zero_iff _ _).mp (by
+      rw [Nat.cast_mul, Nat.cast_ofNat, ← map_natCast R, hv, hR])
+    have hdiv : p^(3*r) ∣ (12*N^2)*v.val := by
+      conv_lhs => rw [show 3*r = 2*r+r by omega, pow_add]
+      rw [show (12*N^2)*v.val = (4*N^2)*(3*v.val) by ring]
+      exact mul_dvd_mul (hN_square.trans (dvd_mul_left _ _)) hpd
+    have hh := (ZMod.natCast_eq_zero_iff _ _).mpr hdiv
     simpa only [Nat.cast_mul, hv, c] using hh
-  have C2 : (C : ZMod (p^3))^2 = (B : ZMod (p^3))^2 := by
+  have C2 : (C : ZMod (p^(3*r)))^2 = (B : ZMod (p^(3*r)))^2 := by
     dsimp only [C,B]
     simp only [Nat.cast_prod]
     change (∏ j ∈ S, y j)^2 = (∏ j ∈ S, x j)^2
@@ -667,7 +713,7 @@ theorem a_prime_scale_modEq_cube {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hm 
     intro h
     obtain ⟨j,hj,hd⟩ := (hp.prime.dvd_finsetProd_iff _).mp h
     exact (mem_filter.mp hj).2 hd
-  have hsum_unit : IsUnit ((C : ZMod (p^3))+(B : ZMod (p^3))) := by
+  have hsum_unit : IsUnit ((C : ZMod (p^(3*r)))+(B : ZMod (p^(3*r)))) := by
     rw [← Nat.cast_add]
     apply (ZMod.isUnit_iff_coprime _ _).mpr
     apply hp.coprime_pow_of_not_dvd
@@ -676,30 +722,21 @@ theorem a_prime_scale_modEq_cube {p m : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hm 
     rw [Nat.cast_add, Cmod, ← two_mul] at h
     have two_ne : (2 : ZMod p) ≠ 0 := by
       intro he
-      exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega)
-        ((ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast he))
+      have hdvd := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast he)
+      exact hp2 ((Nat.dvd_prime Nat.prime_two).mp hdvd |>.resolve_left hp.ne_one)
     exact Bnd ((ZMod.natCast_eq_zero_iff _ _).mp ((mul_eq_zero.mp h).resolve_left two_ne))
-  have CB : (C : ZMod (p^3))=(B : ZMod (p^3)) := hsum_unit.mul_left_cancel (by linear_combination C2)
-  have hB : IsUnit (B : ZMod (p^3)) := (ZMod.isUnit_iff_coprime _ _).mpr (hp.coprime_pow_of_not_dvd Bnd)
-  have h := congrArg (fun z : ℕ => (z : ZMod (p^3))) (prime_scaled_identity p m hp.pos hm)
-  change ((B*a N : ℕ) : ZMod (p^3))=↑(a m*C) at h
-  rw [Nat.cast_mul, Nat.cast_mul, CB, mul_comm (a m : ZMod (p^3))] at h
+  have CB : (C : ZMod (p^(3*r)))=(B : ZMod (p^(3*r))) := hsum_unit.mul_left_cancel (by linear_combination C2)
+  have hB : IsUnit (B : ZMod (p^(3*r))) := (ZMod.isUnit_iff_coprime _ _).mpr (hp.coprime_pow_of_not_dvd Bnd)
+  have h := congrArg (fun z : ℕ => (z : ZMod (p^(3*r)))) (prime_scaled_identity p m hp.pos hm)
+  change ((B*a N : ℕ) : ZMod (p^(3*r)))=↑(a m*C) at h
+  rw [Nat.cast_mul, Nat.cast_mul, CB, mul_comm (a m : ZMod (p^(3*r)))] at h
   exact (ZMod.natCast_eq_natCast_iff _ _ _).mp (hB.mul_left_cancel h)
 
 /-- Multiplying an index by any odd prime preserves the term modulo the cube of the prime. -/
 theorem a_odd_prime_scale_modEq_cube (p m : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) :
     a (p*m) ≡ a m [MOD p^3] := by
-  by_cases h3 : p = 3
-  · subst p
-    have hmid (x : ℕ) (hx : 2*x=3*m) : 3 ∣ x :=
-      (Nat.prime_three.dvd_mul.mp (hx ▸ dvd_mul_right 3 m)).resolve_left (by decide)
-    have hdiv : 3^3 ∣ 12*(3*m)^2 := ⟨4*m^2, by ring⟩
-    exact a_prime_scale_modEq_paired Nat.prime_three hm hmid hdiv
-  · have hp5 : 5 ≤ p := by
-      have ho := hp.eq_two_or_odd.resolve_left hp2
-      have ht := hp.two_le
-      omega
-    exact a_prime_scale_modEq_cube hp hp5 hm
+  simpa using a_odd_prime_scale_modEq_power hp hp2 (r := 1) (by decide) hm
+    (by simp)
 
 /-- All factors of an odd prime can be removed from the index modulo its cube. -/
 theorem a_odd_prime_pow_mul_modEq_cube (p e m : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) :
@@ -720,7 +757,197 @@ theorem cofactor_prime_cube_dvd {p e m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (he
   apply (Nat.modEq_iff_dvd' hlo).mp
   exact ((a_odd_prime_pow_mul_modEq_cube p e m hp hp2 (by omega)).symm.trans hcube).symm
 
+/-- To check the congruence for the full odd-primary part of an index, one
+factor of that prime can be removed from the argument. -/
+theorem a_odd_prime_pow_step_modEq {p e m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 0 < m) :
+    a (p^(e+1)*m) ≡ a (p^e*m) [MOD p^(3*(e+1))] := by
+  rw [pow_succ', Nat.mul_assoc]
+  apply a_odd_prime_scale_modEq_power hp hp2 (Nat.succ_pos e) (Nat.mul_pos (Nat.pow_pos hp.pos) hm)
+  rw [← Nat.mul_assoc, ← pow_succ']
+  exact dvd_mul_right _ _
+
+/-- For an odd prime square, the test modulo the cube of the index needs only
+the term at the prime base. -/
+theorem odd_prime_square_candidate_iff_seed (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
+    (a (p^2) ≡ 1 [MOD (p^2)^3]) ↔ a p ≡ 1 [MOD p^6] := by
+  have h := a_odd_prime_pow_step_modEq (e := 1) (m := 1) hp hp2 (by decide)
+  simp only [pow_one, Nat.mul_one] at h
+  rw [← pow_mul]
+  exact ⟨fun hh => h.symm.trans hh, fun hh => h.trans hh⟩
+
 end CubicScaling
+
+section WolstenholmeSeed
+
+private def shiftedSeed (p s : ℕ) : ℕ := (p*(s+1)-1).choose (p-1)
+
+private theorem shiftedSeed_modEq_one {p : ℕ} [Fact p.Prime] (s : ℕ) :
+    shiftedSeed p s ≡ 1 [MOD p] := by
+  simpa [shiftedSeed] using choose_scale_sub_one p (s+1) 1 (Nat.succ_pos s) (by decide)
+
+/-- The one-block binomial square has a common linear correction for all shifts. -/
+private theorem shiftedSeed_square_expansion {p : ℕ} (hp : p.Prime) :
+    ∃ v : ZMod (p^4), ∀ s : ℕ,
+      (shiftedSeed p s : ZMod (p^4))^2 = 1 + (s : ZMod (p^4))*((s : ZMod (p^4))+1)*(p : ZMod (p^4))^2*v := by
+  let S := range (p-1)
+  let x (j : ℕ) : ZMod (p^4) := ((j+1 : ℕ) : ZMod (p^4))
+  let y (s j : ℕ) : ZMod (p^4) := (s : ZMod (p^4))*p+x j
+  let g (j : ℕ) := p-1-1-j
+  have hsum (j : ℕ) (hj : j ∈ S) : x (g j)+x j = (p : ZMod (p^4)) := by
+    have hr := mem_range.mp hj
+    dsimp only [x,g]
+    rw [← Nat.cast_add, show (p-1-1-j+1)+(j+1)=p by omega]
+  have reflect (f : ℕ → ZMod (p^4)) : (∏ j ∈ S, f (g j)) = ∏ j ∈ S, f j :=
+    Finset.prod_range_reflect f (p-1)
+  have unit_x (j : ℕ) (hj : j ∈ S) : IsUnit (x j) := by
+    apply (ZMod.isUnit_iff_coprime _ _).mpr
+    exact hp.coprime_pow_of_not_dvd
+      (Nat.not_dvd_of_pos_of_lt (by omega) (by have := mem_range.mp hj; omega))
+  let b (j : ℕ) := (x j*x (g j))⁻¹
+  let B := ∏ j ∈ S, x j
+  have unit_B : IsUnit B := by
+    dsimp only [B]
+    exact IsUnit.prod_iff.mpr unit_x
+  refine ⟨∑ j ∈ S, b j, ?_⟩
+  intro s
+  let c : ZMod (p^4) := (s : ZMod (p^4))*((s : ZMod (p^4))+1)*(p : ZMod (p^4))^2
+  have hc : c*c = 0 := by
+    have hpzero : (p : ZMod (p^4))^4 = 0 := by
+      rw [← Nat.cast_pow, ZMod.natCast_self]
+    dsimp only [c]
+    calc
+      _ = (s : ZMod (p^4))^2*((s : ZMod (p^4))+1)^2*(p : ZMod (p^4))^4 := by ring
+      _ = _ := by rw [hpzero, mul_zero]
+  have hpair (j : ℕ) (hj : j ∈ S) :
+      y s j*y s (g j) = (x j*x (g j))*(1+c*b j) := by
+    have hg : g j ∈ S := by
+      have hh := mem_range.mp hj
+      exact mem_range.mpr (by dsimp only [g]; omega)
+    have hinv : (x j*x (g j))*b j = 1 :=
+      ZMod.mul_inv_of_unit _ ((unit_x j hj).mul (unit_x (g j) hg))
+    have hexp : y s j*y s (g j) = x j*x (g j)+c := by
+      dsimp only [y,c]
+      linear_combination ((s : ZMod (p^4))*p)*hsum j hj
+    rw [hexp, mul_add, mul_one,
+      show (x j*x (g j))*(c*b j) = c*((x j*x (g j))*b j) by ring, hinv, mul_one]
+  have prod_sq :
+      (∏ j ∈ S, y s j)^2 = B^2*(1+c*(∑ j ∈ S, b j)) := by
+    calc
+      _ = ∏ j ∈ S, y s j*y s (g j) := by rw [prod_mul_distrib, reflect (y s), pow_two]
+      _ = ∏ j ∈ S, (x j*x (g j))*(1+c*b j) := prod_congr rfl hpair
+      _ = _ := by
+        rw [prod_mul_distrib, prod_mul_distrib, reflect x, prod_one_add_sqzero c hc]
+        rw [pow_two]
+  have prod_choose :
+      ∏ j ∈ S, y s j = B*(shiftedSeed p s : ZMod (p^4)) := by
+    have h := Nat.descFactorial_eq_factorial_mul_choose (p*(s+1)-1) (p-1)
+    rw [Nat.descFactorial_eq_prod_range, Nat.factorial_eq_prod_range_add_one] at h
+    change (∏ j ∈ range (p-1), (p*(s+1)-1-j)) =
+      (∏ j ∈ range (p-1), (j+1))*shiftedSeed p s at h
+    have hflip : (∏ j ∈ range (p-1), (p*(s+1)-1-j)) =
+        ∏ j ∈ range (p-1), (s*p+(j+1)) := by
+      rw [← Finset.prod_range_reflect (fun j => p*(s+1)-1-j) (p-1)]
+      apply prod_congr rfl
+      intro j hj
+      have hi := mem_range.mp hj
+      simp only [Nat.mul_succ, Nat.mul_comm p s]
+      omega
+    rw [hflip] at h
+    have hc := congrArg (fun n : ℕ => (n : ZMod (p^4))) h
+    simpa only [Nat.cast_prod, Nat.cast_mul, Nat.cast_add, B, y, x] using hc
+  rw [prod_choose, mul_pow] at prod_sq
+  exact (unit_B.pow 2).mul_left_cancel prod_sq
+
+private theorem shiftedSeed_eq_one_of_sq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {s : ℕ}
+    (h : (shiftedSeed p s : ZMod (p^4))^2 = 1) :
+    (shiftedSeed p s : ZMod (p^4)) = 1 := by
+  have hp : p.Prime := Fact.out
+  have huv : IsUnit ((shiftedSeed p s : ZMod (p^4))+1) := by
+    rw [← Nat.cast_one, ← Nat.cast_add]
+    apply (ZMod.isUnit_iff_coprime _ _).mpr
+    apply hp.coprime_pow_of_not_dvd
+    intro hd
+    have hmod := (ZMod.natCast_eq_zero_iff _ _).mpr hd
+    have hseed : (shiftedSeed p s : ZMod p) = 1 := by
+      rw [← Nat.cast_one]
+      exact (ZMod.natCast_eq_natCast_iff _ _ _).mpr (shiftedSeed_modEq_one s)
+    rw [Nat.cast_add, hseed, Nat.cast_one] at hmod
+    have hz : (2 : ZMod p) = 0 := by rwa [show (2 : ZMod p) = 1+1 by ring]
+    have htwo : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast hz)
+    exact hp2 ((Nat.dvd_prime Nat.prime_two).mp htwo |>.resolve_left hp.ne_one)
+  apply huv.mul_left_cancel
+  linear_combination h
+
+/-- For primes at least five, the A224274 term at the prime base passes the
+fourth-power test exactly when the prime is a Wolstenholme prime. -/
+theorem a_prime_seed_iff_wolstenholme {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
+    (a p ≡ 1 [MOD p^4]) ↔ (2*p-1).choose (p-1) ≡ 1 [MOD p^4] := by
+  let : Fact p.Prime := ⟨hp⟩
+  have hfour : shiftedSeed p 3 = a p := by
+    rw [a_eq_choose hp.pos, shiftedSeed, Nat.mul_comm p]
+  have htwo : shiftedSeed p 1 = (2*p-1).choose (p-1) := by
+    rw [shiftedSeed, Nat.mul_comm p]
+  rw [← hfour, ← htwo, ← ZMod.natCast_eq_natCast_iff, ← ZMod.natCast_eq_natCast_iff, Nat.cast_one]
+  obtain ⟨v,hv⟩ := shiftedSeed_square_expansion hp
+  have hrelation : (shiftedSeed p 3 : ZMod (p^4))^2 - 1 =
+      6*((shiftedSeed p 1 : ZMod (p^4))^2 - 1) := by
+    rw [hv 3, hv 1]
+    simp only [Nat.cast_ofNat, Nat.cast_one]
+    ring
+  have h6 : IsUnit (6 : ZMod (p^4)) := by
+    change IsUnit ((6 : ℕ) : ZMod (p^4))
+    apply (ZMod.isUnit_iff_coprime _ _).mpr
+    apply hp.coprime_pow_of_not_dvd
+    intro hd
+    have h := hp.dvd_mul.mp (show p ∣ 2*3 from hd)
+    rcases h with h | h
+    · exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega) h
+    · exact Nat.not_dvd_of_pos_of_lt (by decide) (by omega) h
+  constructor
+  · intro h
+    rw [h, one_pow, sub_self] at hrelation
+    apply shiftedSeed_eq_one_of_sq (by omega : p ≠ 2)
+    have he := h6.mul_left_cancel ((mul_zero _).trans hrelation)
+    exact (sub_eq_zero.mp he.symm)
+  · intro h
+    rw [h, one_pow, sub_self, mul_zero] at hrelation
+    exact shiftedSeed_eq_one_of_sq (by omega : p ≠ 2) (sub_eq_zero.mp hrelation)
+
+/-- A counterexample at a composite power of a prime at least five must be
+based on a Wolstenholme prime and pass the sixth-power test. -/
+theorem prime_pow_candidate_seed_constraints {p e : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
+    (he : 2 ≤ e) (h : a (p^e) ≡ 1 [MOD (p^e)^3]) :
+    (2*p-1).choose (p-1) ≡ 1 [MOD p^4] ∧ a p ≡ 1 [MOD p^6] := by
+  have hseed := (odd_prime_square_candidate_iff_seed p hp (by omega)).mp
+    (prime_pow_candidate_forces_square p e hp he h)
+  exact ⟨(a_prime_seed_iff_wolstenholme hp hp5).mp
+    (hseed.of_dvd (Nat.pow_dvd_pow p (by decide))), hseed⟩
+
+/-- A published list of Wolstenholme primes and the two remaining seed checks
+suffice to exclude every composite prime power with base in its range. -/
+theorem no_prime_pow_of_wolstenholme_list {B p e : ℕ} (hp : p.Prime) (hpB : p ≤ B) (he : 2 ≤ e)
+    (hlist : ∀ q ≤ B, q.Prime → 5 ≤ q →
+      (2*q-1).choose (q-1) ≡ 1 [MOD q^4] → q = 16843 ∨ q = 2124679)
+    (h₁ : ¬ a 16843 ≡ 1 [MOD 16843^6])
+    (h₂ : ¬ a 2124679 ≡ 1 [MOD 2124679^6]) :
+    ¬ a (p^e) ≡ 1 [MOD (p^e)^3] := by
+  intro h
+  by_cases hp2 : p = 2
+  · subst p
+    exact not_congruent_two_pow e (by omega) h
+  by_cases hp3 : p = 3
+  · subst p
+    exact not_congruent_three_pow e he h
+  have hodd := hp.eq_two_or_odd.resolve_left hp2
+  have h5 : 5 ≤ p := by have := hp.two_le; omega
+  obtain ⟨hw, hseed⟩ := prime_pow_candidate_seed_constraints hp h5 he h
+  rcases hlist p hpB hp h5 hw with hcase | hcase
+  · subst p
+    exact h₁ hseed
+  · subst p
+    exact h₂ hseed
+
+end WolstenholmeSeed
 
 section SmallCofactors
 
@@ -796,7 +1023,10 @@ end A224274Converse
 #print axioms A224274Converse.a_odd_prime_pow_modEq_initial
 #print axioms A224274Converse.exists_prime_pow_candidate_iff_square
 
-#print axioms A224274Converse.a_prime_scale_modEq_cube
+#print axioms A224274Converse.a_odd_prime_scale_modEq_power
 #print axioms A224274Converse.cofactor_prime_cube_dvd
 
 #print axioms A224274Converse.not_congruent_small_prime_free_cofactor
+#print axioms A224274Converse.odd_prime_square_candidate_iff_seed
+#print axioms A224274Converse.a_prime_seed_iff_wolstenholme
+#print axioms A224274Converse.no_prime_pow_of_wolstenholme_list

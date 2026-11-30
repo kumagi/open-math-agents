@@ -98,14 +98,19 @@ The files `billion-candidates.tsv`, `billion-witnesses.tsv`,
 
 ## Cubic scaling and bounded cofactors
 
-For every odd prime $p$ and positive integer $m$, the Lean theorem
-`a_odd_prime_scale_modEq_cube` gives $a(pm)\equiv a(m)\pmod{p^3}$.
-For $p\ge5$, the pair corrections modulo $p^3$ are controlled by
-the sum of the inverse squares of the nonzero residues modulo $p$,
-which vanishes. For $p=3$, each pair correction is already
-divisible by $27$. Iterating the congruence gives the necessary
-condition $p^3\mid a(m)-1$ for a counterexample of the form $p^em$
-with $e\ge1$ and $m\ge2$.
+For every odd prime $p$, $m>0$, and $r>0$ with $p^r\mid pm$, the
+Lean theorem `a_odd_prime_scale_modEq_power` gives
+$a(pm)\equiv a(m)\pmod{p^{3r}}$. This is the form of the classical
+Jacobsthal congruence needed here. The proof pairs denominator units
+and sums the inverse-square correction modulo $p^r$. Multiplication
+by 2 permutes the units and multiplies the sum of their squares by 4,
+so three times that sum vanishes. The factor 12 in the correction
+supplies the factor of three when $p=3$.
+[Granville, Binomial coefficients modulo prime powers](https://www.cecm.sfu.ca/organics/papers/granville/paper/binomial/html/node2.html)
+
+Iterating the $r=1$ case gives the necessary condition
+$p^3\mid a(m)-1$ for a counterexample at $p^em$ with $e\ge1$ and
+$m\ge2$.
 
 The Lean theorem `not_congruent_small_prime_free_cofactor` excludes
 every $p^em$ with $e\ge1$, $2\le m\le12$, $p$ prime and $p\nmid m$.
@@ -129,6 +134,33 @@ both 2 through 2,000,000 and 2,000,001 through 25,000,000. The
 interval counts agree with the independent prime counts in
 `uint32-prime-counts.tsv`. The remaining records are in
 `uint32-scan.tsv`, `uint32-candidates.tsv` and `uint32-witnesses.tsv`.
+
+## Prime-power bases through 100,000,000,000
+
+For any odd prime $p$, `odd_prime_square_candidate_iff_seed` proves
+that $a(p^2)\equiv1\pmod{p^6}$ if and only if $a(p)\equiv1\pmod{p^6}$.
+At any prime $p\ge5$, `a_prime_seed_iff_wolstenholme` proves that
+$a(p)\equiv1\pmod{p^4}$ if and only if
+$\binom{2p-1}{p-1}\equiv1\pmod{p^4}$. In the proof, the pair
+corrections for the two binomial coefficients have the same unit
+denominators and differ by a factor of six. Thus every counterexample
+at a composite prime power of a prime $p\ge5$ must have a
+Wolstenholme prime as its base.
+
+By Theorem 1.1 of Booker, Hathi, Mossinghoff and Trudgian, the only
+Wolstenholme primes below $10^{11}$ are $16{,}843$ and $2{,}124{,}679$.
+Both corresponding values of $a(p)$ fail the test modulo $p^6$.
+The file `wolstenholme-seeds.tsv` records $p$, $a(p)\bmod p^4$, $p^6$,
+and $a(p)\bmod p^6$. The two GMP calculations, one using the full
+binomial and the other using products of the reduced factors, agree
+on every residue. Including the direct Lean exclusions for $p=2,3$,
+this excludes every composite power of every prime $p<10^{11}$,
+with no limit on the exponent.
+[Booker et al., Wolstenholme and Vandiver primes](https://arxiv.org/abs/2101.11157)
+
+The Lean theorem `no_prime_pow_of_wolstenholme_list` verifies the
+deduction from the published list and the two residue checks. The
+published enumeration and the GMP computations are its hypotheses.
 
 ## Reproduction
 
@@ -187,4 +219,12 @@ for hi in 1400000000 1800000000 2200000000 2600000000 3000000000 3400000000 3800
   before=$hi
 done
 ./check-lucas-candidates < uint32-candidates.tsv
+```
+
+The two Wolstenholme-prime checks and the small check at 3 can be
+reproduced together.
+
+```sh
+c++ -O3 -std=c++17 check-wolstenholme-seeds.cpp -lgmpxx -lgmp -o check-wolstenholme-seeds
+./check-wolstenholme-seeds
 ```
