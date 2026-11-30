@@ -5,7 +5,8 @@ number of distances seen from a point of the set is
 $n-1-O(n^{5/7})$. This proves the near-one conclusion from
 [Erdős Problem 654](https://www.erdosproblems.com/654) for points on one
 parabola. The same conclusion holds without the general-position
-assumption on the points of that parabola.
+assumption on the points of that parabola. The same bound holds on
+[noncircular ellipses and hyperbolas](Conics.md).
 
 For the integer parabola $\{(t,t^2):t\in\mathbb Z\}$, there is a point
 that sees all $n-1$ possible distances. Lean proves this stronger
