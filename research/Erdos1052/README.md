@@ -13,6 +13,16 @@ the registered H4. The maximum good-prime count is two, and the
 largest bad-prime two-adic sum is five, attained by $87360$.
 [Exact reduction step](https://lefttosolve.com/p/Erdos1052.erdos_1052.R3.H2.R3.H3.R2.H4)
 
+Three further exact scans found no solutions at valuations 17, 19
+and 21. The audit also independently lists all 4,096 unitary divisors
+of the known 24-digit example at valuation 18 and checks their sum.
+The classification at 18 remains open.
+
+Wall reports earlier exclusion of further examples through valuation
+10 by Subbarao and colleagues. The present calculation covers the
+whole interval through 15 directly.
+[Wall's paper](https://www.fq.math.ca/Scanned/26-4/wall.pdf)
+
 ## Search
 
 For $n=2^a\prod_i q_i$ with distinct odd prime-power bases,
@@ -64,6 +74,10 @@ python3 scan.py 15 15 >> replay.tsv
 diff -u scan15.tsv replay.tsv
 python3 audit-solutions.py replay.tsv > replay-audit.tsv
 diff -u unitary-divisor-audit.tsv replay-audit.tsv
+for a in 17 19 21; do python3 scan.py "$a" "$a"; done > replay-odds.tsv
+diff -u scan-17-19-21.tsv replay-odds.tsv
+python3 audit-solutions.py known-fifth.tsv > replay-fifth.tsv
+diff -u known-fifth-audit.tsv replay-fifth.tsv
 ```
 
 *SearchBounds.lean* checks in Lean 4.33.1 with the Mathlib cache at
