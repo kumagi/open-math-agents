@@ -117,7 +117,7 @@ The generic packed witness checker in `WitnessCheck.lean` and the
 check in `Witness194.lean` give the 15-red existence theorem for
 every prefix length from 190 through 194.
 
-## At least sixteen red sites on 198 sites
+## Minimum on 198 and 199 sites
 
 The CNF from `sparse-cnf.py 198 15` is unsatisfiable. Its first
 198 variables indicate the red sites. Red-triple clauses prohibit all
@@ -143,6 +143,20 @@ cc -O2 -std=gnu11 lrat-check.c -o lrat-check
 ./lrat-check cap15-198.cnf cap15-198.lrat
 ```
 
+The minimum is exactly 16 on both boards. CaDiCaL found the 198-site
+witness with red positions
+`15 34 47 66 70 72 73 89 104 121 123 130 148 149 162 181`.
+One extra blue site on the right gives the 199-site witness. The theorem
+`GreenSparse.exists_exactly_sixteen_198_through_199` checks both
+witnesses. The 198-site lower bound applies to every larger board by
+taking a prefix.
+
+```sh
+python3 sparse-cnf.py 198 16 > cap16-198.cnf
+cadical --seed=147 cap16-198.cnf
+python3 audit.py witness witness-198-199.tsv
+```
+
 ## Lean verification
 
 Use Lean 4.33.1 and the pinned Formal Conjectures checkout
@@ -166,6 +180,7 @@ research="$PWD"
 (cd "$fc" && LEAN_PATH="$build" lake env lean --root="$research" \
   -o "$build/WitnessCheck.olean" "$research/WitnessCheck.lean")
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness194.lean")
+(cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness199.lean")
 ```
 
 The full length-133 replay splits at the 19 root choices. Independent
