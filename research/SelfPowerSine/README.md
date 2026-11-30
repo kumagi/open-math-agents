@@ -6,13 +6,12 @@ $2m\le|n\sin(n^n/2)|\le\pi(m+1)$. Its H1 asks whether $m$ is unbounded.
 [Registered statement](https://lefttosolve.com/p/mse-5100758.R1.H1)
 · [Exact digit reduction](https://github.com/lefttosolve2/open-math-agents/pull/37430)
 
-Directed MPFR intervals determine every digit for $2\le n\le100{,}000$.
-There are 784 strict margin records counting the first row of the range.
-The maximum margin is 49,590, attained at $n=99{,}749$ with digit 49,590.
-The last zero margin is $n=60{,}171$, and the last margin at most one
-is $n=62{,}030$. The separate integer-only Machin audit checks all
-strict records, all margins at most two, and every index through 100.
-It checks 903 distinct rows. No scan case required extra precision.
+Directed MPFR intervals determine every digit for $2\le n\le200{,}000$.
+There are 1,119 strict margin records counting the first row of the range.
+The maximum margin is 99,827, attained at $n=199{,}813$ with digit 99,827.
+The last zero margin is $n=187{,}889$, which is also the last margin at most one. The separate integer-only Machin audit checks all
+strict records, all margins at most two, and every index through 500.
+It checks 1,605 distinct rows. No scan case required extra precision.
 Both unbounded assertions at the fixed parameter remain open.
 
 The audit computes the two arctangents in
@@ -44,11 +43,14 @@ done
 for i in 0 1 2 3; do
   ./scan "$((20001+i*20000))" "$((40000+i*20000))" > "scan-plus-$i.tsv"
 done
-python3 collect.py scan-[0-3].tsv scan-plus-[0-3].tsv --end 100000 > records.tsv
-diff -u records100000.tsv records.tsv
-awk '$1=="digit" {print $2"\t"$3"\t"$4}' scan-[0-3].tsv scan-plus-[0-3].tsv > digits.tsv
-gzip -cd digits100000.tsv.gz | diff -u - digits.tsv
-awk '$1<=100 || $3>record || $3<=2 {if ($3>record) record=$3; print}' digits.tsv | ./audit 100000
+for i in 0 1 2 3; do
+  ./scan "$((100001+i*25000))" "$((125000+i*25000))" > "scan-more-$i.tsv"
+done
+python3 collect.py scan-[0-3].tsv scan-plus-[0-3].tsv scan-more-[0-3].tsv --end 200000 > records.tsv
+diff -u records200000.tsv records.tsv
+awk '$1=="digit" {print $2"\t"$3"\t"$4}' scan-[0-3].tsv scan-plus-[0-3].tsv scan-more-[0-3].tsv > digits.tsv
+gzip -cd digits100000.tsv.gz digits100001-200000.tsv.gz | diff -u - digits.tsv
+awk '$1<=500 || $3>record || $3<=2 {if ($3>record) record=$3; print}' digits.tsv | ./audit 200000
 ```
 
 ## Replay the Lean certificate
