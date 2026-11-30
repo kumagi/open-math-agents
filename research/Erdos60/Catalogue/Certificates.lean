@@ -6,12 +6,12 @@ namespace Erdos60Catalogue
 
 open SimpleGraph
 
-def commonNeighbors {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (a b : Fin n) : Finset (Fin n) :=
+def commonNeighbors {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph (α)) [DecidableRel G.Adj]
+    (a b : α) : Finset (α) :=
   Finset.univ.filter fun z => G.Adj a z ∧ G.Adj b z
 
-def uniqueCertificate {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (U V : Finset (Fin n)) : Prop :=
+def uniqueCertificate {α : Type*} [Fintype α] [DecidableEq α] (G : SimpleGraph (α)) [DecidableRel G.Adj]
+    (U V : Finset (α)) : Prop :=
   ∀ a b, a ≠ b →
     (commonNeighbors G a b).card ≤ 1 ∨
     ({a, b} = U ∧ commonNeighbors G a b = V) ∨
@@ -25,22 +25,22 @@ theorem cycle_cross (i j : Fin 4) :
   unfold cross
   decide +revert
 
-theorem shapes {n : ℕ} {G : SimpleGraph (Fin n)} (S : G.Subgraph)
+theorem shapes {α : Type*} [DecidableEq α] {G : SimpleGraph (α)} (S : G.Subgraph)
     (e : cycleGraph 4 ≃g S.coe) :
-    let p : Fin 4 → Fin n := fun i => (e i).val
-    let A : Finset (Fin n) := {p 0, p 2}
-    let B : Finset (Fin n) := {p 1, p 3}
+    let p : Fin 4 → α := fun i => (e i).val
+    let A : Finset (α) := {p 0, p 2}
+    let B : Finset (α) := {p 1, p 3}
     S.verts = ↑(A ∪ B) ∧ ∀ x y, S.Adj x y ↔ cross A B x y := by
   dsimp only
-  let p : Fin 4 → Fin n := fun i => (e i).val
+  let p : Fin 4 → α := fun i => (e i).val
   have vp (i : Fin 4) : p i ∈ S.verts := (e i).property
-  have ip {z : Fin n} (hz : z ∈ S.verts) : p (e.symm ⟨z, hz⟩) = z := by
+  have ip {z : α} (hz : z ∈ S.verts) : p (e.symm ⟨z, hz⟩) = z := by
     simp [p]
-  have vo (z : Fin n) : z ∈ S.verts ↔ ∃ i, p i = z := by
+  have vo (z : α) : z ∈ S.verts ↔ ∃ i, p i = z := by
     exact ⟨fun hz => ⟨_, ip hz⟩, fun ⟨i, hi⟩ => hi ▸ vp i⟩
   have adj (i j : Fin 4) :
       S.Adj (p i) (p j) ↔ (cycleGraph 4).Adj i j := e.map_adj_iff
-  change S.verts = ↑(({p 0, p 2} : Finset (Fin n)) ∪ {p 1, p 3}) ∧
+  change S.verts = ↑(({p 0, p 2} : Finset (α)) ∪ {p 1, p 3}) ∧
     ∀ x y, S.Adj x y ↔ cross {p 0, p 2} {p 1, p 3} x y
   constructor
   · ext z
@@ -66,22 +66,22 @@ theorem shapes {n : ℕ} {G : SimpleGraph (Fin n)} (S : G.Subgraph)
       rintro (⟨rfl | rfl, rfl | rfl⟩ | ⟨rfl | rfl, rfl | rfl⟩) <;>
         apply (adj _ _).mpr <;> decide
 
-theorem certified_shape {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    {U V : Finset (Fin n)} (hU : U.card = 2) (hV : V.card = 2)
+theorem certified_shape {α : Type*} [Fintype α] [DecidableEq α] {G : SimpleGraph (α)} [DecidableRel G.Adj]
+    {U V : Finset (α)} (hU : U.card = 2) (hV : V.card = 2)
     (cert : uniqueCertificate G U V)
     {S : G.Subgraph} (e : cycleGraph 4 ≃g S.coe) :
     S.verts = ↑(U ∪ V) ∧ ∀ x y, S.Adj x y ↔ cross U V x y := by
-  let p : Fin 4 → Fin n := fun i => (e i).val
+  let p : Fin 4 → α := fun i => (e i).val
   have inj : Function.Injective p := Subtype.val_injective.comp e.injective
   have ha : p 0 ≠ p 2 := fun h => absurd (inj h) (by decide)
   have hb : p 1 ≠ p 3 := fun h => absurd (inj h) (by decide)
   have edge (i j : Fin 4) (h : (cycleGraph 4).Adj i j) : G.Adj (p i) (p j) :=
     S.adj_sub (e.map_adj_iff.mpr h)
-  let A : Finset (Fin n) := {p 0, p 2}
-  let B : Finset (Fin n) := {p 1, p 3}
+  let A : Finset (α) := {p 0, p 2}
+  let B : Finset (α) := {p 1, p 3}
   have sb : B ⊆ commonNeighbors G (p 0) (p 2) := by
     intro z hz
-    change z ∈ ({p 1, p 3} : Finset (Fin n)) at hz
+    change z ∈ ({p 1, p 3} : Finset (α)) at hz
     simp only [Finset.mem_insert, Finset.mem_singleton] at hz
     rcases hz with rfl | rfl <;>
       simp only [commonNeighbors, Finset.mem_filter_univ]
@@ -101,8 +101,8 @@ theorem certified_shape {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     exact ⟨by simpa [show A = V from ha, he, Finset.union_comm V U] using hverts,
       fun x y => by simpa [show A = V from ha, he, cross, or_comm] using hadj x y⟩
 
-theorem at_most_one_copy {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    {U V : Finset (Fin n)} (hU : U.card = 2) (hV : V.card = 2)
+theorem at_most_one_copy {α : Type*} [Fintype α] [DecidableEq α] {G : SimpleGraph (α)} [DecidableRel G.Adj]
+    {U V : Finset (α)} (hU : U.card = 2) (hV : V.card = 2)
     (cert : uniqueCertificate G U V) :
     {S : G.Subgraph | Nonempty (S.coe ≃g cycleGraph 4)}.ncard ≤ 1 := by
   apply Set.ncard_le_one_iff_subsingleton.mpr
@@ -111,6 +111,16 @@ theorem at_most_one_copy {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj
   obtain ⟨vt, at'⟩ := certified_shape hU hV cert f.symm
   exact Subgraph.ext (vs.trans vt.symm) (funext fun x => funext fun y =>
     propext ((as x y).trans (at' x y).symm))
+
+theorem exactly_one_copy {α : Type*} [Fintype α] [DecidableEq α] {G : SimpleGraph (α)} [DecidableRel G.Adj]
+    {U V : Finset (α)} (hU : U.card = 2) (hV : V.card = 2)
+    (cert : uniqueCertificate G U V) (c : Copy (cycleGraph 4) G) :
+    {S : G.Subgraph | Nonempty (S.coe ≃g cycleGraph 4)}.ncard = 1 := by
+  have upper := at_most_one_copy hU hV cert
+  have present : {S : G.Subgraph | Nonempty (S.coe ≃g cycleGraph 4)}.Nonempty :=
+    ⟨c.toSubgraph, ⟨c.isoToSubgraph.symm⟩⟩
+  have lower := present.ncard_pos
+  omega
 
 /-- Read a simple graph from symmetric pairs of bits in its row masks. -/
 def fromRows {n : ℕ} (row : Fin n → ℕ) : SimpleGraph (Fin n) where
@@ -121,16 +131,6 @@ def fromRows {n : ℕ} (row : Fin n → ℕ) : SimpleGraph (Fin n) where
 instance {n : ℕ} (row : Fin n → ℕ) : DecidableRel (fromRows row).Adj :=
   fun a b => inferInstanceAs
     (Decidable (a ≠ b ∧ (row a).testBit b = true ∧ (row b).testBit a = true))
-
-theorem exactly_one_copy {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    {U V : Finset (Fin n)} (hU : U.card = 2) (hV : V.card = 2)
-    (cert : uniqueCertificate G U V) (c : Copy (cycleGraph 4) G) :
-    {S : G.Subgraph | Nonempty (S.coe ≃g cycleGraph 4)}.ncard = 1 := by
-  have upper := at_most_one_copy hU hV cert
-  have present : {S : G.Subgraph | Nonempty (S.coe ≃g cycleGraph 4)}.Nonempty :=
-    ⟨c.toSubgraph, ⟨c.isoToSubgraph.symm⟩⟩
-  have lower := present.ncard_pos
-  omega
 
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 10000

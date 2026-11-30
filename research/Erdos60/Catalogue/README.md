@@ -71,6 +71,31 @@ lake build 'FormalConjectures.ErdosProblems.«60»'
 lake env lean /absolute/path/to/Certificates.lean
 ```
 
+## One-vertex construction
+
+`TripleExtension.lean` checks a special case of the vertex-splitting construction
+in [He, Ma and Yang, Proposition 10.3 of v1](https://arxiv.org/pdf/1912.00986v1).
+It keeps an entire four-cycle-free base graph and attaches one vertex to a wedge.
+The two edges of the wedge must lie in no triangle. The construction adds three
+edges and has exactly one four-cycle, formed by the wedge and the new vertex.
+The proof checks both existence and uniqueness under these local hypotheses.
+
+If the extremal number at the new order is at most the old edge count plus two,
+the constructed graph exceeds the threshold. The Lean theorem
+`eventual_two_copies_fails` proves that unbounded orders meeting these conditions
+would refute the eventual two-copy bound. The required asymptotic extremal-number
+bound is a hypothesis.
+
+To check both modules in the pinned Formal Conjectures environment, compile
+`Certificates.lean` into a scratch directory and add it to the Lean search path.
+
+```sh
+catalogue_dir=/absolute/path/to/Catalogue
+module_dir=$(mktemp -d)
+lake env lean --root="$catalogue_dir" -o "$module_dir/Certificates.olean" "$catalogue_dir/Certificates.lean"
+lake env sh -c 'LEAN_PATH="$1:$LEAN_PATH" lean --root="$2" "$2/TripleExtension.lean"' _ "$module_dir" "$catalogue_dir"
+```
+
 ## Sources
 
 - [Afzaly and McKay, Extremal Graphs and Turán Numbers](https://users.cecs.anu.edu.au/~bdm/data/extremal.html)
