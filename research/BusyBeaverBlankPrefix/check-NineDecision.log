@@ -1,0 +1,3 @@
+'BlankPrefix.shortBlankSafe_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.shortBlankTable_completions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.eight_blank_positions_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]

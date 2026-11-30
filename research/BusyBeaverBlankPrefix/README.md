@@ -153,6 +153,35 @@ blank tables also returns 186,718.
 [Arithmetic enumeration](check-periodic-reads.py) ·
 [Direct simulation](check-blank-horizon.py)
 
+## Nine positions suffice when the first write is zero
+
+The first revisit can occur no later than step eight when the
+first instruction writes zero. For a mark in the repeating part,
+consider the one period after that mark. If the head avoids the
+mark during this period, every position lies on the same side of
+it as the period's drift. Integer moves of length one cannot
+change sides without visiting the mark. Subsequent periods then
+move farther to that side. If the end of the period falls at step
+nine, it is five moves from the mark and parity rules out a return
+at that step.
+
+For a mark at a preperiod index $i$, we have $i\ge1$. A cycle
+drifting away from the mark cannot return to it after an entire
+period spent on the same side. If the drift is toward the mark,
+the cycle must reach or cross it by step $\mu+(\mu-i)p\le8$.
+Here the drift has magnitude at least one and the distance from
+the mark to the start of the cycle is at most $\mu-i$. The bound
+uses $\mu+p\le5$.
+
+Lean verifies the shorter executable test and proves sharpness
+with the blank codes <code>(6,9,13,17,4)</code>. With immediate
+halt on every read of one, this machine reads zero through step
+seven and halts at step eight. The nine-position verifier again
+returns 186,718 on all the blank tables.
+[Proof of the bound](TightHorizon.lean) ·
+[Executable verifier and sharp example](NineDecision.lean) ·
+[Axiom report](check-NineDecision.log) · [Count](lean-nine-positions.tsv)
+
 ## Replay
 
 Use Formal Conjectures at commit
@@ -164,11 +193,13 @@ Lean 4.33.1 and the package cache installed. From this directory:
     lake build FormalConjectures.Wikipedia.BusyBeaver
     export LEAN_PATH="$work"
     for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts \
-      BlankReads PeriodicReads TraceGeneration BlankHorizon BlankDecision BlankFinite; do
+      BlankReads PeriodicReads TraceGeneration BlankHorizon BlankDecision BlankFinite \
+      TightHorizon NineDecision; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --run "$work/run-directed.lean"
     lake env lean --run "$work/run-blank-horizon.lean"
+    lake env lean --run "$work/run-nine-positions.lean"
     lake env lean --root="$work" "$work/Chains.lean"
 
 The independent counts can be reproduced in the research directory

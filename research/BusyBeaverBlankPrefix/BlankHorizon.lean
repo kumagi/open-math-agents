@@ -6,7 +6,7 @@ namespace BlankPrefix
 
 open Turing Turing.BusyBeaver
 
-private theorem trace_lipschitz {M : FiveMachine} (t : BlankTrace M) (a b : ℕ) :
+theorem trace_lipschitz {M : FiveMachine} (t : BlankTrace M) (a b : ℕ) :
     |t.position a-t.position b| ≤ (a:ℤ)+b-2*min (a:ℤ) b := by
   have inc (a d : ℕ) : |t.position (a+d)-t.position a| ≤ (d:ℤ) := by
     induction d with
