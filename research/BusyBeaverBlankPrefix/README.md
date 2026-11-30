@@ -214,6 +214,36 @@ part of the write-zero branch.
 [Lean count](lean-first-read.tsv) ·
 [Independent check](check-first-read.py)
 
+## Halts and cycles with one read-one row assigned
+
+Before assigning another read-one instruction, simulate each of
+the 1,564,040 pairs consisting of a remaining blank table and a
+running choice for its first read-one row. Stop at a halt, a
+repeated head-relative configuration, a request for another
+read-one row, or the horizon at step 96.
+
+| Result | Partial tables |
+| --- | ---: |
+| Halts | 134,400 |
+| Repeats a configuration | 438,602 |
+| Reaches another read-one row | 596,236 |
+| Reaches the horizon | 394,802 |
+
+Lean proves that a finite trace depends only on the rows it
+consults, and that repetition of a head-relative configuration
+forces nonhalting. The C++ count uses a fixed-width head-relative
+tape. At most 96 moves occur, so every written mark remains
+within the represented tape. The Python check uses a set of
+absolute marked positions and compares head-relative offsets
+at each step. Both counts agree. Each resolved partial table
+covers all $25^4$ choices for the remaining read-one rows.
+The two unresolved outcomes together leave 387,124,218,750
+complete named tables for further analysis.
+[Lean soundness lemmas](PartialRuns.lean) ·
+[Count](one-marked-row.tsv) ·
+[C++ simulation](check-one-marked-row.cpp) ·
+[Independent Python simulation](check-one-marked-row.py)
+
 ## Replay
 
 Use Formal Conjectures at commit
@@ -226,7 +256,7 @@ Lean 4.33.1 and the package cache installed. From this directory:
     export LEAN_PATH="$work"
     for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts \
       BlankReads PeriodicReads TraceGeneration BlankHorizon BlankDecision BlankFinite \
-      TightHorizon NineDecision FirstReadOne ObserveSafe PruneMarkedOps; do
+      TightHorizon NineDecision FirstReadOne ObserveSafe PruneMarkedOps PartialRuns; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --run "$work/run-directed.lean"
@@ -250,3 +280,10 @@ directed count as follows. The final argument is the number of jobs.
     bash check-kernel-count.sh "$fc" directed 2
 
 Run <code>python3 check-first-read.py</code> for the independent classification.
+
+To replay the one-read-one-row counts:
+
+    c++ -O3 -std=c++17 check-one-marked-row.cpp -o check-one-marked-row
+    ./check-one-marked-row > one-marked-cpp.tsv
+    python3 check-one-marked-row.py > one-marked-python.tsv
+    cmp one-marked-cpp.tsv one-marked-python.tsv
