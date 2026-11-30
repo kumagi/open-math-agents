@@ -91,6 +91,15 @@ listed moduli pass them all, with positive density. This strengthens
 the local existence statement in @DomTheDeveloper's desk note #467477.
 [Left to Solve square-value desk](https://lefttosolve.com/p/OeisA113257.conjecture2)
 
-The proofs above are in ordinary mathematical notation. The adjacent
-Python file checks the shift and exact uniformity at selected small
-moduli with direct modular sums.
+The Lean theorem `primePower_shift` checks (1), including the cutoff
+on the indices. `primePower_unique_phase` gives the bijection modulo a
+prime power and `power_residue_count` proves the general product
+formula with arbitrary sets of residues. `residuePeriod_preserves`
+proves periodicity at the explicit period above the cutoff, and
+`eventually_uniform_modulus` checks that every full period beyond the
+threshold contains exactly $T/m$ occurrences of each residue.
+The theorem `residueClassCount_discrepancy` bounds the absolute error
+of the prefix count from $N/m$ by the sum of the starting threshold
+and $T/m$. `residueClass_density` proves the resulting limit $1/m$.
+The accompanying Python file checks the shift and uniformity at
+selected small moduli with direct modular sums.

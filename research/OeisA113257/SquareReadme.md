@@ -61,10 +61,11 @@ to $M=\lfloor\log_{64} N\rfloor$. Desk note #547889 gives a sharper
 ordinary proof using the prime number theorem and the least common
 multiple of the periods. [Left to Solve square-value desk](https://lefttosolve.com/p/OeisA113257.conjecture2)
 
-[PrimePowers.md](PrimePowers.md) gives a mathematical proof that the
-sequence is eventually uniform modulo every positive integer. It extends
-the affine identity to prime powers. `PrimePowerLinearTerm.lean`
-checks the binomial sum used in that extension.
+The Lean theorem `eventually_uniform_modulus` proves that each residue
+modulo a positive integer $m$ occurs equally often in each sufficiently
+late full period. `residuePeriod_preserves` checks the period itself.
+The proof extends the affine identity to prime powers and combines them
+by the Chinese remainder theorem. [PrimePowers.md](PrimePowers.md)
 
 ## Reproduction
 
