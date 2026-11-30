@@ -75,3 +75,16 @@ Run this from the research directory.
     done
     lake env lean --root="$work" "$work/Deficits.lean"
     lake env lean --root="$work" "$work/Recurrent.lean"
+
+## Slowly growing variable deficits
+
+A monic polynomial division argument proves irrationality under
+the eventual conditions $f(n)\le n$ and
+$(n-f(n))\log(n-f(n)+2)\le\alpha\log n$ for any fixed
+$0<\alpha<1$. This includes arbitrary eventually bounded deficits
+and allows nonmonotone orders. The written proof uses a uniform
+one-sided estimate for the first part of a scaled tail. The script
+checks the algebraic identity and error bound on 8,160 terms using
+exact fractions.
+[Mathematical proof](BoundedDeficits.md) ·
+[Exact arithmetic check](check-polynomial-remainders.py)
