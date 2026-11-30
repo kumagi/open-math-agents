@@ -48,8 +48,8 @@ The executable search supplies the finite enumeration.
 
 [TernaryCount.lean](TernaryCount.lean) proves that exactly $2^{k+1}$
 classes survive the lowest $k+1$ digits in a full period of length
-$2\cdot3^k$. It also proves that the count below any cutoff $N$ is
-at most
+$2\cdot3^k$. It also proves that the count in any interval of length $N$
+is at most
 $$
 2^{k+1}\left(\left\lfloor\frac{N}{2\cdot3^k}\right\rfloor+1\right).
 $$
@@ -58,7 +58,9 @@ $N^{\log_3 2}$ for the number of exponents with no digit two.
 
 [TernaryDensity.lean](TernaryDensity.lean) identifies omission from the
 full digit list with avoiding two at every digit position. Using the
-counting bound it proves that these exponents have natural density zero.
+interval counting bound it proves that the proportion of these exponents
+in intervals of length $N$ tends to zero uniformly in the starting point.
+In particular, the set has upper Banach density zero and natural density zero.
 
 ## Replay
 
