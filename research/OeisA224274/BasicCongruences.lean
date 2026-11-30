@@ -777,7 +777,138 @@ theorem odd_prime_square_candidate_iff_seed (p : ℕ) (hp : p.Prime) (hp2 : p �
 
 end CubicScaling
 
+section PairQuadratic
+
+private theorem prod_one_add_cubezero {R : Type*} [CommRing R] {ι : Type*}
+    (c d : R) (hc : c*c*c = 0) (hd : 2*d = 1) (S : Finset ι) (f : ι → R) :
+    (∏ j ∈ S, (1+c*f j)) =
+      1+c*(∑ j ∈ S, f j)+d*c*c*((∑ j ∈ S, f j)^2-(∑ j ∈ S, f j^2)) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert j s hj ih =>
+    rw [prod_insert hj, sum_insert hj, sum_insert hj, ih]
+    let U := ∑ k ∈ s, f k
+    let V := ∑ k ∈ s, f k^2
+    change (1+c*f j)*(1+c*U+d*c*c*(U^2-V)) =
+      1+c*(f j+U)+d*c*c*((f j+U)^2-(f j^2+V))
+    linear_combination d*(f j)*(U^2-V)*hc - c*c*(f j)*U*hd
+
+private theorem inv_pow_sum_field (p k : ℕ) [Fact p.Prime]
+    (hk : 0 < k) (hkp : k < p-1) :
+    (∑ x : ZMod p, (x⁻¹)^k) = 0 := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  let inv : ZMod p ≃ ZMod p := ⟨Inv.inv, Inv.inv, inv_inv, inv_inv⟩
+  have hInv : (∑ x : ZMod p, (x⁻¹)^k) = ∑ x : ZMod p, x^k :=
+    Fintype.sum_equiv inv _ _ (fun _ => rfl)
+  rw [hInv]
+  let φ : (ZMod p)ˣ ↪ ZMod p := ⟨(↑), Units.val_injective⟩
+  have h : univ.map φ = univ \ {0} := by
+    ext x
+    simpa only [mem_map, mem_univ, Function.Embedding.coeFn_mk, true_and, mem_sdiff,
+      mem_singleton, φ] using! (isUnit_iff_ne_zero (a := x))
+  rw [← sum_sdiff ({0} : Finset (ZMod p)).subset_univ, sum_singleton,
+    zero_pow hk.ne', add_zero, ← h, sum_map]
+  have hd : ¬ (p-1) ∣ k := Nat.not_dvd_of_pos_of_lt hk hkp
+  simpa [φ, ZMod.card, hd] using FiniteField.sum_pow_units (ZMod p) k
+
+private theorem inv_pow_sum_shifted_range (p k : ℕ) [Fact p.Prime]
+    (hk : 0 < k) (hkp : k < p-1) :
+    (∑ j ∈ range (p-1), ((((j+1 : ℕ) : ZMod p)⁻¹)^k)) = 0 := by
+  have hp : p.Prime := Fact.out
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have key (i : Fin p) : ZMod.finEquiv p i = (i.val : ZMod p) := by
+    obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne_zero
+    apply ZMod.val_injective
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt i.isLt]
+    rfl
+  let f (j : ℕ) : ZMod p := ((((j+1 : ℕ) : ZMod p)⁻¹)^k)
+  have hsum : (∑ j ∈ range p, f j) = 0 := by
+    rw [← Fin.sum_univ_eq_sum_range, ← inv_pow_sum_field p k hk hkp]
+    exact Fintype.sum_equiv ((ZMod.finEquiv p).toEquiv.trans (Equiv.addRight 1)) _ _ (by
+      intro i
+      change ((((i.val+1 : ℕ) : ZMod p)⁻¹)^k) = (((ZMod.finEquiv p i+1)⁻¹)^k)
+      rw [key, Nat.cast_succ])
+  change (∑ j ∈ range (p-1), f j) = 0
+  have hstep := sum_range_succ f (p-1)
+  rw [Nat.sub_add_cancel hp.pos] at hstep
+  rw [hstep] at hsum
+  have hz : f (p-1) = 0 := by
+    dsimp only [f]
+    rw [Nat.sub_add_cancel hp.pos, ZMod.natCast_self, inv_zero, zero_pow hk.ne']
+  rwa [hz, add_zero] at hsum
+
+end PairQuadratic
+
 section WolstenholmeSeed
+
+private theorem seed_linearization {p k : ℕ} (hp : p.Prime)
+    (hk4 : 4 ≤ k) (hk5 : k ≤ 5) (hp7 : k = 5 → 7 ≤ p)
+    (s : ℕ) (b : ℕ → ZMod (p^k))
+    (hb : ∀ j ∈ range (p-1),
+      ZMod.castHom (dvd_pow_self p (by omega : k ≠ 0)) (ZMod p) (b j) =
+        -((((j+1 : ℕ) : ZMod p)⁻¹)^2)) :
+    let c : ZMod (p^k) := (s : ZMod (p^k))*((s : ZMod (p^k))+1)*(p : ZMod (p^k))^2
+    (∏ j ∈ range (p-1), (1+c*b j)) = 1+c*(∑ j ∈ range (p-1), b j) := by
+  let : Fact p.Prime := ⟨hp⟩
+  let S := range (p-1)
+  let c : ZMod (p^k) := (s : ZMod (p^k))*((s : ZMod (p^k))+1)*(p : ZMod (p^k))^2
+  change (∏ j ∈ S, (1+c*b j)) = 1+c*(∑ j ∈ S, b j)
+  interval_cases k
+  · have hc : c*c = 0 := by
+      have hz : (p : ZMod (p^4))^4 = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+      dsimp only [c]
+      calc
+        _ = (s : ZMod (p^4))^2*((s : ZMod (p^4))+1)^2*(p : ZMod (p^4))^4 := by ring
+        _ = _ := by rw [hz, mul_zero]
+    exact prod_one_add_sqzero c hc S b
+  · have hp7 := hp7 rfl
+    let : NeZero (p^5) := ⟨pow_ne_zero _ hp.ne_zero⟩
+    have hc : c*c*c = 0 := by
+      have hz : (p : ZMod (p^5))^5 = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
+      dsimp only [c]
+      calc
+        _ = (s : ZMod (p^5))^3*((s : ZMod (p^5))+1)^3*(p : ZMod (p^5))^5*p := by ring
+        _ = _ := by rw [hz, mul_zero, zero_mul]
+    have h2 : IsUnit (2 : ZMod (p^5)) := by
+      change IsUnit ((2 : ℕ) : ZMod (p^5))
+      exact (ZMod.isUnit_iff_coprime _ _).mpr
+        (hp.coprime_pow_of_not_dvd (Nat.not_dvd_of_pos_of_lt (by decide) (by omega)))
+    let d := (2 : ZMod (p^5))⁻¹
+    have hd : (2 : ZMod (p^5))*d = 1 := ZMod.mul_inv_of_unit _ h2
+    rw [prod_one_add_cubezero c d hc hd S b]
+    let R := ZMod.castHom (dvd_pow_self p (by decide : 5 ≠ 0)) (ZMod p)
+    have hRS : R (∑ j ∈ S, b j) = 0 := by
+      rw [map_sum]
+      have h := sum_congr (rfl : S = S) hb
+      rw [h, sum_neg_distrib, inv_pow_sum_shifted_range p 2 (by decide) (by omega), neg_zero]
+    have hRT : R (∑ j ∈ S, b j^2) = 0 := by
+      rw [map_sum]
+      have h :
+          (∑ j ∈ S, R (b j^2)) = ∑ j ∈ S, ((((j+1 : ℕ) : ZMod p)⁻¹)^4) := by
+        apply sum_congr rfl
+        intro j hj
+        rw [map_pow, hb j hj, neg_sq, ← pow_mul]
+      rw [h, inv_pow_sum_shifted_range p 4 (by decide) (by omega)]
+    let z := (∑ j ∈ S, b j)^2-(∑ j ∈ S, b j^2)
+    have hz : R z = 0 := by
+      dsimp only [z]
+      rw [map_sub, map_pow, hRS, hRT, zero_pow (by decide : 2 ≠ 0), sub_self]
+    have hv : (z.val : ZMod (p^5)) = z := ZMod.natCast_zmod_val z
+    have hpd : p ∣ z.val := (ZMod.natCast_eq_zero_iff _ _).mp (by rw [← map_natCast R, hv, hz])
+    have hpz : p^5 ∣ p^4*z.val := by
+      conv_lhs => rw [show (5 : ℕ) = 4+1 by decide, pow_add, pow_one]
+      exact mul_dvd_mul_left _ hpd
+    have hpz' : (p : ZMod (p^5))^4*z = 0 := by
+      simpa only [Nat.cast_mul, Nat.cast_pow, hv] using
+        (ZMod.natCast_eq_zero_iff _ _).mpr hpz
+    have hquad : d*c*c*z = 0 := by
+      dsimp only [c]
+      calc
+        _ = d*(s : ZMod (p^5))^2*((s : ZMod (p^5))+1)^2*((p : ZMod (p^5))^4*z) := by ring
+        _ = _ := by rw [hpz', mul_zero]
+    rw [hquad, add_zero]
+
 
 private def shiftedSeed (p s : ℕ) : ℕ := (p*(s+1)-1).choose (p-1)
 
@@ -786,18 +917,19 @@ private theorem shiftedSeed_modEq_one {p : ℕ} [Fact p.Prime] (s : ℕ) :
   simpa [shiftedSeed] using choose_scale_sub_one p (s+1) 1 (Nat.succ_pos s) (by decide)
 
 /-- The one-block binomial square has a common linear correction for all shifts. -/
-private theorem shiftedSeed_square_expansion {p : ℕ} (hp : p.Prime) :
-    ∃ v : ZMod (p^4), ∀ s : ℕ,
-      (shiftedSeed p s : ZMod (p^4))^2 = 1 + (s : ZMod (p^4))*((s : ZMod (p^4))+1)*(p : ZMod (p^4))^2*v := by
+private theorem shiftedSeed_square_expansion {p k : ℕ} (hp : p.Prime)
+    (hk4 : 4 ≤ k) (hk5 : k ≤ 5) (hp7 : k = 5 → 7 ≤ p) :
+    ∃ v : ZMod (p^k), ∀ s : ℕ,
+      (shiftedSeed p s : ZMod (p^k))^2 = 1 + (s : ZMod (p^k))*((s : ZMod (p^k))+1)*(p : ZMod (p^k))^2*v := by
   let S := range (p-1)
-  let x (j : ℕ) : ZMod (p^4) := ((j+1 : ℕ) : ZMod (p^4))
-  let y (s j : ℕ) : ZMod (p^4) := (s : ZMod (p^4))*p+x j
+  let x (j : ℕ) : ZMod (p^k) := ((j+1 : ℕ) : ZMod (p^k))
+  let y (s j : ℕ) : ZMod (p^k) := (s : ZMod (p^k))*p+x j
   let g (j : ℕ) := p-1-1-j
-  have hsum (j : ℕ) (hj : j ∈ S) : x (g j)+x j = (p : ZMod (p^4)) := by
+  have hsum (j : ℕ) (hj : j ∈ S) : x (g j)+x j = (p : ZMod (p^k)) := by
     have hr := mem_range.mp hj
     dsimp only [x,g]
     rw [← Nat.cast_add, show (p-1-1-j+1)+(j+1)=p by omega]
-  have reflect (f : ℕ → ZMod (p^4)) : (∏ j ∈ S, f (g j)) = ∏ j ∈ S, f j :=
+  have reflect (f : ℕ → ZMod (p^k)) : (∏ j ∈ S, f (g j)) = ∏ j ∈ S, f j :=
     Finset.prod_range_reflect f (p-1)
   have unit_x (j : ℕ) (hj : j ∈ S) : IsUnit (x j) := by
     apply (ZMod.isUnit_iff_coprime _ _).mpr
@@ -810,14 +942,36 @@ private theorem shiftedSeed_square_expansion {p : ℕ} (hp : p.Prime) :
     exact IsUnit.prod_iff.mpr unit_x
   refine ⟨∑ j ∈ S, b j, ?_⟩
   intro s
-  let c : ZMod (p^4) := (s : ZMod (p^4))*((s : ZMod (p^4))+1)*(p : ZMod (p^4))^2
-  have hc : c*c = 0 := by
-    have hpzero : (p : ZMod (p^4))^4 = 0 := by
-      rw [← Nat.cast_pow, ZMod.natCast_self]
-    dsimp only [c]
+  let c : ZMod (p^k) := (s : ZMod (p^k))*((s : ZMod (p^k))+1)*(p : ZMod (p^k))^2
+  let : Fact p.Prime := ⟨hp⟩
+  let R := ZMod.castHom (dvd_pow_self p (by omega : k ≠ 0)) (ZMod p)
+  have hb (j : ℕ) (hj : j ∈ S) : R (b j) = -((((j+1 : ℕ) : ZMod p)⁻¹)^2) := by
+    let t : ZMod p := ((j+1 : ℕ) : ZMod p)
+    have ht : t ≠ 0 := by
+      intro hz
+      exact Nat.not_dvd_of_pos_of_lt (by omega : 0 < j+1)
+        (by have := mem_range.mp hj; omega) ((ZMod.natCast_eq_zero_iff _ _).mp hz)
+    have hg : g j ∈ S := by
+      have hh := mem_range.mp hj
+      exact mem_range.mpr (by dsimp only [g]; omega)
+    have hunit := (unit_x j hj).mul (unit_x (g j) hg)
+    have hinv : (x j*x (g j))*b j = 1 := ZMod.mul_inv_of_unit _ hunit
+    have hgmod : R (x (g j)) = -t := by
+      apply eq_neg_of_add_eq_zero_left
+      have h := congrArg R (hsum j hj)
+      dsimp only [x,t] at h ⊢
+      simpa only [map_add, map_natCast, ZMod.natCast_self] using h
+    have hred := congrArg R hinv
+    rw [map_mul, map_mul, map_one, hgmod] at hred
+    have hcast : R (x j) = t := map_natCast _ _
+    rw [hcast] at hred
     calc
-      _ = (s : ZMod (p^4))^2*((s : ZMod (p^4))+1)^2*(p : ZMod (p^4))^4 := by ring
-      _ = _ := by rw [hpzero, mul_zero]
+      _ = 1/(t*(-t)) := (eq_div_iff (mul_ne_zero ht (neg_ne_zero.mpr ht))).mpr (by rwa [mul_comm])
+      _ = _ := by
+        change 1/(t*(-t)) = -(t⁻¹)^2
+        field_simp [ht]
+  have hlinear : (∏ j ∈ S, (1+c*b j)) = 1+c*(∑ j ∈ S, b j) :=
+    seed_linearization hp hk4 hk5 hp7 s b hb
   have hpair (j : ℕ) (hj : j ∈ S) :
       y s j*y s (g j) = (x j*x (g j))*(1+c*b j) := by
     have hg : g j ∈ S := by
@@ -827,7 +981,7 @@ private theorem shiftedSeed_square_expansion {p : ℕ} (hp : p.Prime) :
       ZMod.mul_inv_of_unit _ ((unit_x j hj).mul (unit_x (g j) hg))
     have hexp : y s j*y s (g j) = x j*x (g j)+c := by
       dsimp only [y,c]
-      linear_combination ((s : ZMod (p^4))*p)*hsum j hj
+      linear_combination ((s : ZMod (p^k))*p)*hsum j hj
     rw [hexp, mul_add, mul_one,
       show (x j*x (g j))*(c*b j) = c*((x j*x (g j))*b j) by ring, hinv, mul_one]
   have prod_sq :
@@ -836,10 +990,10 @@ private theorem shiftedSeed_square_expansion {p : ℕ} (hp : p.Prime) :
       _ = ∏ j ∈ S, y s j*y s (g j) := by rw [prod_mul_distrib, reflect (y s), pow_two]
       _ = ∏ j ∈ S, (x j*x (g j))*(1+c*b j) := prod_congr rfl hpair
       _ = _ := by
-        rw [prod_mul_distrib, prod_mul_distrib, reflect x, prod_one_add_sqzero c hc]
+        rw [prod_mul_distrib, prod_mul_distrib, reflect x, hlinear]
         rw [pow_two]
   have prod_choose :
-      ∏ j ∈ S, y s j = B*(shiftedSeed p s : ZMod (p^4)) := by
+      ∏ j ∈ S, y s j = B*(shiftedSeed p s : ZMod (p^k)) := by
     have h := Nat.descFactorial_eq_factorial_mul_choose (p*(s+1)-1) (p-1)
     rw [Nat.descFactorial_eq_prod_range, Nat.factorial_eq_prod_range_add_one] at h
     change (∏ j ∈ range (p-1), (p*(s+1)-1-j)) =
@@ -853,16 +1007,16 @@ private theorem shiftedSeed_square_expansion {p : ℕ} (hp : p.Prime) :
       simp only [Nat.mul_succ, Nat.mul_comm p s]
       omega
     rw [hflip] at h
-    have hc := congrArg (fun n : ℕ => (n : ZMod (p^4))) h
+    have hc := congrArg (fun n : ℕ => (n : ZMod (p^k))) h
     simpa only [Nat.cast_prod, Nat.cast_mul, Nat.cast_add, B, y, x] using hc
   rw [prod_choose, mul_pow] at prod_sq
   exact (unit_B.pow 2).mul_left_cancel prod_sq
 
-private theorem shiftedSeed_eq_one_of_sq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {s : ℕ}
-    (h : (shiftedSeed p s : ZMod (p^4))^2 = 1) :
-    (shiftedSeed p s : ZMod (p^4)) = 1 := by
+private theorem shiftedSeed_eq_one_of_sq {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {s : ℕ}
+    (h : (shiftedSeed p s : ZMod (p^k))^2 = 1) :
+    (shiftedSeed p s : ZMod (p^k)) = 1 := by
   have hp : p.Prime := Fact.out
-  have huv : IsUnit ((shiftedSeed p s : ZMod (p^4))+1) := by
+  have huv : IsUnit ((shiftedSeed p s : ZMod (p^k))+1) := by
     rw [← Nat.cast_one, ← Nat.cast_add]
     apply (ZMod.isUnit_iff_coprime _ _).mpr
     apply hp.coprime_pow_of_not_dvd
@@ -878,24 +1032,23 @@ private theorem shiftedSeed_eq_one_of_sq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
   apply huv.mul_left_cancel
   linear_combination h
 
-/-- For primes at least five, the A224274 term at the prime base passes the
-fourth-power test exactly when the prime is a Wolstenholme prime. -/
-theorem a_prime_seed_iff_wolstenholme {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
-    (a p ≡ 1 [MOD p^4]) ↔ (2*p-1).choose (p-1) ≡ 1 [MOD p^4] := by
+private theorem a_prime_seed_iff_wolstenholme_at {p k : ℕ} (hp : p.Prime)
+    (hp5 : 5 ≤ p) (hk4 : 4 ≤ k) (hk5 : k ≤ 5) (hp7 : k = 5 → 7 ≤ p) :
+    (a p ≡ 1 [MOD p^k]) ↔ (2*p-1).choose (p-1) ≡ 1 [MOD p^k] := by
   let : Fact p.Prime := ⟨hp⟩
   have hfour : shiftedSeed p 3 = a p := by
     rw [a_eq_choose hp.pos, shiftedSeed, Nat.mul_comm p]
   have htwo : shiftedSeed p 1 = (2*p-1).choose (p-1) := by
     rw [shiftedSeed, Nat.mul_comm p]
   rw [← hfour, ← htwo, ← ZMod.natCast_eq_natCast_iff, ← ZMod.natCast_eq_natCast_iff, Nat.cast_one]
-  obtain ⟨v,hv⟩ := shiftedSeed_square_expansion hp
-  have hrelation : (shiftedSeed p 3 : ZMod (p^4))^2 - 1 =
-      6*((shiftedSeed p 1 : ZMod (p^4))^2 - 1) := by
+  obtain ⟨v,hv⟩ := shiftedSeed_square_expansion hp hk4 hk5 hp7
+  have hrelation : (shiftedSeed p 3 : ZMod (p^k))^2 - 1 =
+      6*((shiftedSeed p 1 : ZMod (p^k))^2 - 1) := by
     rw [hv 3, hv 1]
     simp only [Nat.cast_ofNat, Nat.cast_one]
     ring
-  have h6 : IsUnit (6 : ZMod (p^4)) := by
-    change IsUnit ((6 : ℕ) : ZMod (p^4))
+  have h6 : IsUnit (6 : ZMod (p^k)) := by
+    change IsUnit ((6 : ℕ) : ZMod (p^k))
     apply (ZMod.isUnit_iff_coprime _ _).mpr
     apply hp.coprime_pow_of_not_dvd
     intro hd
@@ -912,6 +1065,19 @@ theorem a_prime_seed_iff_wolstenholme {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
   · intro h
     rw [h, one_pow, sub_self, mul_zero] at hrelation
     exact shiftedSeed_eq_one_of_sq (by omega : p ≠ 2) (sub_eq_zero.mp hrelation)
+
+
+/-- For primes at least five, the A224274 term at the prime base passes the
+fourth-power test exactly when the prime is a Wolstenholme prime. -/
+theorem a_prime_seed_iff_wolstenholme {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) :
+    (a p ≡ 1 [MOD p^4]) ↔ (2*p-1).choose (p-1) ≡ 1 [MOD p^4] :=
+  a_prime_seed_iff_wolstenholme_at hp hp5 (by decide) (by decide)
+    (fun h => ((by decide : (4 : ℕ) ≠ 5) h).elim)
+
+/-- For primes at least seven the same equivalence holds modulo the fifth power. -/
+theorem a_prime_seed_iff_super_wolstenholme {p : ℕ} (hp : p.Prime) (hp7 : 7 ≤ p) :
+    (a p ≡ 1 [MOD p^5]) ↔ (2*p-1).choose (p-1) ≡ 1 [MOD p^5] :=
+  a_prime_seed_iff_wolstenholme_at hp (by omega) (by decide) (by decide) (fun _ => hp7)
 
 /-- A counterexample at a composite power of a prime at least five must be
 based on a Wolstenholme prime and pass the sixth-power test. -/
@@ -946,6 +1112,45 @@ theorem no_prime_pow_of_wolstenholme_list {B p e : ℕ} (hp : p.Prime) (hpB : p 
     exact h₁ hseed
   · subst p
     exact h₂ hseed
+
+/-- Any counterexample at a composite prime power has a base passing the
+Wolstenholme congruence modulo the fifth power. -/
+theorem prime_pow_candidate_forces_super_wolstenholme {p e : ℕ} (hp : p.Prime)
+    (he : 2 ≤ e) (h : a (p^e) ≡ 1 [MOD (p^e)^3]) :
+    7 ≤ p ∧ (2*p-1).choose (p-1) ≡ 1 [MOD p^5] := by
+  have hp2 : p ≠ 2 := by
+    intro hh
+    subst p
+    exact not_congruent_two_pow e (by omega) h
+  have hp3 : p ≠ 3 := by
+    intro hh
+    subst p
+    exact not_congruent_three_pow e he h
+  have hseed := (odd_prime_square_candidate_iff_seed p hp hp2).mp
+    (prime_pow_candidate_forces_square p e hp he h)
+  have hp5 : p ≠ 5 := by
+    intro hh
+    subst p
+    have hfive : ¬ a 5 ≡ 1 [MOD 5^4] := by
+      rw [a_eq_choose (by decide : 0 < 5)]
+      decide +kernel
+    exact hfive (hseed.of_dvd (Nat.pow_dvd_pow 5 (by decide)))
+  have hp7 : 7 ≤ p := by
+    have := hp.eq_two_or_odd.resolve_left hp2
+    have := hp.two_le
+    omega
+  exact ⟨hp7, (a_prime_seed_iff_super_wolstenholme hp hp7).mp
+    (hseed.of_dvd (Nat.pow_dvd_pow _ (by decide)))⟩
+
+/-- The prime-power case of the A224274 converse follows from the absence of
+super-Wolstenholme primes. -/
+theorem no_prime_pow_of_no_super_wolstenholme
+    (hSuper : ∀ p : ℕ, p.Prime → 7 ≤ p → ¬ (2*p-1).choose (p-1) ≡ 1 [MOD p^5])
+    {p e : ℕ} (hp : p.Prime) (he : 2 ≤ e) :
+    ¬ a (p^e) ≡ 1 [MOD (p^e)^3] := by
+  intro h
+  obtain ⟨hp7, hw⟩ := prime_pow_candidate_forces_super_wolstenholme hp he h
+  exact hSuper p hp hp7 hw
 
 end WolstenholmeSeed
 
@@ -1030,3 +1235,6 @@ end A224274Converse
 #print axioms A224274Converse.odd_prime_square_candidate_iff_seed
 #print axioms A224274Converse.a_prime_seed_iff_wolstenholme
 #print axioms A224274Converse.no_prime_pow_of_wolstenholme_list
+#print axioms A224274Converse.a_prime_seed_iff_super_wolstenholme
+#print axioms A224274Converse.prime_pow_candidate_forces_super_wolstenholme
+#print axioms A224274Converse.no_prime_pow_of_no_super_wolstenholme

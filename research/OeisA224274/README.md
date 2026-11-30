@@ -162,6 +162,27 @@ The Lean theorem `no_prime_pow_of_wolstenholme_list` verifies the
 deduction from the published list and the two residue checks. The
 published enumeration and the GMP computations are its hypotheses.
 
+## Reduction to super-Wolstenholme primes
+
+For primes $p\ge7$, the comparison between $a(p)$ and
+$\binom{2p-1}{p-1}$ extends from modulus $p^4$ to $p^5$.
+In the squared paired products, the quadratic term is a multiple of
+$p^4$ times a combination of the first two power sums of the inverse
+paired denominators. Modulo $p$, these sums reduce, up to sign, to
+the inverse-square and inverse-fourth-power sums over all nonzero
+residues. Both vanish when $p\ge7$, so the quadratic term vanishes
+modulo $p^5$. The same factor-of-six comparison then gives
+$a(p)\equiv1\pmod{p^5}$ if and only if
+$\binom{2p-1}{p-1}\equiv1\pmod{p^5}$.
+
+The Lean theorem `prime_pow_candidate_forces_super_wolstenholme`
+proves that a counterexample at a composite prime power would have
+a prime base $p\ge7$ satisfying this stronger congruence. The theorem
+`no_prime_pow_of_no_super_wolstenholme` therefore derives the entire
+prime-power case from McIntosh's conjecture that no
+super-Wolstenholme primes exist.
+[Booker et al., Wolstenholme and Vandiver primes, Section 1](https://arxiv.org/abs/2101.11157)
+
 ## Reproduction
 
 Use the pinned Formal Conjectures checkout with the Open Math Agents
