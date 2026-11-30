@@ -1,0 +1,4 @@
+'A060318.period_decomposition' depends on axioms: [propext, Quot.sound]
+'A060318.lift_digit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A060318.period_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A060318.permitted_lifts' depends on axioms: [propext, Classical.choice, Quot.sound]
