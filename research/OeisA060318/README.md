@@ -90,9 +90,11 @@ Lean axioms. [Axiom report](axioms-ternary-10m.log)
 
 [TernaryShards.lean](TernaryShards.lean) proves that splitting the initial
 traversal frontier gives the same check as the single traversal. The
-replay generator builds 16 independent Lean modules whose conclusions
-give the exact bounded theorem through $10^8$.
-[Kernel axiom report](check-ternary-100m-sharded.log)
+replay generator builds 64 independent Lean modules whose conclusions
+give the exact bounded theorem through $10^9$. The earlier $10^8$ run
+uses 16 modules.
+[Kernel axiom report through $10^9$](check-ternary-1b-sharded.log)
+· [Report through $10^8$](check-ternary-100m-sharded.log)
 
 ## Replay
 
@@ -140,11 +142,11 @@ checkout at <code>9097e2f90e66d2f6244209cb1c07f7120d17ec53</code>.
     lake env lean --root="$LEAN_PATH" -o "$LEAN_PATH/TernaryBounded.olean" "$LEAN_PATH/TernaryBounded.lean"
     lake env lean --root="$LEAN_PATH" "$LEAN_PATH/TernaryFinite10m.lean"
 
-To replay the $10^8$ kernel check after building the common modules above, run
+To replay the $10^9$ kernel check after building the common modules above, run
 
     source_dir="$LEAN_PATH"
     batch=$(mktemp -d)
-    python3 "$source_dir/prepare-kernel-shards.py" "$batch" 100000000 75 8 32
+    python3 "$source_dir/prepare-kernel-shards.py" "$batch" 1000000000 75 10 32
     export LEAN_PATH="$source_dir:$batch"
     lake env lean --root="$source_dir" -o "$source_dir/TernaryShards.olean" "$source_dir/TernaryShards.lean"
     for file in "$batch"/TernaryChunk*.lean; do
