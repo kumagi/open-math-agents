@@ -1,4 +1,4 @@
-# Odd orbits of the prime iteration
+# Orbits of the prime iteration
 
 For $n\ge2$, let $p(n)$ be the least prime factor of $n$ and set
 $f(n)=n+n/p(n)-1$. The question asks whether every starting value
@@ -26,6 +26,17 @@ therefore ends at a term coprime to thirty.
 `Runs.lean` checks these assertions against the merged sequence
 definition. The unrestricted convergence question remains open.
 
+A prime-free odd orbit cannot have an eventually periodic sequence
+of least prime factors. For a period, write $P$ for the product of
+its least prime factors and $Q$ for the product of one plus those
+factors. The differences $\Delta_j$ between consecutive block
+endpoints satisfy $P^j\Delta_j=Q^j\Delta_0$. The largest prime in
+the proposed period divides $P$ and is coprime to $Q$. Consequently
+every power of that prime would divide the positive integer
+$\Delta_0$, a contradiction. The Lean theorem
+`minFac_not_eventually_periodic_of_prime_free` covers every tail
+of an odd orbit.
+
 ## Exact finite computation
 
 Every odd start from 3 through $10^8$ reaches a prime. The total is
@@ -50,6 +61,18 @@ histogram appears in `confirmed-100m-odd.tsv`. A separate forward
 scan using trial division reproduces the length histogram through
 100,000 for both odd and unrestricted starts.
 
+### All starts through 100,000,000
+
+The full scan covers every integer from 2 through $10^8$, for a
+total of 99,999,999 starts. All reach a prime. The longest run
+still takes 305 steps from 98,112,697. The greatest terminal prime
+over all starts is 4,396,502,880,258,324,850,443,328,819, reached
+from 55,245,322. The zero-length count is 5,761,455, matching the
+independent prime count. The 462 starts requiring wider arithmetic
+were recomputed and checked against the Lucas certificates in
+`overflow-100m-all-certificates.json`. The combined table is
+`confirmed-100m-all.tsv`.
+
 ## Reproduction
 
 From the pinned Formal Conjectures checkout with the project
@@ -72,4 +95,12 @@ python3 summarize.py search-100m-odd.tsv overflow-100m.tsv overflow-100m-certifi
 python3 audit-small.py search-100k-all.tsv --all
 ./search 100000 > search-100k-odd.tsv
 python3 audit-small.py search-100k-odd.tsv
+```
+
+For the full range, include the even starts and pass the same flag to the summary.
+
+```sh
+./search 100000000 --all > search-100m-all.tsv
+python3 resolve-overflow.py search-100m-all.tsv overflow-100m-all-certificates.json > overflow-100m-all.tsv
+python3 summarize.py search-100m-all.tsv overflow-100m-all.tsv overflow-100m-all-certificates.json --all
 ```

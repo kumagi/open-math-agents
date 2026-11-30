@@ -291,6 +291,178 @@ theorem arbitrarily_late_coprime_thirty (n : ℕ) (hn : 5 < n) (ho : Odd n) (sta
   refine ⟨j+s, by omega, ?_⟩
   rwa [Function.iterate_add_apply]
 
+section Periodicity
+
+open Finset
+
+private theorem strict_step {n : ℕ} (hn : 2 ≤ n) (hnp : ¬ n.Prime) : n < f n := by
+  have hle := Nat.minFac_le (by omega : 0 < n)
+  have heq : n.minFac ≠ n := fun he => hnp (he ▸ Nat.minFac_prime (by omega))
+  have hlt : n.minFac < n := lt_of_le_of_ne hle heq
+  have hd : 1 < n/n.minFac := by
+    by_contra! h
+    have hmul := Nat.mul_le_mul_left n.minFac h
+    rw [Nat.mul_one, Nat.mul_comm, Nat.div_mul_cancel (Nat.minFac_dvd n)] at hmul
+    omega
+  unfold f
+  omega
+
+private theorem step_scale_add_one {n p : ℕ} (hn : 2 ≤ n) (hp : n.minFac = p) :
+    p*(f n+1) = (p+1)*n := by
+  have hleft : f n+1 = n+n/n.minFac := by
+    unfold f
+    have h1 : 1 ≤ n := (show 1 ≤ 2 by decide).trans hn
+    exact Nat.sub_add_cancel (h1.trans (Nat.le_add_right _ _))
+  have hprod : p*(n/p) = n := by
+    rw [Nat.mul_comm]
+    exact Nat.div_mul_cancel (hp ▸ Nat.minFac_dvd n)
+  rw [hleft, hp, Nat.mul_add, hprod, Nat.add_mul, Nat.one_mul]
+
+private theorem same_factor_step_diff (a b p : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (hpa : a.minFac = p) (hpb : b.minFac = p) :
+    p*(f b-f a) = (p+1)*(b-a) := by
+  rw [Nat.mul_sub_left_distrib]
+  calc
+    _ = p*(f b+1)-p*(f a+1) := by
+      simp only [Nat.mul_add, Nat.mul_one, Nat.add_sub_add_right]
+    _ = _ := by
+      rw [step_scale_add_one hb hpb, step_scale_add_one ha hpa, Nat.mul_sub_left_distrib]
+
+/-- The least prime factor at step i of the orbit starting at n. -/
+def orbitMinFac (n i : ℕ) : ℕ := (f^[i] n).minFac
+
+private def blockDenominator (n r : ℕ) : ℕ := ∏ i ∈ range r, orbitMinFac n i
+
+private def blockNumerator (n r : ℕ) : ℕ := ∏ i ∈ range r, (orbitMinFac n i+1)
+
+private theorem blockDenominator_succ (n r : ℕ) :
+    blockDenominator n (r+1) = blockDenominator n r * orbitMinFac n r :=
+  prod_range_succ _ _
+
+private theorem blockNumerator_succ (n r : ℕ) :
+    blockNumerator n (r+1) = blockNumerator n r * (orbitMinFac n r+1) :=
+  prod_range_succ _ _
+
+private theorem same_factors_block_diff (a b r : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b)
+    (h : ∀ i < r, orbitMinFac a i = orbitMinFac b i) :
+    blockDenominator a r*(f^[r] b-f^[r] a) = blockNumerator a r*(b-a) := by
+  induction r with
+  | zero => simp [blockDenominator,blockNumerator]
+  | succ r ih =>
+    have hpre := ih (fun i hi => h i (by omega))
+    have hs := same_factor_step_diff (f^[r] a) (f^[r] b) (orbitMinFac a r)
+      (ha.trans (le_iterate ha r)) (hb.trans (le_iterate hb r)) rfl (h r (by omega)).symm
+    rw [blockDenominator_succ, blockNumerator_succ,
+      Function.iterate_succ_apply', Function.iterate_succ_apply', mul_assoc, hs]
+    calc
+      _ = (blockDenominator a r*(f^[r] b-f^[r] a))*(orbitMinFac a r+1) := by ring
+      _ = _ := by rw [hpre]; ring
+
+private theorem minFac_odd_mod_two {m : ℕ} (hm : 2 ≤ m) (ho : Odd m) :
+    m.minFac%2 = 1 := by
+  have hp := Nat.minFac_prime (show m ≠ 1 by omega)
+  apply hp.eq_two_or_odd.resolve_left
+  intro h
+  obtain ⟨a,ha⟩ := ho
+  obtain ⟨b,hb⟩ : 2 ∣ m := h ▸ Nat.minFac_dvd m
+  omega
+
+/-- A prime-free odd orbit cannot have a periodic sequence of least prime factors. -/
+theorem minFac_not_periodic_of_prime_free (n r : ℕ) (hn : 2 ≤ n) (ho : Odd n)
+    (hr : 0 < r) (hnot : ∀ j, ¬ (f^[j] n).Prime) :
+    ¬ (∀ i, orbitMinFac n (i+r) = orbitMinFac n i) := by
+  intro period
+  let t (j : ℕ) := f^[r*j] n
+  let delta (j : ℕ) := t (j+1)-t j
+  let P := blockDenominator n r
+  let Q := blockNumerator n r
+  have periodic (i j : ℕ) : orbitMinFac n (i+r*j) = orbitMinFac n i := by
+    induction j with
+    | zero => simp
+    | succ j ih => rw [Nat.mul_succ, ← Nat.add_assoc, period, ih]
+  have same (j i : ℕ) : orbitMinFac (t j) i = orbitMinFac n i := by
+    unfold orbitMinFac
+    dsimp only [t]
+    rw [← Function.iterate_add_apply]
+    exact periodic i j
+  have hP (j : ℕ) : blockDenominator (t j) r = P := by
+    unfold blockDenominator P
+    exact prod_congr rfl (fun i _ => same j i)
+  have hQ (j : ℕ) : blockNumerator (t j) r = Q := by
+    unfold blockNumerator Q
+    exact prod_congr rfl (fun i _ => congrArg (·+1) (same j i))
+  have end_block (j : ℕ) : f^[r] (t j) = t (j+1) := by
+    dsimp only [t]
+    rw [← Function.iterate_add_apply, Nat.mul_succ, Nat.add_comm r]
+  have hdelta (j : ℕ) : P*delta (j+1) = Q*delta j := by
+    have h := same_factors_block_diff (t j) (t (j+1)) r
+      (hn.trans (le_iterate hn _)) (hn.trans (le_iterate hn _))
+      (fun i _ => (same j i).trans (same (j+1) i).symm)
+    rw [hP, hQ, end_block, end_block] at h
+    exact h
+  have hmul (j : ℕ) : P^j*delta j = Q^j*delta 0 := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [pow_succ, pow_succ, mul_assoc, hdelta]
+      calc
+        _ = Q*(P^j*delta j) := by ring
+        _ = _ := by rw [ih]; ring
+  have hpos : 0 < delta 0 := by
+    dsimp only [delta,t]
+    simp only [Nat.zero_add,Nat.mul_one,Nat.mul_zero,Function.iterate_zero_apply]
+    apply Nat.sub_pos_of_lt
+    obtain ⟨s,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr.ne'
+    rw [Function.iterate_succ_apply']
+    exact (le_iterate hn s).trans_lt (strict_step (hn.trans (le_iterate hn s)) (hnot s))
+  obtain ⟨i, hi, hmax⟩ := (range r).exists_max_image (orbitMinFac n)
+    ⟨0, mem_range.mpr hr⟩
+  let p := orbitMinFac n i
+  have hp : p.Prime := Nat.minFac_prime (by have := le_iterate hn i; omega)
+  have pd : p ∣ P := dvd_prod_of_mem _ hi
+  have hodd j : orbitMinFac n j % 2 = 1 :=
+    minFac_odd_mod_two (hn.trans (le_iterate hn j)) (odd_iterate ho j)
+  have hnd : ¬ p ∣ Q := by
+    intro hd
+    obtain ⟨j, hj, hdj⟩ := (hp.prime.dvd_finsetProd_iff _).mp hd
+    have hb : orbitMinFac n j ≤ p := hmax j hj
+    by_cases he : orbitMinFac n j = p
+    · rw [he] at hdj
+      exact hp.not_dvd_one ((Nat.dvd_add_iff_right (dvd_refl p)).mpr hdj)
+    · have hl : orbitMinFac n j + 1 < p := by
+        have ho1 := hodd j
+        have ho2 : p%2=1 := hodd i
+        omega
+      exact (Nat.not_dvd_of_pos_of_lt (by omega) hl) hdj
+  have hco : p.Coprime Q := (hp.coprime_iff_not_dvd.mpr hnd)
+  let j := delta 0
+  have hdiv : p^j ∣ Q^j * delta 0 :=
+    (pow_dvd_pow_of_dvd pd j).trans ⟨_, (hmul j).symm⟩
+  have hd : p^j ∣ delta 0 := (hco.pow _ _).dvd_of_dvd_mul_left hdiv
+  have hbig : delta 0 < p^j :=
+    j.lt_two_pow_self.trans_le (Nat.pow_le_pow_left hp.two_le j)
+  exact Nat.not_dvd_of_pos_of_lt hpos hbig hd
+
+/-- No tail of a prime-free odd orbit has a periodic least-prime-factor sequence. -/
+theorem minFac_not_eventually_periodic_of_prime_free (n start r : ℕ)
+    (hn : 2 ≤ n) (ho : Odd n) (hr : 0 < r) (hnot : ∀ j, ¬ (f^[j] n).Prime) :
+    ¬ (∀ i ≥ start, orbitMinFac n (i+r) = orbitMinFac n i) := by
+  intro h
+  let m := f^[start] n
+  have hm : 2 ≤ m := hn.trans (le_iterate hn start)
+  have hprime j : ¬ (f^[j] m).Prime := by
+    dsimp only [m]
+    rw [← Function.iterate_add_apply]
+    exact hnot _
+  apply minFac_not_periodic_of_prime_free m r hm (odd_iterate ho _) hr hprime
+  intro i
+  unfold orbitMinFac
+  dsimp only [m]
+  rw [← Function.iterate_add_apply, ← Function.iterate_add_apply, Nat.add_right_comm i r]
+  exact h (i+start) (Nat.le_add_left _ _)
+
+end Periodicity
+
 end PrimeIteration
 
 #print axioms PrimeIteration.fixed_minFac_run
@@ -301,3 +473,4 @@ end PrimeIteration
 #print axioms PrimeIteration.arbitrarily_late_coprime_six
 #print axioms PrimeIteration.gcd_step_cases
 #print axioms PrimeIteration.arbitrarily_late_coprime_thirty
+#print axioms PrimeIteration.minFac_not_eventually_periodic_of_prime_free
