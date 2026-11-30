@@ -67,7 +67,7 @@ replay checks the upper bounds independently of the search. The rows of
 count, empty-list failures, packing failures and the red sites of
 a witness when feasible.
 
-## Minimum on 190 and 191 sites
+## Minimum from 190 through 193 sites
 
 Every avoiding coloring of 190 consecutive sites has at least 15 red sites
 according to the exact exhaustive search in `sparse-cuts.cpp`.
@@ -89,7 +89,7 @@ The row in `cut-bounds.tsv` appends the number of direct cut failures
 to the fields in `bounds.tsv`. Blue propagation from saturated cuts
 is applied before any branching.
 
-On 190 and 191 sites the minimum is exactly 15. CaDiCaL 2.1.2 found
+For every length from 190 through 193, the minimum is exactly 15. CaDiCaL 2.1.2 found
 the following red sites on the 190-site board, and appending one blue
 site gives the 191-site board:
 
@@ -98,12 +98,17 @@ site gives the 191-site board:
 The independent Python check verifies both boards. Lean proves
 `GreenSparse.exists_exactly_fifteen_190` and
 `GreenSparse.exists_exactly_fifteen_191` with the standard axioms.
-The lower bound for 191 follows by taking its 190-site prefix.
+The lower bound for the larger boards follows by taking a 190-site
+prefix. A second CaDiCaL witness on 192 sites admits one additional
+blue site on the left. Lean checks that the resulting witness and its
+prefixes have exactly 15 red sites at every length from 190 to 193,
+in `GreenSparse.exists_exactly_fifteen_190_through_193`.
+The positions and independent Python check are in `witness-192-193.tsv`.
 
 ```sh
 python3 sparse-cnf.py 190 15 > cap15.cnf
 cadical --seed=190 cap15.cnf
-python3 audit.py witness witness-190-191.tsv
+python3 audit.py witness witness-190-191.tsv witness-192-193.tsv
 ```
 
 ## Lean verification
@@ -125,6 +130,7 @@ python3 check-kernel.py "$fc" . "$build"
 research="$PWD"
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Consequences114.lean")
 (cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness191.lean")
+(cd "$fc" && LEAN_PATH="$build" lake env lean "$research/Witness193.lean")
 ```
 
 The full length-133 replay splits at the 19 root choices. Independent
