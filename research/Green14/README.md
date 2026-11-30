@@ -282,3 +282,62 @@ residue_build=$(mktemp -d)
 python3 generate-residue-lean.py 348 "$traces" "$residue_build" --chunk 512 --module 24
 python3 check-kernel.py "$fc" . "$residue_build" --residues --jobs 5
 ```
+
+## Reflection-invariant boards
+
+The palindromic result of Ahmed, Kullmann and Snevily has pair
+$(338,347)$ for progression lengths 3 and 19. Equivalently, the
+largest feasible odd length is 337 and the largest feasible even
+length is 346. The four boundary calculations are independent of
+the unrestricted 349-site computation.
+[Published definitions and values](https://arxiv.org/abs/1102.5433)
+
+| Length | Reflection orbits | Clauses | Result |
+| ---: | ---: | ---: | --- |
+| 337 | 169 | 15,662 | Witness |
+| 339 | 170 | 15,849 | Refuted |
+| 346 | 173 | 16,415 | Witness |
+| 348 | 174 | 16,607 | Refuted |
+
+Index the board from zero and identify $i$ with $n-1-i$.
+A clause for a three-term progression requires a blue orbit.
+A clause for a nineteen-term progression requires a red orbit.
+The solver uses the smaller member of each orbit as its variable,
+with duplicate literals and duplicate clauses removed.
+
+[PalMirror.lean](pal/PalMirror.lean) proves the orbit formula is
+equivalent to a palindromic avoiding board. [PalWitnesses.lean](pal/PalWitnesses.lean)
+checks both actual witnesses by kernel reduction and proves that
+cutting equal lengths from both ends transfers each boundary result
+to the rest of its parity class. The odd and even refutations come
+from CaDiCaL and were verified by the independent LRAT checker.
+This establishes the previously reported pair as a separate check.
+In particular, any avoiding 348-site word must differ from its
+reflection. The unrestricted upper bound still requires its global
+refutation.
+
+The RUP subtraces used by the final contradictions have 349,654 and
+1,238,572 learned additions at lengths 339 and 348, respectively.
+The independent checker also verifies these subtraces.
+
+    cd pal
+    for n in 337 339 346 348; do
+      python3 pal-cnf.py cnf "$n" "pal-$n.cnf"
+      code=0
+      cadical --seed=19 --lrat --no-binary -t 300 "pal-$n.cnf" "pal-$n.lrat.gz" > "pal-$n.log" || code=$?
+      case "$code" in
+        10) python3 pal-cnf.py audit "$n" "pal-$n.log" | diff -u "pal-$n-witness.txt" - ;;
+        20) gzip -dc "pal-$n.lrat.gz" | lrat-check "pal-$n.cnf" /dev/stdin ;;
+        *) exit 1 ;;
+      esac
+    done
+    for n in 339 348; do
+      python3 trim-rup.py "pal-$n.lrat.gz" "pal-$n-trimmed.lrat.gz"
+      gzip -dc "pal-$n-trimmed.lrat.gz" | lrat-check "pal-$n.cnf" /dev/stdin
+    done
+    shasum -a 256 -c pal-sha256.txt
+
+Use the package's pinned Lean build, compile Sparse and Intervals
+first, then compile PalMirror and check PalWitnesses with both
+directories on LEAN_PATH.
+[Orbit axiom report](pal/check-pal-mirror.log) · [Witness axiom report](pal/check-pal-witnesses.log)
