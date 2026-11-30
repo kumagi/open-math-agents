@@ -182,6 +182,38 @@ returns 186,718 on all the blank tables.
 [Executable verifier and sharp example](NineDecision.lean) ·
 [Axiom report](check-NineDecision.log) · [Count](lean-nine-positions.tsv)
 
+## Classification by the first read of one
+
+The observer executes the actual Lean tape semantics for the
+nine positions. It stops when the machine halts or reads one
+and reports the exact step. An unresolved outcome is certified
+nonhalting by the nine-position theorem. The result depends
+only on the blank rows.
+
+| Outcome of the observer | Blank tables |
+| --- | ---: |
+| Halts before reading one | 125,705 |
+| Reads one | 78,202 |
+| Runs indefinitely using only zero reads | 186,718 |
+
+The count agrees with a separate Python simulation that stores
+absolute positions of marks. The 78,202 first reads occur at
+steps 3 through 8. The count file records the reading state in
+columns A through E followed by the row total.
+
+At a first read of one, five of the 25 instruction choices
+are terminal. Lean proves that they give a total runtime equal
+to the reported step or that step plus one. In particular, any
+halting machine that runs beyond nine steps must take one of
+the 20 running choices at its first read of one. This leaves
+610,953,125,000 complete named tables for the longer-running
+part of the write-zero branch.
+[Certified observer](FirstReadOne.lean) ·
+[Nonhalting outcome](ObserveSafe.lean) ·
+[Terminal choices](PruneMarkedOps.lean) ·
+[Lean count](lean-first-read.tsv) ·
+[Independent check](check-first-read.py)
+
 ## Replay
 
 Use Formal Conjectures at commit
@@ -194,12 +226,13 @@ Lean 4.33.1 and the package cache installed. From this directory:
     export LEAN_PATH="$work"
     for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts \
       BlankReads PeriodicReads TraceGeneration BlankHorizon BlankDecision BlankFinite \
-      TightHorizon NineDecision; do
+      TightHorizon NineDecision FirstReadOne ObserveSafe PruneMarkedOps; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --run "$work/run-directed.lean"
     lake env lean --run "$work/run-blank-horizon.lean"
     lake env lean --run "$work/run-nine-positions.lean"
+    lake env lean --run "$work/run-first-read.lean"
     lake env lean --root="$work" "$work/Chains.lean"
 
 The independent counts can be reproduced in the research directory
@@ -215,3 +248,5 @@ From the research directory, run the 25-module kernel replay of the
 directed count as follows. The final argument is the number of jobs.
 
     bash check-kernel-count.sh "$fc" directed 2
+
+Run <code>python3 check-first-read.py</code> for the independent classification.

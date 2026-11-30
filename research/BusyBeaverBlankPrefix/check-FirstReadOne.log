@@ -1,0 +1,3 @@
+'BlankPrefix.observeBlank_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.observeBlank_halts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.observeTable_completions' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,2 @@
+'BlankPrefix.unresolved_nonhalting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.unresolved_completions' depends on axioms: [propext, Classical.choice, Quot.sound]
