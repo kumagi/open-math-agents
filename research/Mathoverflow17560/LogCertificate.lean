@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 namespace TwoBases
 
-set_option maxHeartbeats 0
+set_option maxHeartbeats 700000
 
 open Finset
 
@@ -17,8 +17,10 @@ def term (u v i : ℕ) : ℕ :=
   let e := 2*i+1
   (scale*(u-v)^e)/((u+v)^e*e)
 
-/-- Twice the scaled, rounded-down, 24-term odd logarithm series. -/
-def smallScore (u v : ℕ) : ℕ := 2 * ∑ i ∈ range 24, term u v i
+/-- Twice the scaled, rounded-down odd logarithm series. -/
+def seriesScore (u v count : ℕ) : ℕ := 2 * ∑ i ∈ range count, term u v i
+
+def smallScore (u v : ℕ) : ℕ := seriesScore u v 24
 
 theorem term_bounds {u v : ℕ} (hv : 0 < v) (hvu : v ≤ u) (i : ℕ) :
     let r := ((u : ℝ)-v)/(u+v)
@@ -49,19 +51,24 @@ theorem term_bounds {u v : ℕ} (hv : 0 < v) (hvu : v ≤ u) (i : ℕ) :
     rw [Nat.mul_comm] at hh
     exact_mod_cast hh.le
 
-theorem small_bounds {u v : ℕ} (hv : 0 < v) (hvu : v ≤ u) (huv : u ≤ 2*v) :
-    (smallScore u v : ℝ) ≤ (scale : ℝ)*Real.log ((u : ℝ)/v) ∧
-    (scale : ℝ)*Real.log ((u : ℝ)/v) ≤ (smallScore u v : ℝ)+49 := by
+theorem series_bounds {u v : ℕ} (hv : 0 < v) (hvu : v ≤ u)
+    (count : ℕ) {rho : ℝ} (hrho : rho < 1)
+    (hrr : ((u : ℝ)-v)/(u+v) ≤ rho)
+    (hTail : (scale : ℝ)*(rho^(2*count+1)/(1-rho^2)) ≤ 1/2) :
+    (seriesScore u v count : ℝ) ≤ (scale : ℝ)*Real.log ((u : ℝ)/v) ∧
+    (scale : ℝ)*Real.log ((u : ℝ)/v) ≤ (seriesScore u v count : ℝ)+2*count+1 := by
   let r : ℝ := ((u : ℝ)-v)/(u+v)
-  let F : ℝ := ∑ i ∈ range 24, r^(2*i+1)/(2*i+1)
-  let lo : ℝ := ∑ i ∈ range 24, (term u v i : ℝ)
+  let F : ℝ := ∑ i ∈ range count, r^(2*i+1)/(2*i+1)
+  let lo : ℝ := ∑ i ∈ range count, (term u v i : ℝ)
   have hvr : (0 : ℝ) < v := by exact_mod_cast hv
-  have huvR : (u : ℝ) ≤ 2*v := by exact_mod_cast huv
   have hvuR : (v : ℝ) ≤ u := by exact_mod_cast hvu
   have hden : (0 : ℝ) < (u : ℝ)+v := by positivity
   have hr0 : 0 ≤ r := div_nonneg (sub_nonneg.mpr hvuR) hden.le
-  have hr3 : r ≤ 1/3 := (div_le_iff₀ hden).mpr (by linarith)
-  have hr1 : r < 1 := hr3.trans_lt (by norm_num)
+  have hr3 : r ≤ rho := hrr
+  have hr1 : r < 1 := hr3.trans_lt hrho
+  have hrho0 := hr0.trans hr3
+  have hdR : 0 < 1-rho^2 := by
+    nlinarith [mul_pos (sub_pos.mpr hrho) (show 0 < 1+rho by positivity)]
   have hrat : (1+r)/(1-r) = (u : ℝ)/v := by
     apply (div_eq_div_iff (sub_ne_zero.mpr hr1.ne') hvr.ne').mpr
     dsimp [r]
@@ -75,40 +82,52 @@ theorem small_bounds {u v : ℕ} (hv : 0 < v) (hvu : v ≤ u) (huv : u ≤ 2*v) 
     intro i _
     rw [← mul_div_assoc]
     exact (term_bounds hv hvu i).1
-  have habove : (scale : ℝ)*F ≤ lo+24 := by
+  have habove : (scale : ℝ)*F ≤ lo+(count : ℝ) := by
     calc
-      _ = ∑ i ∈ range 24, (scale : ℝ)*(r^(2*i+1)/(2*i+1)) := by dsimp only [F]; rw [mul_sum]
-      _ ≤ ∑ i ∈ range 24, ((term u v i : ℝ)+1) := by
+      _ = ∑ i ∈ range count, (scale : ℝ)*(r^(2*i+1)/(2*i+1)) := by dsimp only [F]; rw [mul_sum]
+      _ ≤ ∑ i ∈ range count, ((term u v i : ℝ)+1) := by
         apply sum_le_sum
         intro i _
         rw [← mul_div_assoc]
         exact (term_bounds hv hvu i).2
       _ = _ := by simp [lo, sum_add_distrib]
   have hp2 := pow_le_pow_left₀ hr0 hr3 2
-  have hp49 := pow_le_pow_left₀ hr0 hr3 49
+  have hp49 := pow_le_pow_left₀ hr0 hr3 (2*count+1)
   have hD : 0 < 1-r^2 := by nlinarith
-  have htail : (scale : ℝ)*(r^49/(1-r^2)) ≤ 1/2 := by
+  have htail : (scale : ℝ)*(r^(2*count+1)/(1-r^2)) ≤ 1/2 := by
     calc
-      _ ≤ (scale : ℝ)*((1/3 : ℝ)^49/(1-(1/3 : ℝ)^2)) := by
+      _ ≤ (scale : ℝ)*(rho^(2*count+1)/(1-rho^2)) := by
         apply mul_le_mul_of_nonneg_left _ hsc
         exact (div_le_div_of_nonneg_right hp49 hD.le).trans
-          (div_le_div_of_nonneg_left (by positivity) (by norm_num) (by linarith))
-      _ ≤ _ := by norm_num [scale]
-  have h1 := Real.sum_range_le_log_div hr0 hr1 24
-  have h2 := Real.log_div_le_sum_range_add hr0 hr1 24
+          (div_le_div_of_nonneg_left (by positivity) hdR (by linarith))
+      _ ≤ _ := hTail
+  have h1 := Real.sum_range_le_log_div hr0 hr1 count
+  have h2 := Real.log_div_le_sum_range_add hr0 hr1 count
   rw [hrat] at h1 h2
   change F ≤ (1/2)*Real.log ((u : ℝ)/v) at h1
-  change (1/2)*Real.log ((u : ℝ)/v) ≤ F+r^49/(1-r^2) at h2
-  have hs : (smallScore u v : ℝ) = 2*lo := by simp only [smallScore, lo, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sum]
+  change (1/2)*Real.log ((u : ℝ)/v) ≤ F+r^(2*count+1)/(1-r^2) at h2
+  have hs : (seriesScore u v count : ℝ) = 2*lo := by simp only [seriesScore, lo, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_sum]
   rw [hs]
   have hb : (scale : ℝ)*F ≤ (1/2)*((scale : ℝ)*Real.log ((u : ℝ)/v)) := by
     rw [← mul_left_comm]
     exact mul_le_mul_of_nonneg_left h1 hsc
   have ha : (1/2)*((scale : ℝ)*Real.log ((u : ℝ)/v)) ≤
-      (scale : ℝ)*F+(scale : ℝ)*(r^49/(1-r^2)) := by
+      (scale : ℝ)*F+(scale : ℝ)*(r^(2*count+1)/(1-r^2)) := by
     rw [mul_left_comm (1/2 : ℝ), ← mul_add]
     exact mul_le_mul_of_nonneg_left h2 hsc
   exact ⟨by linarith [hbelow.trans hb], by linarith [ha, habove, htail]⟩
+
+theorem small_bounds {u v : ℕ} (hv : 0 < v) (hvu : v ≤ u) (huv : u ≤ 2*v) :
+    (smallScore u v : ℝ) ≤ (scale : ℝ)*Real.log ((u : ℝ)/v) ∧
+    (scale : ℝ)*Real.log ((u : ℝ)/v) ≤ (smallScore u v : ℝ)+49 := by
+  have huvr : (u : ℝ) ≤ 2*(v : ℝ) := by exact_mod_cast huv
+  have hvr : (0 : ℝ) < v := by exact_mod_cast hv
+  have hr : ((u : ℝ)-v)/(u+v) ≤ 1/3 := (div_le_iff₀ (by positivity)).mpr (by linarith)
+  obtain ⟨hlo,hhi⟩ := series_bounds hv hvu 24 (rho := 1/3) (by norm_num) hr
+    (by norm_num [scale])
+  change (scale : ℝ)*Real.log ((u : ℝ)/v) ≤ (smallScore u v : ℝ)+2*24+1 at hhi
+  exact ⟨hlo, by linarith only [hhi]⟩
+
 
 def lower (u : ℕ) : ℕ := u.log2 * smallScore 2 1 + smallScore u (2^u.log2)
 

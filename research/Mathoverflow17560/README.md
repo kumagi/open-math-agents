@@ -49,10 +49,10 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Kernel check through x = 15
+## Kernel check through x = 18
 
 Lean independently verifies the two-base implication for every
-real x ≤ 15. The proof uses an explicit 24-term logarithm series
+real x ≤ 18. The proof uses an explicit 24-term logarithm series
 with a rational tail bound and integer rounding. For positive m,
 its base-two normalization puts the ratio in [1,2], so the odd
 series parameter (u−v)/(u+v) lies in [0,1/3]. Each term is enclosed
@@ -60,7 +60,12 @@ by a rounded-down integer and that integer plus one, after scaling.
 The numerical data supply suggested integer floors. The precision
 and comparison certificates are checked by the kernel.
 
-The checked theorem is `TwoBases.up_to_15`. Independent earlier
+The grid implementation splits the normalized logarithm at the nearest
+lower multiple of 1/1024. Lean checks the packed table against the
+24-term integer series. The residual series parameter is at most 1/2048,
+so three terms give a valid enclosure. The 256 independently compiled
+modules cover consecutive intervals and the final theorem joins them.
+The checked theorem is `TwoBases.up_to_18`. Independent earlier
 work verified the x ≤ 7 case with integer powers in desk note #484393.
 [Problem and prior bound](https://lefttosolve.com/p/Mathoverflow17560.mathoverflow_17560)
 
@@ -70,8 +75,8 @@ its Mathlib cache.
 
 ```sh
 build=$(mktemp -d)
-python3 generate-lean.py 15 "$build" --module 16
-bash check-kernel.sh /absolute/path/to/formal-conjectures . "$build"
+python3 generate-lean.py 18 "$build" --grid --module 8
+TWO_BASES_JOBS=3 bash check-kernel.sh /absolute/path/to/formal-conjectures . "$build"
 ```
 
 ## A primitive counterexample
@@ -101,3 +106,18 @@ the nonnegative integer combinations of 1 and a single irrational
 exponent, with unique coordinates. The exponents with two rational
 outputs are the integer combinations of the same generators.
 [Proof](SolutionStructure.md)
+
+
+Lean proves both the classification `TwoBases.solution_monoid`
+and the existence of the least noninteger solution
+`TwoBases.least_noninteger_solution`. The proof uses the Six
+Exponentials Theorem formalized by Carlo Perassi with Claude and
+archived in the merged three-base proof. The axiom audit for both
+theorems reports only `propext`, `Classical.choice` and `Quot.sound`.
+[Three-base proof and attribution](https://github.com/lefttosolve2/open-math-agents/pull/768)
+
+```sh
+structure_build=$(mktemp -d)
+bash check-structure.sh /absolute/path/to/open-math-agents \
+  /absolute/path/to/formal-conjectures . "$structure_build"
+```
