@@ -7,7 +7,7 @@ namespace Erdos270NearReturns
 open Finset Filter Plateau270 Erdos270Records Erdos270Offsets Erdos270Scaled
 
 noncomputable def nearWindowCost (J : ℕ) : ℝ :=
-  (2:ℝ)^J * (1+(J:ℝ)*((2*J:ℕ):ℝ)*(5*((2*J:ℕ):ℝ)+2)^(2*J))
+  (2:ℝ)^J * (1+(J:ℝ)*((2*J:ℕ):ℝ)*(5*((2*J:ℕ):ℝ)+2)^J)
 
 private theorem late_dvd {n i : ℕ} {f : ℕ → ℕ} (hi : n ≤ i+1) (hf : i+1+f (i+1) ≤ 2*n) :
     P i (f (i+1)) ∣ dd n := by
@@ -30,7 +30,7 @@ private theorem window_error (J n : ℕ) (f : ℕ → ℕ) (i : ℕ) (hi : i < J
     (hf : f (i+n+1) ≤ i+n+1) :
     ∃ z : ℤ, 0 ≤ (2:ℝ)^J*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ∧
       (2:ℝ)^J*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ≤
-        (2:ℝ)^J*((2*J:ℕ):ℝ)*(5*((2*J:ℕ):ℝ)+2)^(2*J)/(2*(n:ℝ)+1) := by
+        (2:ℝ)^J*((2*J:ℕ):ℝ)*(5*((2*J:ℕ):ℝ)+2)^J/(2*(n:ℝ)+1) := by
   by_cases hc : i+n+1+f (i+n+1) ≤ 2*n
   · have hd : P (i+n) (f (i+n+1)) ∣ dd n := late_dvd (by omega) hc
     have hP : (0:ℝ) < P (i+n) (f (i+n+1)) := by exact_mod_cast ppos _ _
@@ -42,8 +42,9 @@ private theorem window_error (J n : ℕ) (f : ℕ → ℕ) (i : ℕ) (hi : i < J
         2^J*((dd n:ℝ)/P (i+n) (f (i+n+1)))=0 := by ring
     rw [hzero]
     constructor <;> positivity
-  · obtain ⟨z,hz0,hz1⟩ := scaled_polynomial_error J (2*J) n f i
+  · obtain ⟨z,hz0,hz1⟩ := scaled_polynomial_error_by_degree J (2*J) J n f i
       (by omega) (by omega) ⟨hf,by omega⟩
+      ((positive_top_cardinality (by omega)).trans (by omega))
     exact ⟨z,hz0,hz1.trans_eq (by ring)⟩
 
 private theorem bound_constant_tail (n a : ℕ) (hn : 0 < n) (ha : n ≤ a+1) :
@@ -113,7 +114,7 @@ theorem irrational_of_near_index_windows (f : ℕ → ℕ) (hf : Monotone f)
     linear_combination hpre + (q:ℝ)*hD + (u:ℝ)*hrat
   let X := (2:ℝ)^J*(dd n:ℝ)
   have hX : 0 < X := mul_pos (by positivity) (by exact_mod_cast dd_pos n)
-  let L := (2:ℝ)^J*((2*J:ℕ):ℝ)*(5*((2*J:ℕ):ℝ)+2)^(2*J)
+  let L := (2:ℝ)^J*((2*J:ℕ):ℝ)*(5*((2*J:ℕ):ℝ)+2)^J
   have hL : 0 ≤ L := by dsimp [L]; positivity
   have hpoints (i : ℕ) (hi : i < W) := window_error J n f i hi (hK _ (by omega))
   choose z hz using hpoints

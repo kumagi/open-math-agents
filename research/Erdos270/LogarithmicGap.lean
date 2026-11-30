@@ -7,12 +7,12 @@ namespace Erdos270Logarithmic
 open Filter Finset
 open scoped Topology
 
-private noncomputable def cost (C : ℕ) : ℝ :=
+noncomputable def cost (C : ℕ) : ℝ :=
   (2:ℝ)^C*((C:ℝ)^2*(5*(C:ℝ)+2)^C+3)
 
 private theorem cost_pos (C : ℕ) : 0 < cost C := by unfold cost; positivity
 
-private theorem log_cost (C : ℕ) :
+theorem log_cost (C : ℕ) :
     Real.log (cost C) ≤
       (C:ℝ)*Real.log ((C:ℝ)+2)+(C:ℝ)*(Real.log 2+Real.log 5+2)+Real.log 3 := by
   by_cases hC : C=0

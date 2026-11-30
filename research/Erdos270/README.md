@@ -70,11 +70,12 @@ Run this from the research directory.
     cd "$fc"
     lake build FormalConjectures.ErdosProblems.«270»
     export LEAN_PATH="$work"
-    for module in Linear270 PlateauBase Recurrent PositiveDivision OffsetRatios ScaledTerms BoundedGap; do
+    for module in Linear270 PlateauBase Recurrent PositiveDivision OffsetRatios \
+      ScaledTerms BoundedGap NearReturns LogarithmicGap; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --root="$work" "$work/Deficits.lean"
-    lake env lean --root="$work" "$work/LogarithmicGap.lean"
+    lake env lean --root="$work" "$work/NearReturnLog.lean"
 
 ## Slowly growing variable deficits
 
@@ -125,10 +126,10 @@ slope and intercept combinations in this extension.
 ## Arbitrarily late near-index returns
 
 Lean proves irrationality for monotone orders whose deficit is
-bounded at arbitrarily late indices. The written proof also permits
+bounded at arbitrarily late indices. It also permits
 a deficit satisfying $c\log(c+2)\le\alpha\log n$ at arbitrarily
-late indices for any fixed $\alpha<1/2$. The proof truncates
+late indices for any fixed $\alpha<1$. The proof truncates
 just before a near-index return and uses a constant-order
 bound on the entire remaining infinite tail.
-[Lean theorem](NearReturns.lean) · [Axiom report](check-NearReturns.log) ·
-[Written proof](RecurringDeficits.md)
+[Bounded returns](NearReturns.lean) · [Logarithmic returns](NearReturnLog.lean) ·
+[Axiom report](check-NearReturnLog.log) · [Written proof](RecurringDeficits.md)

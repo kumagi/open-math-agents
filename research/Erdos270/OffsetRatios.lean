@@ -19,7 +19,7 @@ def offsetValue (n : ℕ) (d : ℤ) : ℝ := 2*(n:ℝ)+(d:ℝ)
 def ratio (n j c : ℕ) : ℝ :=
   (∏ d ∈ topOffsets j c, offsetValue n d) / ∏ d ∈ bottomOffsets j, offsetValue n d
 
-private lemma offset_card_top (j c : ℕ) : (topOffsets j c).card = c := by
+theorem top_cardinality (j c : ℕ) : (topOffsets j c).card = c := by
   rw [topOffsets,Int.card_Icc,startOffset]
   have he : 2*(j:ℤ)+1-(2*(j:ℤ)-(c:ℤ)+1) = (c:ℤ) := by ring
   rw [he,Int.toNat_natCast]
@@ -73,10 +73,34 @@ private lemma cancel_shared (n j c : ℕ) :
   change (∏ d ∈ A, F d)/(∏ d ∈ B, F d) = _
   rw [← eA,← eB,mul_div_mul_right _ _ hp.ne']
 
+/-- If the numerator starts above zero, at most j offsets remain after cancellation. -/
+theorem positive_top_cardinality {j c : ℕ} (hc : c ≤ 2*j) :
+    (topOffsets j c \ bottomOffsets j).card ≤ j := by
+  let evens := (range j).image (fun r : ℕ => 2*(r:ℤ)+2)
+  have heven : (topOffsets j c \ bottomOffsets j) ⊆ evens := by
+    intro d hd
+    obtain ⟨ht,hb⟩ := mem_sdiff.mp hd
+    have ⟨hlo,hhi⟩ := mem_Icc.mp ht
+    unfold startOffset at hlo
+    have hc' : (c:ℤ) ≤ 2*(j:ℤ) := by exact_mod_cast hc
+    by_cases hp : d%2=0
+    · let r := (d/2-1).toNat
+      have hr : (r:ℤ)=d/2-1 := Int.toNat_of_nonneg (by omega)
+      have hlt : r < j := by exact_mod_cast (show (r:ℤ) < j by omega)
+      exact mem_image.mpr ⟨r,mem_range.mpr hlt,by omega⟩
+    · exfalso
+      apply hb
+      let r := (d/2).toNat
+      have hr : (r:ℤ)=d/2 := Int.toNat_of_nonneg (by omega)
+      have hlt : r < j := by exact_mod_cast (show (r:ℤ) < j by omega)
+      exact mem_image.mpr ⟨r,mem_range.mpr hlt,by omega⟩
+  exact (card_le_card heven).trans ((card_image_le).trans_eq (card_range j))
+
 /-- The scaled ratio differs from an integer by a bounded nonnegative amount. -/
-theorem bounded_error {n j c bound : ℕ} (hj : j ≤ bound) (hc : c ≤ bound) :
+theorem bounded_error_by_degree {n j c bound degree : ℕ} (hj : j ≤ bound) (hc : c ≤ bound)
+    (hdegree : (topOffsets j c \ bottomOffsets j).card ≤ degree) :
     ∃ z : ℤ, 0 ≤ ratio n j c-z ∧
-      ratio n j c-z ≤ (bound:ℝ)*(5*(bound:ℝ)+2)^bound/(2*(n:ℝ)+1) := by
+      ratio n j c-z ≤ (bound:ℝ)*(5*(bound:ℝ)+2)^degree/(2*(n:ℝ)+1) := by
   let A := topOffsets j c
   let B := bottomOffsets j
   let a := startOffset j c
@@ -84,7 +108,7 @@ theorem bounded_error {n j c bound : ℕ} (hj : j ≤ bound) (hc : c ≤ bound) 
   let p : ℤ[X] := ∏ d ∈ A\B, (X+C (d-a))
   let roots := (B\A).toList.map (fun d => a-d)
   let base : ℤ := 4*(bound:ℤ)+2
-  let budget : ℤ := (5*(bound:ℤ)+2)^bound
+  let budget : ℤ := (5*(bound:ℤ)+2)^degree
   have hab (d : ℤ) (hd : d∈A) : a ≤ d ∧ d ≤ 2*(j:ℤ) := mem_Icc.mp hd
   have hp : NonnegativeCoefficients p :=
     coeff_product_nonneg (fun d hd => (hab d (mem_sdiff.mp hd).1).1)
@@ -96,8 +120,7 @@ theorem bounded_error {n j c bound : ℕ} (hj : j ≤ bound) (hc : c ≤ bound) 
     change eval x (X+C (d-a)) = _
     simp
   have hb : p.eval base ≤ budget := by
-    have hcard : (A\B).card ≤ bound :=
-      (card_le_card sdiff_subset).trans ((offset_card_top j c).le.trans hc)
+    have hcard : (A\B).card ≤ degree := hdegree
     rw [peval]
     calc
       (∏ d ∈ A\B, (base+(d-a))) ≤ ∏ _d ∈ A\B, (5*(bound:ℤ)+2) := by
@@ -157,8 +180,17 @@ theorem bounded_error {n j c bound : ℕ} (hj : j ≤ bound) (hc : c ≤ bound) 
   have hm := mul_le_mul_of_nonneg_right hlen' hbudget
   simpa only [budget,Int.cast_pow,Int.cast_add,Int.cast_mul,Int.cast_ofNat,Int.cast_natCast] using hm
 
+/-- The scaled ratio has a nonnegative error after removing an integral part. -/
+theorem bounded_error {n j c bound : ℕ} (hj : j ≤ bound) (hc : c ≤ bound) :
+    ∃ z : ℤ, 0 ≤ ratio n j c-z ∧
+      ratio n j c-z ≤ (bound:ℝ)*(5*(bound:ℝ)+2)^bound/(2*(n:ℝ)+1) :=
+  bounded_error_by_degree hj hc
+    ((card_le_card sdiff_subset).trans ((top_cardinality j c).le.trans hc))
+
 end
 
 end Erdos270Offsets
 
 #print axioms Erdos270Offsets.bounded_error
+
+#print axioms Erdos270Offsets.positive_top_cardinality

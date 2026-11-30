@@ -10,8 +10,7 @@ $C$. More generally, it is enough that
 $$
 (n-f(n))\log(n-f(n)+2)\le\alpha\log n
 $$
-at infinitely many indices, for a fixed $0<\alpha<1/2$. There is
-no lower growth assumption on $f$ between these indices.
+at infinitely many indices, for a fixed $0<\alpha<1$. Between these indices the theorem uses monotonicity and the eventual upper bound.
 [Problem statement](https://www.erdosproblems.com/270)
 
 ## Cut the sum before a near-index visit
@@ -40,16 +39,19 @@ take $J=C+1$ and $B=2J$ at every selected index.
 For $k=m+j$ with $1\le j<J$, if $k+f(k)\le2m$ then the
 denominator of $t_k$ divides $d_m$ directly. Its factors are all
 in the interval from $m+1$ to $2m$. In the remaining case
-$0\le k-f(k)<2j\le B$. The one-sided polynomial division
-estimate for [the local terms](BoundedDeficits.md) supplies an
-integer $Z_j$ with
+$0\le k-f(k)<2j\le B$. The numerator offsets form a consecutive interval of positive
+integers ending at $2j$. All its odd offsets cancel against the
+denominator offsets $1,3,\ldots,2j-1$, leaving at most $j\le J$
+even factors. In the polynomial division estimate, the numerator
+polynomial thus has degree at most $J$. Its value at $4B+2$ is
+at most $(5B+2)^J$. The estimate supplies an integer $Z_j$ with
 $$
 0\le 2^j d_m t_{m+j}-Z_j
-  \le \frac{B(5B+2)^B}{2m+1}.
+  \le \frac{B(5B+2)^J}{2m+1}.
 $$
 After multiplying by $2^{J-j}$, every intervening term has integer
 part plus a nonnegative error. Their total error is at most
-$2^J J B(5B+2)^B/(2m+1)$.
+$2^J J B(5B+2)^J/(2m+1)$.
 
 ## Bound the whole remaining tail by a constant-order tail
 
@@ -67,13 +69,15 @@ $$
 Subtract the integer parts of the intervening terms from
 $2^J U_m$. The result is a positive integer bounded above by
 $$
-\frac{2^J(1+J B(5B+2)^B)}{m}.
+\frac{2^J(1+J B(5B+2)^J)}{m}.
 $$
 For fixed $J$ this tends to zero. For variable $J=c+1$, the
-logarithm of the numerator is $2c\log(c+2)+O(c+\log(c+2)+1)$.
+logarithm of the numerator is $c\log(c+2)+O(c+\log(c+2)+1)$.
 The frequent logarithmic bound forces $c=o(\log n)$ along
 the selected indices. To see this, for large $c$ use the
 arbitrarily large factor $\log(c+2)$ in the hypothesis, and
 for bounded $c$ use $\log n\to\infty$. In particular $m/n\to1$.
-The displayed upper bound tends to zero since $2\alpha<1$.
+The displayed upper bound tends to zero since $\alpha<1$.
 This is impossible for a positive integer.
+
+[Local polynomial division estimate](BoundedDeficits.md)

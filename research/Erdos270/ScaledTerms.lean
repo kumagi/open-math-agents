@@ -104,15 +104,16 @@ theorem ratio_eq_scaled {f : ℕ → ℕ} {n j c : ℕ} (hj : 0 < j) (hc : c ≤
   linear_combination h1+h2
 
 /-- Clear a power of two and bound the remaining rational error on the positive side. -/
-theorem scaled_polynomial_error (C B n : ℕ) (f : ℕ → ℕ) (i : ℕ)
+theorem scaled_polynomial_error_by_degree (C B degree n : ℕ) (f : ℕ → ℕ) (i : ℕ)
     (hi : i < C) (hiB : i < B)
-    (hf : f (i+n+1) ≤ i+n+1 ∧ i+n+1 ≤ f (i+n+1)+B) :
+    (hf : f (i+n+1) ≤ i+n+1 ∧ i+n+1 ≤ f (i+n+1)+B)
+    (hdegree : (topOffsets (i+1) (i+n+1-f (i+n+1)) \ bottomOffsets (i+1)).card ≤ degree) :
     ∃ z : ℤ, 0 ≤ (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ∧
       (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ≤
-        (2:ℝ)^C * ((B:ℝ)*(5*(B:ℝ)+2)^B/(2*(n:ℝ)+1)) := by
+        (2:ℝ)^C * ((B:ℝ)*(5*(B:ℝ)+2)^degree/(2*(n:ℝ)+1)) := by
   let c := i+n+1-f (i+n+1)
-  obtain ⟨z,hz0,hz1⟩ := bounded_error (n := n) (j := i+1) (c := c) (bound := B)
-    (by omega) (by dsimp [c]; omega)
+  obtain ⟨z,hz0,hz1⟩ := bounded_error_by_degree (n := n) (j := i+1) (c := c) (bound := B)
+    (by omega) (by dsimp [c]; omega) hdegree
   have hs : n+(i+1)=i+n+1 := by omega
   have hr := ratio_eq_scaled (f := f) (n := n) (j := i+1) (c := c)
     (by omega) (by dsimp [c]; omega) (by rw [hs]; dsimp [c]; omega)
@@ -134,6 +135,16 @@ theorem scaled_polynomial_error (C B n : ℕ) (f : ℕ → ℕ) (i : ℕ)
     apply (mul_le_mul_of_nonneg_left hz1 (by positivity)).trans
     apply mul_le_mul_of_nonneg_right _ (by positivity)
     exact pow_le_pow_right₀ (by norm_num) (Nat.sub_le _ _)
+
+/-- Use the deficit as a bound on the number of unmatched numerator offsets. -/
+theorem scaled_polynomial_error (C B n : ℕ) (f : ℕ → ℕ) (i : ℕ)
+    (hi : i < C) (hiB : i < B)
+    (hf : f (i+n+1) ≤ i+n+1 ∧ i+n+1 ≤ f (i+n+1)+B) :
+    ∃ z : ℤ, 0 ≤ (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ∧
+      (2:ℝ)^C*(dd n:ℝ)*term (i+n) (f (i+n+1))-z ≤
+        (2:ℝ)^C * ((B:ℝ)*(5*(B:ℝ)+2)^B/(2*(n:ℝ)+1)) :=
+  scaled_polynomial_error_by_degree C B B n f i hi hiB hf
+    ((card_le_card sdiff_subset).trans ((top_cardinality _ _).le.trans (by omega)))
 
 end Erdos270Scaled
 

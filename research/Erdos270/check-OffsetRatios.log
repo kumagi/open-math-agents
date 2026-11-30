@@ -1,0 +1,2 @@
+'Erdos270Offsets.bounded_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Offsets.positive_top_cardinality' depends on axioms: [propext, Classical.choice, Quot.sound]
