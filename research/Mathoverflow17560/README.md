@@ -1,22 +1,22 @@
-# The two-base exponent question through x = 39
+# The two-base exponent question through x = 40
 
-If the real number x is at most 39 and both 2^x and 3^x are integers,
+If the real number x is at most 40 and both 2^x and 3^x are integers,
 then x is a nonnegative integer. The full numerical certificate
-excludes 549,755,813,848 non-powers of two among the candidate values
-of 2^x. The 40 powers of two give the integer exponents directly.
+excludes 1,099,511,627,735 non-powers of two among the candidate values
+of 2^x. The 41 powers of two give the integer exponents directly.
 The universal problem remains open.
 
 Lean's <code>TwoBasesClose.closest_cases_excluded</code> independently
-excludes the closest reported candidate from every one of the 1,412
-numerical shards through $x=39$. The proof validates a sixteen-entry
+excludes the closest reported candidate from every one of the 1,540
+numerical shards through $x=40$. The proof validates a sixteen-entry
 table of 128-bit integer logarithm brackets and a thirteen-term
-residual expansion. It checks the rows in thirty separate theorem
+residual expansion. It checks the rows in thirty-three separate theorem
 modules. The full Lean interval theorem still covers $x\le23$.
 
 To replay the closest-case proof, use the Formal Conjectures checkout
 and tools described below.
 
-    python3 prepare-fast-close-cases.py scan39-combined.tsv fast-close
+    python3 prepare-fast-close-cases.py scan40-combined.tsv fast-close
     bash check-fast-close-cases.sh /absolute/path/to/formal-conjectures fast-close
 [Original MathOverflow question](https://mathoverflow.net/questions/17560/)
 · [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
@@ -70,7 +70,7 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Interpolation certificates from x = 31 to x = 39
+## Interpolation certificates from x = 31 to x = 40
 
 For $f(m)=m^t$ with $t=\log(3)/\log(2)$, use directed MPFR bounds
 on $f(A),\ldots,f(A+4)$ at the start $A$ of each block. Their
@@ -98,11 +98,13 @@ rechecked with direct MPFR arithmetic.
 | x = 36 to 37 | 68,719,476,735 | 2,157 |
 | x = 37 to 38 | 137,438,953,471 | 4,387 |
 | x = 38 to 39 | 274,877,906,943 | 139,893 |
+| x = 39 to 40 | 549,755,813,887 | 2,235,631 |
 
-The additional 1,024 shards are contiguous. Every shard has an
+The additional 1,152 shards are contiguous. Every shard has an
 independent integer-log check of its tightest reported point.
 The tightest overall certified margin is
-`0x1.9040cbfffffffp-43` at m = 102,083,400,587.
+`0x1.34e3fffffffffp-48` at m = 1,095,009,440,117,
+with lower integer endpoint 12,078,857,112,338,432,850.
 A separate standard MPFR run checks every x = 31 to 32 candidate
 and gives the same exclusion count, in *scan32-direct.tsv*.
 The *compare* option also checks 799,995 non-power candidates
@@ -114,24 +116,32 @@ A separate comparison checks 749,997 non-powers against direct
 224-bit MPFR near the endpoints for 38, 39 and 40.
 The report is *compare-extended.tsv*.
 
+The x = 40 pass uses 63 fractional bits and 8,192 positions per
+interpolation block. It resolves 2,235,631 overlaps using direct
+intervals, including 3,371 precision increases. The 499,999 independent
+direct MPFR comparisons in *compare-long.tsv* agree. The combined
+integer-log audit checks 2,553 pairs.
+
 ```sh
 c++ -O3 -std=c++17 scan-interpolated.cpp -lmpfr -lgmp -o scan-interpolated
 c++ -O3 -std=c++17 -DTWO_BASES_WIDE scan-interpolated.cpp -lmpfr -lgmp -o scan-wide
 c++ -O3 -std=c++17 -DTWO_BASES_EXTENDED scan-interpolated.cpp -lmpfr -lgmp -o scan-extended
-for e in 32 33 34 35 36 37 38 39; do
+c++ -O3 -std=c++17 -DTWO_BASES_LONG scan-interpolated-x40.cpp -lmpfr -lgmp -o scan-long
+for e in 32 33 34 35 36 37 38 39 40; do
   mkdir -p "work-$e"
   base=$((1 << (e-1)))
   stride=$((base/128))
   scanner=./scan-wide
   if [ "$e" -eq 33 ]; then scanner=./scan-interpolated; fi
   if [ "$e" -eq 39 ]; then scanner=./scan-extended; fi
+  if [ "$e" -eq 40 ]; then scanner=./scan-long; fi
   for i in $(seq 0 127); do
     "$scanner" "$((base+i*stride+1))" "$((base+(i+1)*stride))" > "work-$e/scan-$i.tsv"
   done
   python3 collect-interpolation.py "work-$e" "$e" "check-$e.tsv"
   diff -u "interpolation$e.tsv" "check-$e.tsv"
 done
-cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv interpolation37.tsv interpolation38.tsv interpolation39.tsv > combined.tsv
+cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv interpolation35.tsv interpolation36.tsv interpolation37.tsv interpolation38.tsv interpolation39.tsv interpolation40.tsv > combined.tsv
 python3 audit.py combined.tsv
 ```
 
