@@ -1,0 +1,3 @@
+'LuckyBounded.inverse_lucky' depends on axioms: [propext, Quot.sound]
+'LuckyBounded.checkStride_sound' depends on axioms: [propext, Quot.sound]
+'LuckyBounded.bounded_h2' depends on axioms: [propext, Quot.sound]
