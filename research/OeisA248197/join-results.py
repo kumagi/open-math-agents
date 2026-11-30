@@ -25,17 +25,21 @@ def main():
     parser.add_argument("initial", type=Path)
     parser.add_argument("tail", type=Path)
     parser.add_argument("limit", type=int)
+    parser.add_argument("--from", type=int, default=1, dest="start")
+    parser.add_argument("--expect-unresolved", type=int, action="append", default=[])
     args = parser.parse_args()
     prefix, pending = read_report(args.initial)
     tail, remaining = read_report(args.tail)
-    expected = set(range(1, args.limit+1))
-    if remaining or set(tail) != pending or set(prefix) & pending:
-        raise ValueError("the tail does not complete the missing cases")
+    expected = set(range(args.start, args.limit+1))
+    if (remaining != set(args.expect_unresolved) or set(tail) | remaining != pending
+            or set(tail) & remaining or set(prefix) & pending):
+        raise ValueError("the tail does not account for all missing cases")
     results = prefix | tail
-    if set(results) != expected:
+    if set(results) != expected - remaining or not remaining <= expected:
         raise ValueError("reports do not cover the requested domain")
-    for n in range(1, args.limit+1):
-        print(n, *results[n], sep="\t")
+    for n in range(args.start, args.limit+1):
+        if n not in remaining:
+            print(n, *results[n], sep="\t")
 
 
 if __name__ == "__main__":

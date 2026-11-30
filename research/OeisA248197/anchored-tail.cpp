@@ -26,6 +26,7 @@ u64 prime_anchor(u64 rank) {
     return value;
 }
 
+#ifndef A248197_ANCHORED_LIBRARY_ONLY
 int main(int argc, char** argv) {
     if (argc != 5) {
         return 2;
@@ -106,3 +107,4 @@ int main(int argc, char** argv) {
     }
     std::cout << "complete\t" << start << '\t' << last << '\t' << rank << '\t' << value << '\n';
 }
+#endif

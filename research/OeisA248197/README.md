@@ -1,6 +1,59 @@
-# Least witnesses for A248197 through n = 3,000,000
+# Least witnesses for A248197 through n = 4,000,000, with one unresolved index
 
 Write $P_k$ for the $k$-th prime with $P_1=2$, and $Q_k=P_{P_k}$.
+A witness at $n$ is a positive $m$ for which $m+n$ divides $Q_m+Q_n$.
+
+Exact least witnesses are known for 3,999,999 of the first 4,000,000
+indices. The unresolved index $n=3{,}977{,}668$ has no witness
+$m\le11{,}000{,}000{,}000$. Every resolved $n>2$ in the range satisfies
+$m<n(n-1)$. The largest resolved witness in the fourth million is
+$m=2{,}962{,}606{,}289$ at $n=3{,}132{,}554$, with quotient 652.
+The overall largest resolved witness remains the third-million
+value listed below.
+
+The fourth-million archive has 999,999 rows and skips the unresolved
+index. Of the 28,465 inputs without a witness in the first 20 million
+values of $m$, the anchored sieve finds 28,464 exact least witnesses.
+An independent quotient-summation audit checks both double-prime ranks
+and primality of both endpoints for each of those 28,464 witnesses.
+
+## Replay the fourth million terms
+
+    ./scan search double-primes.bin 4000000 4 --from 3000001 > initial-fourth.tsv
+    awk '$1=="unresolved"{print $2}' initial-fourth.tsv > pending-fourth.txt
+    ./anchored-tail double-primes.bin pending-fourth.txt 20000001 7000000000 > tail-fourth.tsv
+    diff -u tail-fourth-million.tsv tail-fourth.tsv
+    awk '$1=="witness"' tail-fourth.tsv > fourth-resolved.tsv
+    ./audit-ranks double-primes.bin fourth-resolved.tsv | sort -n > ranks-fourth.tsv
+    diff -u tail-ranks-fourth-million.tsv ranks-fourth.tsv
+    python3 audit-extension.py fourth-resolved.tsv ranks-fourth.tsv
+    python3 join-results.py initial-fourth.tsv tail-fourth.tsv 4000000 --from 3000001 --expect-unresolved 3977668 > witnesses-fourth.tsv
+    gzip -cd witnesses3000001-4000000-partial.tsv.gz | diff -u - witnesses-fourth.tsv
+
+For the last index, the single-index sieve advances between exact
+double-prime ranks, testing every block that can contain an integer
+quotient. Let $Q_\ell,Q_r$ be its endpoint values. For $m\in(\ell,r]$
+the possible quotient lies between
+$(Q_\ell+1+Q_n)/(r+n)$ and $(Q_r+Q_n)/(\ell+1+n)$.
+The sieve skips the block only when this interval contains no integer.
+Otherwise it enumerates every value in that block in increasing order.
+Adaptive block size uses the remainder at the left endpoint to choose
+the next length. Every skip uses the exact right endpoint and both
+integer quotient bounds.
+
+    c++ -O3 -std=c++17 -pthread single-tail.cpp -lprimesieve -o single-tail
+    ./single-tail double-primes.bin 3977668 7000000001 8000000000 1000000 > replay-7-8b.tsv
+    ./single-tail double-primes.bin 3977668 8000000001 9000000000 1000000 > replay-8-9b.tsv
+    ./single-tail double-primes.bin 3977668 9000000001 10000000000 0 > replay-9-10b.tsv
+    ./single-tail double-primes.bin 3977668 10000000001 11000000000 0 > replay-10-11b.tsv
+    for range in 7-8 8-9 9-10 10-11; do
+      diff -u "single-$range"b.tsv "replay-$range"b.tsv
+    done
+    python3 verify-single-tail.py double-primes.bin 3977668 tail-fourth.tsv replay-7-8b.tsv replay-8-9b.tsv replay-9-10b.tsv replay-10-11b.tsv
+    c++ -O3 -std=c++17 -pthread audit-endpoints.cpp -o audit-endpoints
+    ./audit-endpoints < fourth-endpoints.tsv | diff -u fourth-endpoints.tsv -
+
+## Through three million
 
 Every $1\le n\le3{,}000{,}000$ has an exact least witness and every
 $n>2$ in that range satisfies $m<n(n-1)$. The three archive ranges
