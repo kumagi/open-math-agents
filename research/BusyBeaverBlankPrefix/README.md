@@ -32,6 +32,34 @@ lower-bound witness and the two first-action cases.
 [Lean branch theorem](Five.lean) · [Axiom report](check-five.log) ·
 [Accepted five-state reduction](https://github.com/lefttosolve2/open-math-agents/blob/b00c5476badfd901046b26728efb3844c1e7feb9/reductions/BusyBeaver.BB_5.R1.lean)
 
+## Exact counts of the blank rows
+
+Fixing <code>0RB</code> leaves four instructions for reading a zero.
+Each has 25 choices in the Lean model. Immediate halt accounts for
+one choice, and each pair of a symbol and direction leads to one
+of five running states or to the halting state. The code in
+[FiveCounts.lean](FiveCounts.lean) proves that its 25 instruction
+codes are bijective and that the completions describe all machines
+with the fixed first instruction.
+
+| Silent steps before exit | First mark and continue | Halt instruction |
+| ---: | ---: | ---: |
+| 1 | 156,250 | 78,125 |
+| 2 | 37,500 | 18,750 |
+| 3 | 6,000 | 3,000 |
+| 4 | 480 | 240 |
+
+The remaining 90,280 of the 390,625 blank tables repeat a blank
+configuration. For each of them all five read-one instructions
+are free, giving 881,640,625,000 distinct nonhalting machine tables.
+Lean checks the weighted counts, the weights of the individual
+instruction classes, and the transfer of each cyclic result to
+all completions. The Python script enumerates the original codes
+directly as a separate calculation.
+[Lean count and transfer](FiveCounts.lean) ·
+[Independent enumeration](check-five-counts.py) ·
+[Counts](five-counts.tsv)
+
 ## Replay
 
 Use Formal Conjectures at commit
@@ -42,7 +70,10 @@ Lean 4.33.1 and the package cache installed. From this directory:
     cd "$fc"
     lake build FormalConjectures.Wikipedia.BusyBeaver
     export LEAN_PATH="$work"
-    for module in BlankPrefix Remaining; do
+    for module in BlankPrefix Remaining Five; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
-    lake env lean --root="$work" "$work/Five.lean"
+    lake env lean --root="$work" "$work/FiveCounts.lean"
+
+The independent counts can be reproduced in the research directory
+with <code>python3 check-five-counts.py</code>.
