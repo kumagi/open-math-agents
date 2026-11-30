@@ -1,6 +1,40 @@
-# Least witnesses for A248197 through n = 1,000,000
+# Least witnesses for A248197 through n = 2,000,000
 
 Write $P_k$ for the $k$-th prime with $P_1=2$, and $Q_k=P_{P_k}$.
+
+The least witness is now known for every $1\le n\le2{,}000{,}000$.
+Every $n>2$ in the range has $m<n(n-1)$. The two archives
+`witnesses1000000.tsv.gz` and `witnesses1000001-2000000.tsv.gz`
+cover that range in order. The largest witness is
+$m=2{,}744{,}942{,}464$ at $n=1{,}498{,}999$. The exact
+double primes are $Q_m=1{,}779{,}243{,}873{,}073$ and
+$Q_n=450{,}194{,}951$, with quotient 648. For $n>100$ the
+largest relative witness remains $n=2479$.
+
+## Replay the second million terms
+
+The 20-million table leaves 6,838 inputs in the new interval.
+The exact anchored scan finds all their least witnesses in
+increasing order. The independent prime-counting audit checks
+primality and both ranks of both endpoints for all 6,838.
+The unbounded problem is open.
+
+```sh
+./scan search double-primes.bin 2000000 4 --from 1000001 > initial-second.tsv
+awk '$1=="unresolved" {print $2}' initial-second.tsv > pending-second.txt
+./anchored-tail double-primes.bin pending-second.txt 20000001 3000000000 > tail-second.tsv
+diff -u tail-next-million.tsv tail-second.tsv
+./audit-ranks double-primes.bin tail-second.tsv > rank-second.tsv
+diff -u tail-ranks-next-million.tsv rank-second.tsv
+python3 audit-extension.py tail-second.tsv rank-second.tsv
+gzip -cd witnesses1000000.tsv.gz | awk '{print "witness\t"$0}' > initial-both.tsv
+cat initial-second.tsv >> initial-both.tsv
+python3 join-results.py initial-both.tsv tail-second.tsv 2000000 > witnesses-both.tsv
+tail -n +1000001 witnesses-both.tsv | gzip -n -c > second.tsv.gz
+gzip -cd witnesses1000001-2000000.tsv.gz | diff -u - <(gzip -cd second.tsv.gz)
+```
+
+## First million terms
 
 For every $1\le n\le1{,}000{,}000$, the search now gives the least
 positive $m$ such that $m+n$ divides $Q_m+Q_n$. Every $n>2$ in the

@@ -149,21 +149,23 @@ int main(int argc, char** argv) {
         write_table(argv[3], size);
         return 0;
     }
-    if (argc < 5 || argc > 6 || std::string(argv[1]) != "search") {
-        std::cerr << "usage: scan table SIZE FILE or scan search FILE N THREADS [--direct]\n";
+    if (argc < 5 || argc > 7 || std::string(argv[1]) != "search") {
+        std::cerr << "usage: scan table SIZE FILE or scan search FILE N THREADS [--direct | --from START]\n";
         return 2;
     }
     const auto table = read_table(argv[2]);
     const u64 n = std::stoull(argv[3]);
     const unsigned jobs = std::stoul(argv[4]);
     const bool direct = argc == 6 && std::string(argv[5]) == "--direct";
-    if (!n || n >= table.size() || n > 10000000 || !jobs || jobs > 32 ||
-        (argc == 6 && !direct)) {
+    const bool from = argc == 7 && std::string(argv[5]) == "--from";
+    const u64 first = from ? std::stoull(argv[6]) : 1;
+    if (!first || first > n || !n || n >= table.size() || n > 10000000 ||
+        !jobs || jobs > 32 || (argc == 6 && !direct) || (argc == 7 && !from)) {
         return 2;
     }
 
     std::vector<u64> witness(n + 1);
-    std::atomic<u64> next_n{1};
+    std::atomic<u64> next_n{first};
     std::vector<std::thread> threads;
     for (unsigned job = 0; job < jobs; ++job) {
         threads.emplace_back([&] {
@@ -182,7 +184,7 @@ int main(int argc, char** argv) {
         thread.join();
     }
     u64 unresolved = 0, failures = 0, maximum = 0;
-    for (u64 i = 1; i <= n; ++i) {
+    for (u64 i = first; i <= n; ++i) {
         const u64 m = witness[i];
         if (!m) {
             if (i > 2 && i * (i - 1) <= table.size()) {
