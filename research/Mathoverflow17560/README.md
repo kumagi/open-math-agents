@@ -53,10 +53,10 @@ higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
 
-## Kernel check through x = 20
+## Kernel check through x = 21
 
 Lean independently verifies the two-base implication for every
-real x ≤ 20. The proof uses an explicit 24-term logarithm series
+real x ≤ 21. The proof uses an explicit 24-term logarithm series
 with a rational tail bound and integer rounding. For positive m,
 its base-two normalization puts the ratio in [1,2], so the odd
 series parameter (u−v)/(u+v) lies in [0,1/3]. Each term is enclosed
@@ -67,9 +67,12 @@ and comparison certificates are checked by the kernel.
 The grid implementation splits the normalized logarithm at the nearest
 lower multiple of 1/1024. Lean checks the packed table against the
 24-term integer series. The residual series parameter is at most 1/2048,
-so three terms give a valid enclosure. The 512 independently compiled
-modules cover consecutive intervals and the final theorem joins them.
-The checked theorem is `TwoBases.up_to_20`. Independent earlier
+so three terms give a valid enclosure. The 1,024 independently compiled modules cover consecutive intervals.
+Three modules include candidates that require tighter logarithm bounds.
+Those modules use an 80-bit integer scale and a 29-term series. The same
+soundness statement covers both row verifiers, and the final theorem
+joins their intervals.
+The checked theorem is `TwoBases.up_to_21`. Independent earlier
 work verified the x ≤ 7 case with integer powers in desk note #484393.
 [Problem and prior bound](https://lefttosolve.com/p/Mathoverflow17560.mathoverflow_17560)
 
@@ -79,7 +82,8 @@ its Mathlib cache.
 
 ```sh
 build=$(mktemp -d)
-python3 generate-lean.py 20 "$build" --grid --module 16
+python3 generate-lean.py 21 "$build" --grid --module 16
+python3 prepare-mixed.py . "$build" 21 868 892 993
 TWO_BASES_JOBS=4 bash check-kernel.sh /absolute/path/to/formal-conjectures . "$build"
 ```
 
