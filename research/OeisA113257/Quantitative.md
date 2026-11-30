@@ -118,3 +118,18 @@ For every $\varepsilon>0$, take $t=1/(6+\varepsilon/2)$.
 The error $3N^{6t}$ is $o(N/\log N)$ because $6t<1$.
 The Lean theorem `primeCount_eventually_le_six_add` proves that
 $P(N)\le (6+\varepsilon)N/\log N$ for all sufficiently large $N$.
+
+## Squared second moment
+
+Using $[d,e]\le de$ in each summand gives the tighter error bound
+$\bigl(\sum_{d\in\mathcal D}d^2\bigr)^2$ in
+`primeCount_le_selbergLevel_moment`.
+For integers $z\ge2$, $\sum_{d\le z}d^2\le(2/3)z^3$.
+With $z=\lfloor N^{1/7}\rfloor$ and $\log N>9$, the two errors
+are at most $(3/2)N^{1/7}$ and $(4/9)N^{6/7}$.
+The inequality $\log x\le x^s/(s e)$ for $x>1$ and $s>0$ follows
+from $\log(s\log x)\le s\log x-1$. It bounds the two errors by
+$(21/32)N/\log N$ and $(7/6)N/\log N$ respectively, using $e\ge8/3$.
+The main term is at most $7N/\log N$. For $\log N\le9$, use
+$P(N)\le N$. This proves $P(N)\le9N/\log N$ for every $N\ge2$ in
+`primeCount_le_nine_log`.

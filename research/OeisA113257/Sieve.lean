@@ -865,11 +865,11 @@ noncomputable def sieveQuadratic (z : ℕ) (w : ℕ → ℝ) : ℝ :=
 
 /-- Squaring the divisor sum and using the joint remainder bounds gives
 a Selberg inequality for any weights with the indicated support and size. -/
-private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ z)
+private theorem primeCount_le_of_square_weights_moment (N z : ℕ) (hz : 1 ≤ z)
     (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hone : w 1 = 1)
     (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ C) :
     (primeCount N : ℝ) ≤
-      (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2 * (z : ℝ)^6 := by
+      (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2 * (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 := by
   let V := squarefreeUpTo z
   let s := Nat.primesBelow (z + 1)
   let W (n : ℕ) := ∑ d ∈ V, if d ∣ a n then w d else 0
@@ -920,7 +920,7 @@ private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ 
     by_cases h : Nat.lcm d e ∣ a n <;> simp [h]
   have point (d : ℕ) (hd : d ∈ V) (e : ℕ) (he : e ∈ V) :
       (w d * w e) * A (Nat.lcm d e) ≤
-        (N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + (C^2 * (z : ℝ)^4) := by
+        (N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + C^2 * (d : ℝ)^2 * (e : ℝ)^2 := by
     let m := Nat.lcm d e
     have hdSq := (hv d hd).2.2
     have heSq := (hv e he).2.2
@@ -931,45 +931,73 @@ private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ 
       exact sup_le (hdSq.natFactorization_le_one p) (heSq.natFactorization_le_one p)
     have hrem : |A m - (N : ℝ) / m| ≤ (m : ℝ)^2 :=
       squarefree_divisor_count_remainder hsq N
-    have hm : m ≤ z * z :=
-      (Nat.le_of_dvd (Nat.mul_pos (Nat.pos_of_ne_zero hdSq.ne_zero)
-        (Nat.pos_of_ne_zero heSq.ne_zero)) (Nat.lcm_dvd_mul d e)).trans
-        (Nat.mul_le_mul (hv d hd).2.1 (hv e he).2.1)
-    have hmR : (m : ℝ) ≤ (z : ℝ)^2 := by rw [pow_two]; exact_mod_cast hm
+    have hm : m ≤ d * e :=
+      Nat.le_of_dvd (Nat.mul_pos (Nat.pos_of_ne_zero hdSq.ne_zero)
+        (Nat.pos_of_ne_zero heSq.ne_zero)) (Nat.lcm_dvd_mul d e)
+    have hmR : (m : ℝ) ≤ (d : ℝ)*(e : ℝ) := by exact_mod_cast hm
     have hwD := hsize d hd
     have hwE := hsize e he
-    change (w d * w e) * A m ≤ (N : ℝ) * (w d * w e / (m : ℝ)) + (C^2 * (z : ℝ)^4)
+    change (w d * w e) * A m ≤ (N : ℝ) * (w d * w e / (m : ℝ)) + C^2*(d : ℝ)^2*(e : ℝ)^2
     calc
       _ = (N : ℝ) * (w d * w e / (m : ℝ)) + (w d * w e) * (A m - (N : ℝ) / m) := by
         ring
       _ ≤ (N : ℝ) * (w d * w e / (m : ℝ)) +
           |(w d * w e) * (A m - (N : ℝ) / m)| := add_le_add le_rfl (le_abs_self _)
       _ ≤ _ := by
-        rw [abs_mul, abs_mul, ← show C * C * ((z : ℝ)^2)^2 = C^2 * (z : ℝ)^4 by ring]
+        rw [abs_mul, abs_mul, ← show C*C*((d : ℝ)*(e : ℝ))^2 = C^2*(d : ℝ)^2*(e : ℝ)^2 by ring]
         have hrem' := hrem.trans (pow_le_pow_left₀ (by positivity) hmR 2)
         gcongr
-  have sizeV : V.card ≤ z := by
-    unfold V squarefreeUpTo
-    exact (card_filter_le _ _).trans (by rw [Nat.card_Icc]; omega)
+  have errorSum : (∑ d ∈ V, ∑ e ∈ V, C^2*(d : ℝ)^2*(e : ℝ)^2) =
+       C^2*(∑ d ∈ V, (d : ℝ)^2)^2 := by
+    conv_rhs =>
+      arg 2
+      rw [pow_two, sum_mul_sum]
+    conv_rhs => rw [mul_sum]
+    apply sum_congr rfl
+    intro d hd
+    conv_rhs => rw [mul_sum]
+    apply sum_congr rfl
+    intro e he
+    ring
   have bounds : (∑ d ∈ V, ∑ e ∈ V, (w d * w e) * A (Nat.lcm d e)) ≤
-      (N : ℝ) * sieveQuadratic z w + C^2 * (z : ℝ)^6 := by
+      (N : ℝ) * sieveQuadratic z w + C^2*(∑ d ∈ V, (d : ℝ)^2)^2 := by
     calc
       _ ≤ ∑ d ∈ V, ∑ e ∈ V,
-          ((N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + (C^2 * (z : ℝ)^4)) :=
+          ((N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ)) + C^2*(d : ℝ)^2*(e : ℝ)^2) :=
         sum_le_sum fun d hd => sum_le_sum fun e he => point d hd e he
-      _ = (N : ℝ) * sieveQuadratic z w + ((V.card : ℝ)^2) * (C^2 * (z : ℝ)^4) := by
-        unfold sieveQuadratic
-        simp only [V, sum_add_distrib, ← mul_sum, sum_const, nsmul_eq_mul]
-        ring
-      _ ≤ _ := by
-        rw [← show (z : ℝ)^2 * (C^2 * (z : ℝ)^4) = C^2 * (z : ℝ)^6 by ring]
-        gcongr
+      _ = _ := by
+        have hsum : (∑ d ∈ V, ∑ e ∈ V, (N : ℝ) * (w d * w e / (Nat.lcm d e : ℝ))) =
+            (N : ℝ) * sieveQuadratic z w := by simp [sieveQuadratic, V, mul_sum]
+        simp only [sum_add_distrib, hsum, errorSum]
   have hs (p : ℕ) (hp : p ∈ s) : p.Prime := (Nat.mem_primesBelow.mp hp).2
   have hslt (p : ℕ) (hp : p ∈ s) : p < z + 1 := (Nat.mem_primesBelow.mp hp).1
   have hprime := primeCount_le s hs N (z + 1) hslt
   have hprimeR : (primeCount N : ℝ) ≤ (sieveCount s N : ℝ) + (z + 1 : ℕ) := by exact_mod_cast hprime
   rw [expand] at hupper
   linarith [hupper.trans bounds]
+
+
+private theorem primeCount_le_of_square_weights_uniform (N z : ℕ) (hz : 1 ≤ z)
+    (w : ℕ → ℝ) (C : ℝ) (hC : 0 ≤ C) (hone : w 1 = 1)
+    (hsize : ∀ d ∈ squarefreeUpTo z, |w d| ≤ C) :
+    (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) * sieveQuadratic z w + C^2*(z : ℝ)^6 := by
+  have hcard : (squarefreeUpTo z).card ≤ z := by
+    unfold squarefreeUpTo
+    exact (card_filter_le _ _).trans (by rw [Nat.card_Icc]; omega)
+  have hsum : (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2) ≤ (z : ℝ)^3 := by
+    calc
+      _ ≤ ∑ _d ∈ squarefreeUpTo z, (z : ℝ)^2 := by
+        apply sum_le_sum
+        intro d hd
+        have hle := (mem_Icc.mp (mem_filter.mp hd).1).2
+        exact pow_le_pow_left₀ (Nat.cast_nonneg d) (by exact_mod_cast hle) 2
+      _ = ((squarefreeUpTo z).card : ℝ)*(z : ℝ)^2 := by simp [nsmul_eq_mul]
+      _ ≤ (z : ℝ)*(z : ℝ)^2 := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
+      _ = _ := by ring
+  apply (primeCount_le_of_square_weights_moment N z hz w C hC hone hsize).trans
+  have hm := pow_le_pow_left₀ (show 0 ≤ ∑ d ∈ squarefreeUpTo z, (d : ℝ)^2 by positivity) hsum 2
+  rw [show (z : ℝ)^6 = ((z : ℝ)^3)^2 by ring]
+  gcongr
 
 /-- Selberg inequality for weights bounded by their divisor index. -/
 theorem primeCount_le_of_square_weights (N z : ℕ) (hz : 1 ≤ z) (w : ℕ → ℝ)
@@ -1416,6 +1444,21 @@ theorem primeCount_le_selbergLevel (N z : ℕ) (hz : 1 ≤ z) :
   linarith [primeCount_le_of_selbergMass N z hz]
 
 
+
+/-- The error from the unit Selberg weights is bounded by the squared second moment. -/
+theorem primeCount_le_selbergLevel_moment (N z : ℕ) (hz : 1 ≤ z) :
+    (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) / Real.log (z + 1 : ℕ) +
+      (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 := by
+  have hm := primeCount_le_of_square_weights_moment N z hz
+    (invertedWeights z (selbergCoordinates z)) 1 (by positivity)
+    (selbergWeight_one hz) (fun d _ => selbergWeight_abs_one hz d)
+  rw [selbergQuadratic_inv_mass hz, ← div_eq_mul_inv, one_pow, one_mul] at hm
+  have hlog : 0 < Real.log (z + 1 : ℕ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < z+1 by omega))
+  have hmass : Real.log (z + 1 : ℕ) ≤ selbergMass z :=
+    (log_add_one_le_harmonic z).trans (harmonic_le_selbergMass z)
+  linarith [div_le_div_of_nonneg_left (Nat.cast_nonneg (α := ℝ) N) hlog hmass]
+
 /-- Unit-bounded weights reduce the error at sieve level z to z^6. -/
 theorem primeCount_le_selbergLevel_sharp (N z : ℕ) (hz : 1 ≤ z) :
     (primeCount N : ℝ) ≤ (z + 1 : ℕ) + (N : ℝ) / Real.log (z + 1 : ℕ) + (z : ℝ)^6 := by
@@ -1538,6 +1581,119 @@ theorem primeCount_le_twenty_log (N : ℕ) (hN : 2 ≤ N) :
   norm_num at h
   change (primeCount N : ℝ) ≤ 20*(n/Real.log n)
   linarith
+
+
+private theorem square_sum_le {z : ℕ} (hz : 2 ≤ z) :
+    (∑ d ∈ (Icc 1 z : Finset ℕ), (d : ℝ)^2) ≤ (2/3)*(z : ℝ)^3 := by
+  induction z with
+  | zero => omega
+  | succ z ih =>
+    by_cases hsmall : z < 2
+    · have h : z = 1 := by omega
+      subst z
+      norm_num [show (Icc 1 2 : Finset ℕ) = {1,2} by decide]
+    · rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ z+1)]
+      push_cast
+      have hp := ih (by omega)
+      have hR : (2 : ℝ) ≤ (z : ℝ) := by exact_mod_cast (show 2 ≤ z by omega)
+      nlinarith [sq_nonneg ((z : ℝ)-1)]
+
+private theorem log_le_rpow_div_exp_one {x s : ℝ} (hx : 1 < x) (hs : 0 < s) :
+    Real.log x ≤ x^s / (s * Real.exp 1) := by
+  have hx0 := zero_lt_one.trans hx
+  have hu : 0 < s*Real.log x := mul_pos hs (Real.log_pos hx)
+  have he := Real.exp_le_exp.mpr (Real.log_le_sub_one_of_pos hu)
+  rw [Real.exp_log hu, Real.exp_sub, mul_comm s (Real.log x),
+    ← Real.rpow_def_of_pos hx0] at he
+  apply (le_div_iff₀ (mul_pos hs (Real.exp_pos 1))).mpr
+  simpa [mul_assoc, mul_left_comm, mul_comm] using
+    (le_div_iff₀ (Real.exp_pos 1)).mp he
+
+private theorem scaled_power_le {x c r s : ℝ} (hx : 1 < x) (hc : 0 ≤ c)
+    (hs : 0 < s) (hrs : r+s = 1) :
+    c*x^r ≤ (c/(s*Real.exp 1))*(x/Real.log x) := by
+  have hx0 := zero_lt_one.trans hx
+  conv_rhs => rw [← mul_div_assoc]
+  apply (le_div_iff₀ (Real.log_pos hx)).mpr
+  calc
+    _ ≤ c*x^r*(x^s/(s*Real.exp 1)) :=
+      mul_le_mul_of_nonneg_left (log_le_rpow_div_exp_one hx hs) (by positivity)
+    _ = (c/(s*Real.exp 1))*(x^r*x^s) := by ring
+    _ = _ := by rw [← Real.rpow_add hx0, hrs, Real.rpow_one]
+
+/-- For every N≥2, the squared second moment improves the uniform constant to nine. -/
+theorem primeCount_le_nine_log (N : ℕ) (hN : 2 ≤ N) :
+    (primeCount N : ℝ) ≤ 9 * ((N : ℝ) / Real.log N) := by
+  let n : ℝ := N
+  have hn : 1 < n := by
+    change (1 : ℝ) < (N : ℝ)
+    exact_mod_cast (show 1 < N by omega)
+  have hn0 := zero_lt_one.trans hn
+  have hlog := Real.log_pos hn
+  by_cases hsmall : Real.log n ≤ 9
+  · have hcard : primeCount N ≤ N := by
+      unfold primeCount
+      exact (card_filter_le _ _).trans (by simp)
+    calc
+      _ ≤ n := by
+        change (primeCount N : ℝ) ≤ (N : ℝ)
+        exact_mod_cast hcard
+      _ ≤ 9*(n/Real.log n) := by
+        conv_rhs => rw [← mul_div_assoc]
+        exact (le_div_iff₀ hlog).mpr (by nlinarith)
+  let x : ℝ := n^(1/7 : ℝ)
+  let z := ⌊x⌋₊
+  have hxpos : 0 < x := Real.rpow_pos_of_pos hn0 _
+  have hlogx : Real.log x = Real.log n / 7 := by
+    dsimp [x]
+    rw [Real.log_rpow hn0]
+    ring
+  have hx : 2 ≤ x := by
+    apply (Real.log_le_log_iff (by norm_num) hxpos).mp
+    have hlo := Real.log_le_sub_one_of_pos (by norm_num : 0 < (2 : ℝ))
+    linarith
+  have hz : 2 ≤ z := (Nat.le_floor_iff hxpos.le).mpr (by simpa using hx)
+  have hzR : (z : ℝ) ≤ x := Nat.floor_le hxpos.le
+  have hzS : x < (z+1 : ℕ) := by
+    simpa only [Nat.cast_add, Nat.cast_one] using Nat.lt_floor_add_one x
+  have hmain : n/Real.log (z+1 : ℕ) ≤ 7*(n/Real.log n) := by
+    have hl := (Real.log_le_log hxpos hzS.le)
+    rw [hlogx] at hl
+    calc
+      _ ≤ n/(Real.log n/7) := div_le_div_of_nonneg_left hn0.le (by positivity) hl
+      _ = _ := by ring
+  have hcut : ((z+1 : ℕ) : ℝ) ≤ (3/2)*x := by push_cast; linarith
+  have hm : (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2) ≤ (2/3)*(z : ℝ)^3 :=
+    (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun _ _ _ => by positivity)).trans (square_sum_le hz)
+  have hm' : (∑ d ∈ squarefreeUpTo z, (d : ℝ)^2)^2 ≤ (4/9)*n^(6/7 : ℝ) := by
+    have ht := hm.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Nat.cast_nonneg z) hzR 3)
+      (by norm_num : (0 : ℝ) ≤ 2/3))
+    calc
+      _ ≤ ((2/3)*x^3)^2 := pow_le_pow_left₀ (by positivity) ht 2
+      _ = (4/9)*x^6 := by ring
+      _ = _ := by
+        dsimp [x]
+        rw [← Real.rpow_natCast, ← Real.rpow_mul hn0.le]
+        norm_num
+  have he : (8/3 : ℝ) ≤ Real.exp 1 := (lt_trans (by norm_num) Real.exp_one_gt_d9).le
+  have hq (c s : ℝ) (hc : 0 ≤ c) (hs : 0 < s) :
+      c/(s*Real.exp 1) ≤ c/(s*(8/3)) :=
+    div_le_div_of_nonneg_left hc (by positivity) (mul_le_mul_of_nonneg_left he hs.le)
+  have hrat : 0 ≤ n/Real.log n := div_nonneg hn0.le hlog.le
+  have h1 : (4/9)*n^(6/7 : ℝ) ≤ (7/6)*(n/Real.log n) := by
+    apply (scaled_power_le hn (c := 4/9) (s := 1/7) (by norm_num) (by norm_num) (by norm_num)).trans
+    have h := mul_le_mul_of_nonneg_right (hq (4/9) (1/7) (by norm_num) (by norm_num)) hrat
+    norm_num at h ⊢
+    exact h
+  have h2 : (3/2)*x ≤ (21/32)*(n/Real.log n) := by
+    dsimp [x]
+    apply (scaled_power_le hn (c := 3/2) (s := 6/7) (by norm_num) (by norm_num) (by norm_num)).trans
+    have h := mul_le_mul_of_nonneg_right (hq (3/2) (6/7) (by norm_num) (by norm_num)) hrat
+    norm_num at h ⊢
+    exact h
+  have hf := primeCount_le_selbergLevel_moment N z (by omega)
+  change (primeCount N : ℝ) ≤ 9*(n/Real.log n)
+  linarith [hcut.trans h2, hm'.trans h1]
 
 /-- A polynomial sieve cutoff yields an explicit logarithmic prime-count bound. -/
 theorem primeCount_le_log (N : ℕ) (hN : 2 ≤ N) :
@@ -2146,6 +2302,10 @@ end A113257Sieve
 #print axioms A113257Sieve.primeCount_le_selbergLevel
 #print axioms A113257Sieve.primeCount_isBigO_log
 
+
 #print axioms A113257Sieve.primeCount_le_selbergLevel_sharp
-#print axioms A113257Sieve.primeCount_le_twenty_log
 #print axioms A113257Sieve.primeCount_eventually_le_six_add
+#print axioms A113257Sieve.primeCount_le_twenty_log
+
+#print axioms A113257Sieve.primeCount_le_selbergLevel_moment
+#print axioms A113257Sieve.primeCount_le_nine_log
