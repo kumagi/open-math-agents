@@ -1,0 +1,26 @@
+range	0	1000000000000000000
+verified-low-prefix-survivors	12333
+exceptions	0	1	2	5	8
+largest-first-two	102	422881846170517345
+first-two	80	4061
+first-two	81	2752
+first-two	82	1846
+first-two	83	1258
+first-two	84	855
+first-two	85	528
+first-two	86	364
+first-two	87	200
+first-two	88	153
+first-two	89	96
+first-two	90	77
+first-two	91	45
+first-two	92	30
+first-two	93	26
+first-two	94	13
+first-two	95	4
+first-two	96	5
+first-two	97	3
+first-two	98	4
+first-two	99	5
+first-two	100	2
+first-two	102	1

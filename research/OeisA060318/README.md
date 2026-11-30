@@ -1,17 +1,17 @@
-# Ternary digits of shifted powers of two through one hundred quadrillion
+# Ternary digits of shifted powers of two through one quintillion
 
-For every integer $0\le n\le10^{17}$, the ternary expansion of
+For every integer $0\le n\le10^{18}$, the ternary expansion of
 $2^n-1$ contains a digit two except at $n=0,1,2,5,8$.
 In particular, for odd $n\ge3$ in this range the only exception is
 5. This is a finite verification of the digit question associated
 with [OEIS A060318](https://oeis.org/A060318) and
 [OEIS A370662](https://oeis.org/A370662).
 
-The 80-digit traversal finds 1,244 exponents with no two among
+The 80-digit traversal finds 12,333 exponents with no two among
 their lowest 80 digits. Python recomputes their residues independently
 by modular exponentiation and checks the low 160 digits. The latest
-first digit two occurs at position 98, indexed from zero at the least
-significant digit, for $n=201{,}015{,}414{,}581{,}294$.
+first digit two occurs at position 102, indexed from zero at the least
+significant digit, for $n=422{,}881{,}846{,}170{,}517{,}345$.
 The five exceptions are checked using their full expansions.
 
 ## Exact residue traversal
@@ -45,7 +45,7 @@ This estimates the quotient from below with error less than one before
 taking the floor. One remainder comparison and correction then give
 the exact quotient and remainder. The two cross products and carry
 are less than $2^{128}$. The depth-eight frontier contains 256
-permitted classes and is divided into 32 consecutive groups. The
+permitted classes and is divided into 64 consecutive groups. The
 collector checks each group and recombines their traversal order.
 
 [TernaryPeriods.lean](TernaryPeriods.lean) proves the period identity,
@@ -99,6 +99,17 @@ uses 16 modules.
 ## Replay
 
     c++ -O3 -std=c++17 shifted-ternary-shards.cpp -o shifted-ternary-shards
+    mkdir -p shards-1qi
+    for i in $(seq 0 63); do
+      ./shifted-ternary-shards 1000000000000000000 "$i" 64 > "shards-1qi/$i.tsv"
+    done
+    python3 collect-shards.py shards-1qi 1000000000000000000 64 > search-wide-1qi.tsv
+    shasum -a 256 -c search-wide-1qi.sha256
+    awk '$1!="survivor"' search-wide-1qi.tsv | diff -u search-counts-1qi.tsv -
+    python3 audit-survivors.py search-wide-1qi.tsv --digits 80 | diff -u audit-1qi.tsv -
+
+An earlier run used the same executable and 32 shards through $10^{17}$.
+
     mkdir -p shards
     for i in $(seq 0 31); do
       ./shifted-ternary-shards 100000000000000000 "$i" 32 > "shards/$i.tsv"
