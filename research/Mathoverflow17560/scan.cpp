@@ -33,10 +33,14 @@ public:
                     static_cast<mpfr_ptr>(nullptr));
     }
 
-    bool exclude(unsigned long m, unsigned long& interval, double& margin) {
+    void bounds(unsigned long m, mpfr_ptr lower, mpfr_ptr upper) {
         mpfr_set_ui(base, m, MPFR_RNDN);
-        mpfr_pow(lo, base, exponent_low, MPFR_RNDD);
-        mpfr_pow(hi, base, exponent_high, MPFR_RNDU);
+        mpfr_pow(lower, base, exponent_low, MPFR_RNDD);
+        mpfr_pow(upper, base, exponent_high, MPFR_RNDU);
+    }
+
+    bool exclude(unsigned long m, unsigned long& interval, double& margin) {
+        bounds(m, lo, hi);
         if (!mpfr_fits_ulong_p(lo, MPFR_RNDD)) {
             throw std::overflow_error("the lower bound must fit unsigned long");
         }
@@ -52,6 +56,7 @@ public:
     }
 };
 
+#ifndef TWO_BASES_ENCLOSURE_ONLY
 int main(int argc, char** argv) {
     if (argc != 3) {
         return 2;
@@ -95,3 +100,4 @@ int main(int argc, char** argv) {
                   << std::hexfloat << closest_margin << '\n';
     }
 }
+#endif

@@ -1,14 +1,14 @@
-# The two-base exponent question through x = 31
+# The two-base exponent question through x = 34
 
-If the real number x is at most 31 and both 2^x and 3^x are integers,
-then x is a nonnegative integer. The complete directed-rounding scan
-checked all 2,147,483,616 non-powers of two among the possible values of
-2^x. The remaining 32 values are powers of two, which give integer x
-by strict monotonicity. The exact universal problem remains open.
+If the real number x is at most 34 and both 2^x and 3^x are integers,
+then x is a nonnegative integer. The full numerical certificate
+excludes 17,179,869,149 non-powers of two among the candidate values
+of 2^x. The 35 powers of two give the integer exponents directly.
+The universal problem remains open.
 [Original MathOverflow question](https://mathoverflow.net/questions/17560/)
 · [Waldschmidt's discussion of the Four Exponentials Conjecture](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/FourExponentialsSchanuel.pdf)
 
-## Directed intervals
+## Direct MPFR intervals through x = 31
 
 Put m = 2^x. Positivity and the bound on x give 1 ≤ m ≤ 2^31.
 For m greater than one, m^t is increasing in t. Compute directed
@@ -56,6 +56,59 @@ the inclusive bounds, the number of powers of two, exclusions,
 higher-precision retries and unresolved values. A `closest` row
 records the value of m with the smallest certified margin, the lower
 integer endpoint, and that margin.
+
+## Interpolation certificates from x = 31 to x = 34
+
+For $f(m)=m^t$ with $t=\log(3)/\log(2)$, use directed MPFR bounds
+on $f(A),\ldots,f(A+4)$ at the start $A$ of each block. Their
+fourth-degree Newton interpolation polynomial is updated by adding
+successive forward differences. Rounding the initial differences
+to outward signed 128-bit fixed-point bounds gives an exact
+enclosure for the polynomial at each of the integer arguments.
+The implementation checks its integer arithmetic for overflow.
+
+Since $1<t<2$, the absolute fifth derivative divided by $5!$
+is at most $A^{-3}$ throughout the block. The Newton remainder is
+therefore at most $L^5/A^3$ for block length $L$. The wide build
+uses $A\ge2^{\lfloor\log_2 A\rfloor}$ to round this bound upward.
+A candidate passes only if the resulting interval lies strictly
+between consecutive integers. The few overlapping intervals are
+rechecked with direct MPFR arithmetic.
+
+| New range | Non-powers excluded | Direct fallbacks after interpolation |
+| ---: | ---: | ---: |
+| x = 31 to 32 | 2,147,483,647 | 70 |
+| x = 32 to 33 | 4,294,967,295 | 0 |
+| x = 33 to 34 | 8,589,934,591 | 261 |
+
+The additional 384 shards are contiguous. Every shard has an
+independent integer-log check of its tightest reported point.
+The tightest overall certified margin is
+`0x1.17ed8d0ffffffp-38` at m = 13,080,129,140.
+A separate standard MPFR run checks every x = 31 to 32 candidate
+and gives the same exclusion count, in *scan32-direct.tsv*.
+The *compare* option also checks 799,995 non-power candidates
+against direct 224-bit MPFR near several range endpoints. The
+reports are in *compare-direct.tsv* and *compare-wide.tsv*.
+
+```sh
+c++ -O3 -std=c++17 scan-interpolated.cpp -lmpfr -lgmp -o scan-interpolated
+c++ -O3 -std=c++17 -DTWO_BASES_WIDE scan-interpolated.cpp -lmpfr -lgmp -o scan-wide
+for e in 32 33 34; do
+  mkdir -p "work-$e"
+  base=$((1 << (e-1)))
+  stride=$((base/128))
+  scanner=./scan-wide
+  if [ "$e" -eq 33 ]; then scanner=./scan-interpolated; fi
+  for i in $(seq 0 127); do
+    "$scanner" "$((base+i*stride+1))" "$((base+(i+1)*stride))" > "work-$e/scan-$i.tsv"
+  done
+  python3 collect-interpolation.py "work-$e" "$e" "check-$e.tsv"
+  diff -u "interpolation$e.tsv" "check-$e.tsv"
+done
+cat scan31.tsv interpolation32.tsv interpolation33.tsv interpolation34.tsv > combined.tsv
+python3 audit.py combined.tsv
+```
 
 ## Kernel check through x = 22
 
