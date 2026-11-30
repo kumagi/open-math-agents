@@ -1,0 +1,2 @@
+'Erdos654IntegerParabola.least_nonzero_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos654IntegerParabola.full_pinned_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
