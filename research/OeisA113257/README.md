@@ -37,6 +37,14 @@ The two larger divisors are 85,036,321 at index 653 and 111,509,771 at
 index 694. Python modular exponentiation independently checks all 195
 certificate rows against the defining sum.
 
+[FiniteNextExtension.lean](FiniteNextExtension.lean) proves compositeness
+at 293 of the 300 indices from 701 through 1000, using proper divisors
+that are also independently checked by Python modular exponentiation.
+The seven remaining indices are 793, 857, 893, 901, 905, 965 and 969.
+The scan to 11,813,441 found 292 divisors. A separate pass to 300,000,000
+found divisor 78,614,117 at index 833. The positive results are in
+[finite-next-extension.tsv](finite-next-extension.tsv).
+
 The segmented search processed all 438,800,186 primes in
 $(3\cdot10^8,10^{10}]$. A separate pass for index 493 processed all
 36,790,882,086 primes in $(10^{10},9.9\cdot10^{11}]$ and found no divisor.
