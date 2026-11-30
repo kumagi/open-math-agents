@@ -1,0 +1,2 @@
+'Erdos270Logarithmic.irrational_of_logarithmic_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Logarithmic.irrational_of_log_div_loglog' depends on axioms: [propext, Classical.choice, Quot.sound]

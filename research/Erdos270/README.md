@@ -70,11 +70,11 @@ Run this from the research directory.
     cd "$fc"
     lake build FormalConjectures.ErdosProblems.«270»
     export LEAN_PATH="$work"
-    for module in Linear270 PlateauBase Recurrent PositiveDivision OffsetRatios ScaledTerms; do
+    for module in Linear270 PlateauBase Recurrent PositiveDivision OffsetRatios ScaledTerms BoundedGap; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --root="$work" "$work/Deficits.lean"
-    lake env lean --root="$work" "$work/BoundedGap.lean"
+    lake env lean --root="$work" "$work/LogarithmicGap.lean"
 
 ## Slowly growing variable deficits
 
@@ -94,11 +94,22 @@ eventual inequalities $f(n)\le n\le f(n)+C$ for every fixed natural
 number $C$. The proof uses the integer polynomial approximation to
 the scaled factorial ratios and a geometric bound on the tail.
 The coefficient sign argument and the offset cancellation are proved
-in Lean as well. The preceding growth condition with variable $C$
-is covered by the written proof.
-[Lean axiom report](check-bounded-gap.log) ·
+in Lean as well.
+[Lean axiom report](check-bounded-windows.log) ·
 [Polynomial division](PositiveDivision.lean) ·
 [Offset approximation](OffsetRatios.lean)
+
+[LogarithmicGap.lean](LogarithmicGap.lean) proves the logarithmic
+criterion for slope one. In particular, for $0<\alpha<1$ the
+eventual bounds
+$$
+0\le n-f(n)\le \alpha\frac{\log n}{\log\log n}
+$$
+imply irrationality. The proof takes the maximum deficit on
+$(n,2n]$ and verifies the window inequality in BoundedGap.lean.
+The window theorem also applies when such a bound holds along
+arbitrarily late windows, provided $n/2\le f(n)\le n$ eventually.
+[Logarithmic axiom report](check-logarithmic-gap.log)
 
 ## Other positive integer slopes
 
