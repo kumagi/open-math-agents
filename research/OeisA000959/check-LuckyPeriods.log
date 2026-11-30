@@ -3,3 +3,7 @@
 'LuckyBounded.stage_antiperiod' depends on axioms: [propext, Quot.sound]
 'LuckyBounded.stage_mismatch' depends on axioms: [propext, Classical.choice, Quot.sound]
 'LuckyBounded.mismatches_per_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LuckyBounded.reduced_translate' depends on axioms: [propext, Quot.sound]
+'LuckyBounded.reduced_antiperiod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LuckyBounded.three_stage_translation' depends on axioms: [propext, Quot.sound]
+'LuckyBounded.dyadic_stage_mismatches' depends on axioms: [propext, Classical.choice, Quot.sound]

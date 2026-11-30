@@ -47,7 +47,7 @@ public:
 
     void append_rest(std::vector<uint32_t>& output, uint32_t requested) const {
         for (auto rank = static_cast<uint32_t>(output.size())+1; rank <= requested; ++rank) {
-            output.push_back(2*select(rank)-1);
+            output.push_back(2*(select(rank)-1)+1);
         }
     }
 
@@ -70,7 +70,7 @@ std::vector<uint32_t> lucky_prefix(uint32_t odd_count, uint32_t requested) {
         if (lucky.size() >= live) {
             throw std::runtime_error("the odd prefix is too short");
         }
-        const uint32_t pivot = 2*tree.select(static_cast<uint32_t>(lucky.size())+1)-1;
+        const uint32_t pivot = 2*(tree.select(static_cast<uint32_t>(lucky.size())+1)-1)+1;
         lucky.push_back(pivot);
         if (pivot > live) {
             if (requested > live) {
@@ -95,18 +95,8 @@ uint32_t inverse_rank(const std::vector<uint32_t>& values, uint32_t index) {
     return 2*index+1;
 }
 
-#ifndef LUCKY_SIEVE_LIBRARY_ONLY
-int main(int argc, char** argv) {
-    if (argc != 3) {
-        return 2;
-    }
-    const unsigned long odd_count = std::stoul(argv[1]), max_power = std::stoul(argv[2]);
-    if (max_power < 1 || max_power > 24 || odd_count < 4*(1UL<<max_power)+1 ||
-        odd_count > (1UL<<30)) {
-        return 2;
-    }
-    const uint32_t last = 4U*(1U<<max_power);
-    auto values = lucky_prefix(static_cast<uint32_t>(odd_count), last+1);
+int check_dyadic(const std::vector<uint32_t>& values, unsigned max_power) {
+    const auto last = static_cast<uint32_t>(values.size()-1);
     const std::array<uint32_t,9> expected{1,3,7,9,13,15,21,25,31};
     if (!std::equal(expected.begin(), expected.end(), values.begin())) {
         throw std::runtime_error("lucky prefix does not match the controls");
@@ -120,12 +110,11 @@ int main(int argc, char** argv) {
     }
     std::cout << "lucky-prefix\t" << last+1 << '\t' << values.back() << '\t'
               << inverse_checks << '\n';
-    values[0] = 2;
-    values[2] = 5;
+    const auto modified = [&](uint32_t i) { return i == 2 ? 5U : values[i]; };
     for (uint32_t stride = 2; stride <= (1U<<max_power); stride *= 2) {
         uint32_t equal_run = 0, max_run = 0, start = 0, mismatches = 0;
         for (uint32_t i = 1; i <= 3*stride; ++i) {
-            if (values[i+stride]%4 == values[i]%4) {
+            if (modified(i+stride)%4 == modified(i)%4) {
                 ++equal_run;
                 if (equal_run > max_run) {
                     max_run = equal_run;
@@ -142,5 +131,21 @@ int main(int argc, char** argv) {
             return 1;
         }
     }
+    return 0;
+}
+
+#ifndef LUCKY_SIEVE_LIBRARY_ONLY
+int main(int argc, char** argv) {
+    if (argc != 3) {
+        return 2;
+    }
+    const unsigned long odd_count = std::stoul(argv[1]), max_power = std::stoul(argv[2]);
+    if (max_power < 1 || max_power > 25 || odd_count < 4*(1UL<<max_power)+1 ||
+        odd_count > (1UL<<31)) {
+        return 2;
+    }
+    const uint32_t last = 4U*(1U<<max_power);
+    auto values = lucky_prefix(static_cast<uint32_t>(odd_count), last+1);
+    return check_dyadic(values, static_cast<unsigned>(max_power));
 }
 #endif

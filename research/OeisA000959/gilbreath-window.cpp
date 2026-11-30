@@ -15,11 +15,23 @@ int main(int argc, char** argv) {
     const auto odd_count = std::stoul(argv[1]);
     const auto length = std::stoul(argv[2]);
     const auto work_limit = std::stoul(argv[3]);
-    if (length < 4 || odd_count < length || odd_count > (1UL<<30)
+    if (length < 4 || odd_count < length || odd_count > (1UL<<31)
         || work_limit < 1 || work_limit >= length) {
         return 2;
     }
     auto lucky = lucky_prefix(static_cast<uint32_t>(odd_count), static_cast<uint32_t>(length));
+#ifdef LUCKY_REPORT_DYADIC
+    const auto max_stride = (length-1)/4;
+    if ((length-1)%4 || max_stride < 2 || max_stride > (1UL<<25)
+        || (max_stride & (max_stride-1)) != 0) {
+        return 2;
+    }
+    const unsigned power = static_cast<unsigned>(
+        std::numeric_limits<unsigned long>::digits-1-__builtin_clzl(max_stride));
+    if (check_dyadic(lucky, power) != 0) {
+        return 1;
+    }
+#endif
     std::cout << "input\t" << length << '\t' << lucky.back() << std::endl;
     lucky[0] = 2;
     lucky[2] = 5;
