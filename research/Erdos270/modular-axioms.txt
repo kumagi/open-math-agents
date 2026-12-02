@@ -1,0 +1,7 @@
+'Erdos270Modular.irrational_of_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Modular.eventually_certifies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Modular.certificate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Modular.denominator_of_bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Modular.SqrtPrefix256' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Modular.SqrtPrefix1024' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Modular.LogPrefix1024' depends on axioms: [propext, Classical.choice, Quot.sound]

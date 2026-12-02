@@ -1,0 +1,11 @@
+proofs/Erdos270.erdos_270.variants.monotone.R1.H1.R1.H1.lean
+accepted — kernel accepted; axioms within propext, Classical.choice, Quot.sound
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+proofs/Erdos270.erdos_270.variants.monotone.R1.H1.R1.H3.lean
+accepted — kernel accepted; axioms within propext, Classical.choice, Quot.sound
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+reductions/Erdos270.erdos_270.variants.monotone.R1.H1.R1.lean
+accepted — kernel accepted; axioms within propext, Classical.choice, Quot.sound
+'OMA.R_Erdos270_erdos_270_variants_monotone_R1_H1_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]

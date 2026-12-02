@@ -1,6 +1,11 @@
 # Irrationality near the identity in Erdős Problem 270
 
 
+
+## Integer certificates for rational denominators
+
+Each candidate denominator admits a complete finite test in integer arithmetic. The first 1,025 square-root order values exclude every denominator below a 48-digit bound for every monotone continuation. [Test, bounds and replay](Modular.md)
+
 ## Jump rate at a given relative order
 
 If the factorial series is rational and the monotone unbounded order is eventually at most its index, the normalized jump is eventually at most
