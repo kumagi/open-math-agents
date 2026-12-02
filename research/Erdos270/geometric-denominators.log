@@ -1,0 +1,17 @@
+base 3
+K=   1 q_bits=     8 truncation_exponent=[2.195414,2.335680]
+K=   3 q_bits=    18 truncation_exponent=[2.917691,2.976044]
+K=   9 q_bits=    52 truncation_exponent=[3.460007,3.479614]
+K=  27 q_bits=   178 truncation_exponent=[3.581439,3.587073]
+K=  81 q_bits=   637 truncation_exponent=[3.555749,3.557320]
+K= 243 q_bits=  2265 truncation_exponent=[3.493612,3.494054]
+K= 729 q_bits=  7913 truncation_exponent=[3.432535,3.432661]
+K=2187 q_bits= 27161 truncation_exponent=[3.381022,3.381059]
+base 4
+K=   1 q_bits=     8 truncation_exponent=[2.927941,3.068207]
+K=   4 q_bits=    22 truncation_exponent=[4.397934,4.443650]
+K=  16 q_bits=    98 truncation_exponent=[4.969792,4.980080]
+K=  64 q_bits=   485 truncation_exponent=[4.964131,4.966197]
+K= 256 q_bits=  2404 truncation_exponent=[4.828135,4.828551]
+K=1024 q_bits= 11608 truncation_exponent=[4.699779,4.699865]
+K=4096 q_bits= 54555 truncation_exponent=[4.599156,4.599175]

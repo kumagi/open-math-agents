@@ -1,0 +1,5 @@
+'Erdos270Binary.factorial_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.bit_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.common_bit_denominator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.delta_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.short_den_log' depends on axioms: [propext, Classical.choice, Quot.sound]
