@@ -1,0 +1,2 @@
+'A256587Mass.local_factors' depends on axioms: [propext]
+'A256587Mass.parity_index' depends on axioms: [propext, Quot.sound]

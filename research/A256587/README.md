@@ -15,6 +15,18 @@ additional explicit families and kernel-checked reductions.
 
 The [weighted congruence table and argument](WeightedAlmostUniversality.md) also give representations for all sufficiently large inputs in every one of the nine weighted families.
 
+The [four-term class-number formula](ClassNumberFormula.md) gives the
+main term for $a(n)$ with a power-saving error, and elementary explicit
+bounds for its running total with leading constant $\pi/9$.
+
+The [equal-weight reduction](weighted-proposal.lean) also shows that the
+mixed two-square screen succeeds at every input for $(1,2)$. The
+[three-square specialization](weight-legendre.lean) supplies its first
+hypothesis using the project's existing formalized Legendre theorem.
+The [reduction verdict](weighted-check.log) and [specialization verdict](weight-legendre-check.log)
+are from the project checker. The second hypothesis concerns the finite
+complement of the positive square cosets for the other seven equal-weight cases.
+
 ## Every sufficiently large odd integer
 
 Write $p(z)=8z^2-7z$, the generalized 18-gonal polynomial for signed
