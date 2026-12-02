@@ -8,6 +8,8 @@ A closed-form example marks precisely the positions $2^{2^r}$. Its difference fr
 
 Fix any finite prefix in the binary half-linear family. Uncountably many extensions have transcendental factorial series, and a rational certificate search constructs one computable extension. [Proof, exact algorithm and Lean replay](BinaryOrders.md)
 
+For this entire family, a Lean certificate excludes every rational denominator below 662,007,731. Exhaustive rational arithmetic at 20 bits raises the lower bound to 6,233,948,185,718,783. [Uniform bounds and certificates](UniformBrackets.md)
+
 ## Integer certificates for rational denominators
 
 Each candidate denominator admits a complete finite test in integer arithmetic. The first 1,025 square-root order values exclude every denominator below a 48-digit bound for every monotone continuation. [Test, bounds and replay](Modular.md)
