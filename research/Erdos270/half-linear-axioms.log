@@ -1,0 +1,6 @@
+'Erdos270Binary.ceiling_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.no_polynomial_primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.j_normalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.j_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.h_from_j' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.paired_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
