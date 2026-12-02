@@ -1,0 +1,2 @@
+'GoldbachCenters.reduced_residues' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCenters.fixed_prime_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
