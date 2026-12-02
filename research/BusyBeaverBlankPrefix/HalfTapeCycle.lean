@@ -100,6 +100,23 @@ def TapeSegment.changeMachine {M N : Machine Γ Λ} {length : ℕ} (t : TapeSegm
     obtain ⟨cmd,hm,ht,hx⟩ := t.step i hi
     exact ⟨cmd,(agree i hi).symm.trans hm,ht,hx⟩
 
+/-- A drifting cycle verified with assigned rows persists under all completions. -/
+theorem half_tape_cycle_assigned_rows {M N : FiveMachine} {start length : ℕ} {known : Fin 5 → Prop}
+    (t : TapeSegment M length) (positive : 0 < length) (orientation cut : ℤ)
+    (hzero : ∀ q, M q 0=N q 0) (hone : ∀ q, known q → M q 1=N q 1)
+    (hprefix : ∀ i < start, ∀ q tape, M.multiStep (Machine.init []) i=some ⟨some q,tape⟩ →
+      tape.head=0 ∨ known q)
+    (hvisit : ∀ i < length, (t.tape i).head=0 ∨ known (t.state i))
+    (entered : M.multiStep (Machine.init []) start=some ⟨some (t.state 0),t.tape 0⟩)
+    (inside : ∀ i < length, cut ≤ orientation*t.head i)
+    (returns : t.state length=t.state 0)
+    (drift : 0 ≤ orientation*t.head length)
+    (match_end : ∀ z, cut ≤ orientation*z → (t.tape length).nth z=(t.tape 0).nth z) :
+    ¬ N.IsHalting := by
+  let u := t.changeMachine (fun i hi => agree_on_assigned_rows hzero hone (hvisit i hi))
+  have hn := (same_run_assigned_rows hzero hone hprefix start le_rfl).trans entered
+  exact half_tape_cycle_nonhalting u positive orientation cut hn inside returns drift match_end
+
 /-- A drifting cycle that has consulted just one read-one row is valid for all completions. -/
 theorem half_tape_cycle_one_marked_row {M N : FiveMachine} {start length : ℕ} {s : Fin 5}
     (t : TapeSegment M length) (positive : 0 < length) (orientation cut : ℤ)
@@ -112,20 +129,14 @@ theorem half_tape_cycle_one_marked_row {M N : FiveMachine} {start length : ℕ} 
     (returns : t.state length=t.state 0)
     (drift : 0 ≤ orientation*t.head length)
     (match_end : ∀ z, cut ≤ orientation*z → (t.tape length).nth z=(t.tape 0).nth z) :
-    ¬ N.IsHalting := by
-  have ha (i : ℕ) (hi : i < length) :
-      M (t.state i) (t.tape i).head=N (t.state i) (t.tape i).head := by
-    rcases hvisit i hi with hz|hq
-    · simpa only [hz] using hzero (t.state i)
-    · by_cases hb : (t.tape i).head=1
-      · simpa only [hq,hb] using hone
-      · simpa only [hq,head_zero hb] using hzero s
-  let u := t.changeMachine ha
-  have hn := (same_run_one_marked_row hzero hone hprefix start le_rfl).trans entered
-  exact half_tape_cycle_nonhalting u positive orientation cut hn inside returns drift match_end
+    ¬ N.IsHalting :=
+  half_tape_cycle_assigned_rows (known := (·=s)) t positive orientation cut hzero
+    (fun q hq => by subst q; exact hone) hprefix hvisit entered inside returns drift match_end
 
 end BlankPrefix
 
 #print axioms BlankPrefix.half_tape_cycle_nonhalting
 
 #print axioms BlankPrefix.half_tape_cycle_one_marked_row
+
+#print axioms BlankPrefix.half_tape_cycle_assigned_rows

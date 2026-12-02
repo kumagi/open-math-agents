@@ -2,3 +2,5 @@
 'BlankPrefix.same_observed_run' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BlankPrefix.repeated_cfg_nonhalting' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BlankPrefix.same_run_one_marked_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.finite_halt_assigned_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.exact_cycle_assigned_rows' depends on axioms: [propext, Classical.choice, Quot.sound]

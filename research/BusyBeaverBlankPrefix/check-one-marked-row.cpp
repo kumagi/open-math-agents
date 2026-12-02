@@ -8,7 +8,12 @@
 #include <string_view>
 #include <unordered_set>
 
-constexpr unsigned horizon = 96;
+#ifndef TRACE_HORIZON
+#define TRACE_HORIZON 96
+#endif
+
+constexpr unsigned horizon = TRACE_HORIZON;
+static_assert(horizon >= 8, "the horizon must include every first read of one");
 constexpr unsigned center = horizon + 1;
 using Tape = std::bitset<2 * center + 1>;
 using Rows = std::array<unsigned, 5>;
@@ -77,29 +82,36 @@ bool half_recurrence(const std::array<Config, horizon + 1>& history,
     return false;
 }
 
-Result classify(Config config, unsigned elapsed, const Rows& row,
-                unsigned marked_state, unsigned marked_row, bool check_half) {
+constexpr unsigned missing = 25;
+
+struct Outcome {
+    Result result;
+    Config config;
+    unsigned time;
+};
+
+Outcome classify(Config config, unsigned elapsed, const Rows& blank,
+                 const Rows& marked, bool check_half) {
     std::unordered_set<Config, ConfigHash> seen;
     std::array<Config, horizon + 1> history;
     const unsigned first = elapsed;
     for (; elapsed <= horizon; ++elapsed) {
         if (!seen.insert(config).second) {
-            return Result::repeats;
+            return {Result::repeats, config, elapsed};
         }
         if (check_half && half_recurrence(history, first, elapsed, config)) {
-            return Result::drifting;
+            return {Result::drifting, config, elapsed};
         }
         history[elapsed] = config;
-        const bool marked = config.tape.test(center);
-        if (marked && config.state != marked_state) {
-            return Result::needs_row;
+        const unsigned code = config.tape.test(center) ? marked[config.state] : blank[config.state];
+        if (code == missing) {
+            return {Result::needs_row, config, elapsed};
         }
-        const unsigned code = marked ? marked_row : row[config.state];
         if (!running(code)) {
-            return Result::halt;
+            return {Result::halt, config, elapsed + unsigned(code != 0)};
         }
         if (elapsed == horizon) {
-            return Result::cutoff;
+            return {Result::cutoff, config, elapsed};
         }
         step(config, code);
     }
@@ -107,11 +119,19 @@ Result classify(Config config, unsigned elapsed, const Rows& row,
 }
 
 int main(int argc, char** argv) {
-    const bool check_half = argc == 2 && std::string_view(argv[1]) == "--half";
-    if (argc != 1 && !check_half) {
+    const std::string_view mode = argc > 1 ? argv[1] : "";
+    const bool two = mode == "--two";
+    const bool check_half = two || mode == "--half";
+    if (argc > 2 || (argc != 1 && !check_half)) {
         return 2;
     }
     std::array<std::array<std::uint64_t, 5>, 9> totals{};
+    std::array<unsigned, 5> latest{};
+    const auto count = [&](unsigned first, const Outcome& outcome) {
+        const auto index = static_cast<unsigned>(outcome.result);
+        ++totals[first][index];
+        latest[index] = std::max(latest[index], outcome.time);
+    };
     for (unsigned a = 0; a < 25; ++a) {
         for (unsigned b = 0; b < 25; ++b) {
             for (unsigned c = 0; c < 25; ++c) {
@@ -120,9 +140,23 @@ int main(int argc, char** argv) {
                     Config config;
                     for (unsigned n = 0; n <= 8; ++n) {
                         if (config.tape.test(center)) {
+                            Rows marked;
+                            marked.fill(missing);
                             for (unsigned mark = 1; mark <= 20; ++mark) {
-                                const auto result = classify(config, n, rows, config.state, mark, check_half);
-                                ++totals[n][static_cast<unsigned>(result)];
+                                marked[config.state] = mark;
+                                const auto first = classify(config, n, rows, marked, check_half);
+                                if (!two) {
+                                    count(n, first);
+                                } else if (first.result == Result::needs_row) {
+                                    if (first.config.state == config.state) {
+                                        throw std::logic_error("the second row was already assigned");
+                                    }
+                                    for (unsigned other = 0; other < 25; ++other) {
+                                        marked[first.config.state] = other;
+                                        count(n, classify(first.config, first.time, rows, marked, true));
+                                    }
+                                    marked[first.config.state] = missing;
+                                }
                             }
                             break;
                         }
@@ -146,6 +180,13 @@ int main(int argc, char** argv) {
         const unsigned columns = check_half ? 5 : 4;
         for (unsigned i = 0; i < columns; ++i) {
             std::cout << '\t' << totals[n][i];
+        }
+        std::cout << '\n';
+    }
+    if (two) {
+        std::cout << "latest";
+        for (const auto time : latest) {
+            std::cout << '\t' << time;
         }
         std::cout << '\n';
     }

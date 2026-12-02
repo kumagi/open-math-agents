@@ -16,6 +16,35 @@ the convention where a transition can write and then enter the
 halting state.
 [Runtime transfer](Remaining.lean) · [Axiom report](check-remaining.log)
 
+## Branching on a second read-one instruction
+
+Exactly 596,236 partial tables reach a second unassigned read-one row.
+Each has 25 choices at that row. The 14,905,900 branches partition as follows.
+
+| Outcome | Branches |
+| --- | ---: |
+| Halts | 3,623,150 |
+| Repeats a head-relative configuration | 2,715,182 |
+| Enters a third unassigned row | 4,957,350 |
+| Reaches the 96-step cutoff | 126,812 |
+| Satisfies a drifting half-tape cycle | 3,483,406 |
+
+Each branch represents 15,625 completions. This leaves 79,440,031,250
+named tables in the initial silent-transition family for further analysis.
+Raising the horizon to 256 in C++ preserves all five counts. An independent
+Python simulation using an unbounded absolute tape reproduces each cell
+of the 96-step report. The Lean lemmas in [PartialRuns.lean](PartialRuns.lean)
+and [HalfTapeCycle.lean](HalfTapeCycle.lean) justify the stopping and
+cycle criteria for arbitrary completions of the observed rows.
+The counts come from the two enumerators.
+
+    c++ -O3 -std=c++17 check-one-marked-row.cpp -o check-one-marked-row
+    ./check-one-marked-row --two | diff -u two-marked-rows.tsv -
+    python3 check-one-marked-row.py --two | diff -u two-marked-rows.tsv -
+    c++ -O3 -std=c++17 -DTRACE_HORIZON=256 check-one-marked-row.cpp -o check-256
+    ./check-256 --two | diff -u two-marked-rows-256.tsv -
+
+
 ## Application to the write-zero branch for five states
 
 A halting machine whose first action is <code>0RB</code> either

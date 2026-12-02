@@ -30,9 +30,11 @@ def first_marked(entries):
     return None
 
 
-def classify(entries, first, instruction, check_half, limit):
-    time, head, marked_state, initial = first
-    state = marked_state
+MISSING = object()
+
+
+def classify(entries, snapshot, marked_rows, check_half, limit):
+    time, head, state, initial = snapshot
     marks = initial.copy()
     seen = set()
     history = []
@@ -40,7 +42,7 @@ def classify(entries, first, instruction, check_half, limit):
         relative = frozenset(cell - head for cell in marks)
         cfg = state, relative
         if cfg in seen:
-            return 1
+            return 1, t, None
         seen.add(cfg)
         if check_half:
             low = high = head
@@ -51,22 +53,23 @@ def classify(entries, first, instruction, check_half, limit):
                 if head > old_head:
                     cut = low - old_head
                     if all(mark < cut for mark in relative ^ old_relative):
-                        return 4
+                        return 4, t, None
                 else:
                     cut = high - old_head
                     if all(mark > cut for mark in relative ^ old_relative):
-                        return 4
-        history.append((state, head, relative))
+                        return 4, t, None
+            history.append((state, head, relative))
         if head in marks:
-            if state != marked_state:
-                return 2
-            op = instruction
+            code = marked_rows[state]
+            if code is MISSING:
+                return 2, t, (t, head, state, marks)
+            op = OPERATIONS[code]
         else:
-            op = entries[state]
+            code, op = entries[state]
         if op is None:
-            return 0
+            return 0, t + int(code != 0), None
         if t == limit:
-            return 3
+            return 3, t, None
         state, symbol, move = op
         if symbol:
             marks.add(head)
@@ -78,24 +81,54 @@ def classify(entries, first, instruction, check_half, limit):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--half", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--half", action="store_true")
+    mode.add_argument("--two", action="store_true")
     parser.add_argument("--limit", type=int, default=96)
     args = parser.parse_args()
     if args.limit < 8:
         parser.error("limit must include the first marked read")
+    check_half = args.half or args.two
+    rows = tuple(enumerate(OPERATIONS))
     totals = [[0, 0, 0, 0, 0] for _ in range(9)]
-    for free in product(OPERATIONS, repeat=4):
-        entries = (OPERATIONS[6], *free)
-        first = first_marked(entries)
-        if first is not None:
-            for instruction in OPERATIONS[1:21]:
-                category = classify(entries, first, instruction, args.half, args.limit)
-                totals[first[0]][category] += 1
-    assert sum(sum(row) for row in totals) == 20 * 78202
+    latest = [0] * 5
+
+    def record(start, outcome):
+        category, end, _ = outcome
+        totals[start][category] += 1
+        latest[category] = max(latest[category], end)
+
+    for free in product(rows, repeat=4):
+        entries = (rows[6], *free)
+        first = first_marked(tuple(op for _, op in entries))
+        if first is None:
+            continue
+        marked = [MISSING] * 5
+        start, _, first_state, _ = first
+        for code in range(1, 21):
+            marked[first_state] = code
+            outcome = classify(entries, first, marked, check_half, args.limit)
+            if not args.two:
+                record(start, outcome)
+            elif outcome[0] == 2:
+                second = outcome[2]
+                second_state = second[2]
+                assert second_state != first_state and marked[second_state] is MISSING
+                for second_code in range(25):
+                    marked[second_state] = second_code
+                    record(start, classify(entries, second, marked, True, args.limit))
+                marked[second_state] = MISSING
+
+    if not args.two:
+        assert sum(sum(row) for row in totals) == 20 * 78202
+    elif args.limit == 96:
+        assert sum(sum(row) for row in totals) == 25 * 596236
     header = "first-one\thalt\trepeats\tneeds-row\tcutoff"
-    print(header + ("\tdrifting" if args.half else ""))
+    print(header + ("\tdrifting" if check_half else ""))
     for time in range(3, 9):
-        print(time, *totals[time][:5 if args.half else 4], sep="\t")
+        print(time, *totals[time][:5 if check_half else 4], sep="\t")
+    if args.two:
+        print("latest", *latest, sep="\t")
 
 
 if __name__ == "__main__":

@@ -1,2 +1,3 @@
 'BlankPrefix.half_tape_cycle_nonhalting' depends on axioms: [propext, Classical.choice, Quot.sound]
 'BlankPrefix.half_tape_cycle_one_marked_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.half_tape_cycle_assigned_rows' depends on axioms: [propext, Classical.choice, Quot.sound]

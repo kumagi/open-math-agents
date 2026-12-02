@@ -60,20 +60,62 @@ theorem repeated_cfg_nonhalting {M : Machine Γ Λ} {a b : ℕ} {c : Cfg Γ Λ}
   rw [hc] at hstop
   contradiction
 
+
+theorem agree_on_assigned_rows {M N : FiveMachine} {known : Fin 5 → Prop}
+    (hzero : ∀ q, M q 0=N q 0) (hone : ∀ q, known q → M q 1=N q 1)
+    {q : Fin 5} {a : Fin 2} (h : a=0 ∨ known q) :
+    M q a=N q a := by
+  rcases h with h0|hq
+  · simpa only [h0] using hzero q
+  · by_cases hb : a=1
+    · simpa only [hb] using hone q hq
+    · simpa only [head_zero hb] using hzero q
+
+/-- A run restricted to assigned rows survives every completion of the remaining rows. -/
+theorem same_run_assigned_rows {M N : FiveMachine} {known : Fin 5 → Prop} {fuel : ℕ}
+    (hzero : ∀ q, M q 0=N q 0) (hone : ∀ q, known q → M q 1=N q 1)
+    (hvisit : ∀ i < fuel, ∀ q T, M.multiStep (Machine.init []) i=some ⟨some q,T⟩ →
+      T.head=0 ∨ known q) :
+    ∀ n ≤ fuel, N.multiStep (Machine.init []) n=M.multiStep (Machine.init []) n := by
+  apply same_observed_run
+  intro i hi q T ht
+  exact agree_on_assigned_rows hzero hone (hvisit i hi q T ht)
+
+/-- Assigned rows determine any exact halt observed before consulting another row. -/
+theorem finite_halt_assigned_rows {M N : FiveMachine} {known : Fin 5 → Prop} {n : ℕ}
+    (hzero : ∀ q, M q 0=N q 0) (hone : ∀ q, known q → M q 1=N q 1)
+    (hvisit : ∀ i < n+1, ∀ q T, M.multiStep (Machine.init []) i=some ⟨some q,T⟩ →
+      T.head=0 ∨ known q)
+    (hat : ∃ cfg, M.multiStep (Machine.init []) n=some cfg)
+    (hstop : M.multiStep (Machine.init []) (n+1)=none) :
+    N.haltingNumber=n := by
+  have hsame := same_run_assigned_rows hzero hone hvisit
+  apply Machine.haltingNumber_def
+  · rw [hsame n (Nat.le_succ n)]
+    exact hat
+  · rw [hsame (n+1) le_rfl]
+    exact hstop
+
+/-- A repeated configuration reached using assigned rows gives a cycle in every completion. -/
+theorem exact_cycle_assigned_rows {M N : FiveMachine} {known : Fin 5 → Prop} {a b : ℕ}
+    (hzero : ∀ q, M q 0=N q 0) (hone : ∀ q, known q → M q 1=N q 1)
+    (hvisit : ∀ i < b, ∀ q T, M.multiStep (Machine.init []) i=some ⟨some q,T⟩ →
+      T.head=0 ∨ known q)
+    {cfg : Cfg (Fin 2) (Fin 5)} (hab : a < b)
+    (ha : M.multiStep (Machine.init []) a=some cfg)
+    (hb : M.multiStep (Machine.init []) b=some cfg) : ¬ N.IsHalting := by
+  have hsame := same_run_assigned_rows hzero hone hvisit
+  exact repeated_cfg_nonhalting hab ((hsame a hab.le).trans ha) ((hsame b le_rfl).trans hb)
+
 /-- Runs that have used at most one marked row transfer to every such completion. -/
 theorem same_run_one_marked_row {M N : FiveMachine} {s : Fin 5} {fuel : ℕ}
     (hzero : ∀ q, M q 0=N q 0) (hone : M s 1=N s 1)
     (hvisit : ∀ i < fuel, ∀ q T, M.multiStep (Machine.init []) i=some ⟨some q,T⟩ →
       T.head=0 ∨ q=s) :
-    ∀ n≤fuel, N.multiStep (Machine.init []) n=M.multiStep (Machine.init []) n := by
-  apply same_observed_run
-  intro i hi q T ht
-  rcases hvisit i hi q T ht with hlo|he
-  · simpa only [hlo] using hzero q
-  · subst q
-    by_cases hbin : T.head=1
-    · simpa only [hbin] using hone
-    · simpa only [head_zero hbin] using hzero s
+    ∀ n ≤ fuel, N.multiStep (Machine.init []) n=M.multiStep (Machine.init []) n :=
+  same_run_assigned_rows (known := (·=s)) hzero (fun q hq => by
+    subst q
+    exact hone) hvisit
 
 end BlankPrefix
 
@@ -81,3 +123,6 @@ end BlankPrefix
 #print axioms BlankPrefix.same_observed_run
 #print axioms BlankPrefix.repeated_cfg_nonhalting
 #print axioms BlankPrefix.same_run_one_marked_row
+
+#print axioms BlankPrefix.finite_halt_assigned_rows
+#print axioms BlankPrefix.exact_cycle_assigned_rows
