@@ -2,6 +2,10 @@
 
 
 
+## Unit steps and transcendental values
+
+Fix any finite prefix in the binary half-linear family. Uncountably many extensions have transcendental factorial series, and a rational certificate search constructs one computable extension. [Proof, exact algorithm and Lean replay](BinaryOrders.md)
+
 ## Integer certificates for rational denominators
 
 Each candidate denominator admits a complete finite test in integer arithmetic. The first 1,025 square-root order values exclude every denominator below a 48-digit bound for every monotone continuation. [Test, bounds and replay](Modular.md)
