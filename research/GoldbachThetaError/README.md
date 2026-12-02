@@ -19,7 +19,7 @@ Enlarge that product to all odd integers $2j+1\le t$, $j\ge1$. Each factor is at
 
 $$\frac{1+1/(2j)}{1+1/(2j+2)}=1+\frac1{j(2j+3)},$$
 
-since $2j(2j+1)\ge j(2j+3)$. The product telescopes to at most $3/2$, including the empty product. This proves the inverse-totient estimate for every positive integer $t$.
+since $2j(2j+1)\ge j(2j+3)$. The product telescopes to at most $3/2$, including the empty product. This proves the inverse-totient estimate for every positive integer $t$. The [Lean proof](OddTotients.lean) alternatively inserts the odd primes one at a time in the harmonic sum and telescopes the same factor bound. Its [axiom report](odd-axioms.txt) was produced with the pinned toolchain.
 
 ## Analytic tail
 
@@ -40,4 +40,4 @@ Reproduce the checks with Python 3 and its standard library:
     python3 check-finite.py
     python3 check-blocks.py
 
-The Lean implication uses the standard axioms allowed by the project. The two finite replays run separately from Lean. The PNT input is a published analytic theorem and the odd inverse-totient input has the elementary proof above. The parent reduction has an additional, independent prime-progression variation hypothesis.
+The Lean implication uses the standard axioms allowed by the project. The two finite replays run separately from Lean. The PNT input is a published analytic theorem and the odd inverse-totient input is independently proved in Lean above. The parent reduction has an additional, independent prime-progression variation hypothesis.
