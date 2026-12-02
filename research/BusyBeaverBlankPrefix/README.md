@@ -16,6 +16,26 @@ the convention where a transition can write and then enter the
 halting state.
 [Runtime transfer](Remaining.lean) · [Axiom report](check-remaining.log)
 
+## Applying the closed-window test to third-row cutoffs
+
+Of the 1,951,347 three-row branches still running after step 96,
+1,238,313 have a closed head-centered window using assigned rows alone.
+The first successful radii 0 through 6 certify respectively 840,870,
+366,423, 28,830, 1,602, 588, 0, and 0 branches. The remaining 713,034
+three-row cutoffs, 32,036,280 fourth-row requests, and 48,954 earlier
+two-row cutoffs represent **21,233,227,500** unresolved named machines.
+Each three-row branch has 625 completions, each two-row branch 15,625.
+
+The [Lean theorem](WindowClosure.lean) justifies the certificate for
+every completion. The [enumeration](three-window.tsv) was run in C++
+and independently reproduced by a Python simulator with tuple-based
+tapes. To replay the two complete counts:
+
+    c++ -O3 -std=c++17 check-three-window.cpp -o check-three-window
+    ./check-three-window --three > three-window-cpp.tsv
+    python3 check-three-window.py --three > three-window-python.tsv
+    cmp three-window-cpp.tsv three-window-python.tsv
+
 ## Branching on a third read-one instruction
 
 At the first read of a third unassigned marked row, the 4,957,350
