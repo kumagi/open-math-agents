@@ -1,3 +1,5 @@
 'Erdos270NearReturns.irrational_of_frequent_logarithmic_deficit' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'Erdos270NearReturns.irrational_of_frequent_log_div_loglog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270NearReturns.eventual_gap_of_rational' depends on axioms: [propext, Classical.choice, Quot.sound]

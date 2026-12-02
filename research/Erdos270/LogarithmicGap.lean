@@ -170,23 +170,22 @@ theorem irrational_of_logarithmic_deficit (f : ℕ → ℕ) (α : ℝ) (hα : 0<
     have hcost := (Real.log_lt_log_iff (cost_pos C) (by positivity)).mp hlt
     exact hcost.trans (by linarith)
 
-/-- In particular, the deficit may grow like any subunit multiple of log n / log log n. -/
-theorem irrational_of_log_div_loglog (f : ℕ → ℕ) (α : ℝ) (hα : 0<α) (hα' : α<1)
-    (h : ∀ᶠ k in atTop, f k ≤ k ∧
-      ((k-f k:ℕ):ℝ) ≤ α*Real.log (k:ℝ)/Real.log (Real.log (k:ℝ))) :
-    Irrational (Erdos270.series f) := by
-  apply irrational_of_logarithmic_deficit f α hα hα'
+/-- A quotient of the first two logarithms bounds the local deficit expression. -/
+theorem eventual_log_from_quotient (f : ℕ → ℕ) (α : ℝ) (hα' : α < 1) :
+    ∀ᶠ k : ℕ in atTop,
+      ((k-f k:ℕ):ℝ) ≤ α*Real.log (k:ℝ)/Real.log (Real.log (k:ℝ)) →
+      ((k-f k:ℕ):ℝ)*Real.log (((k-f k:ℕ):ℝ)+2) ≤ α*Real.log (k:ℝ) := by
   have ht : Tendsto (fun k : ℕ => Real.log (k:ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have ht' : Tendsto (fun k : ℕ => Real.log (Real.log (k:ℝ))) atTop atTop :=
     Real.tendsto_log_atTop.comp ht
-  filter_upwards [h,(tendsto_atTop.mp ht) 4,(tendsto_atTop.mp ht') 2] with k hk hk1 hk2
-  refine ⟨hk.1,?_⟩
+  filter_upwards [(tendsto_atTop.mp ht) 4,(tendsto_atTop.mp ht') 2] with k hk1 hk2
+  intro hk
   let c : ℝ := ((k-f k:ℕ):ℝ)
   have hc : 0 ≤ c := by dsimp [c]; positivity
   have hp : (0:ℝ) < Real.log (Real.log (k:ℝ)) := by linarith
   have he : c*Real.log (Real.log (k:ℝ)) ≤ α*Real.log (k:ℝ) :=
-    (le_div_iff₀ hp).mp hk.2
+    (le_div_iff₀ hp).mp hk
   have hmid : 2*c ≤ Real.log (k:ℝ) := by
     calc
       2*c = c*2 := mul_comm _ _
@@ -195,6 +194,16 @@ theorem irrational_of_log_div_loglog (f : ℕ → ℕ) (α : ℝ) (hα : 0<α) (
       _ ≤ Real.log (k:ℝ) := mul_le_of_le_one_left (by linarith) hα'.le
   have hcl : c+2 ≤ Real.log (k:ℝ) := by linarith
   exact (mul_le_mul_of_nonneg_left (Real.log_le_log (by positivity) hcl) hc).trans he
+
+/-- In particular, the deficit may grow like any subunit multiple of log n / log log n. -/
+theorem irrational_of_log_div_loglog (f : ℕ → ℕ) (α : ℝ) (hα : 0<α) (hα' : α<1)
+    (h : ∀ᶠ k in atTop, f k ≤ k ∧
+      ((k-f k:ℕ):ℝ) ≤ α*Real.log (k:ℝ)/Real.log (Real.log (k:ℝ))) :
+    Irrational (Erdos270.series f) := by
+  apply irrational_of_logarithmic_deficit f α hα hα'
+
+  filter_upwards [h,eventual_log_from_quotient f α hα'] with k hk hlog
+  exact ⟨hk.1,hlog hk.2⟩
 
 end Erdos270Logarithmic
 

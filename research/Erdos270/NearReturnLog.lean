@@ -154,6 +154,29 @@ theorem irrational_of_frequent_logarithmic_deficit (f : ℕ → ℕ) (hf : Monot
     exact hcost.trans_le ((div_le_iff₀ (by norm_num : (0:ℝ) < 2)).mpr
       (by exact_mod_cast (show n ≤ m*2 by omega)))
 
+/-- A deficit bounded by a subunit multiple of log n / log log n on a subsequence suffices. -/
+theorem irrational_of_frequent_log_div_loglog (f : ℕ → ℕ) (hf : Monotone f)
+    (hu : ∀ᶠ n : ℕ in atTop, f n ≤ n) (α : ℝ) (ha : 0 < α) (ha' : α < 1)
+    (h : ∃ᶠ n : ℕ in atTop,
+      ((n-f n:ℕ):ℝ) ≤ α*Real.log (n:ℝ)/Real.log (Real.log (n:ℝ))) :
+    Irrational (Erdos270.series f) := by
+  apply irrational_of_frequent_logarithmic_deficit f hf hu α ha ha'
+  exact (h.and_eventually (Erdos270Logarithmic.eventual_log_from_quotient f α ha')).mono
+    (fun _ hn => hn.2 hn.1)
+
+/-- A rational value forces the deficit to exceed every subcritical logarithmic bound eventually. -/
+theorem eventual_gap_of_rational (f : ℕ → ℕ) (hf : Monotone f)
+    (hu : ∀ᶠ n : ℕ in atTop, f n ≤ n) (hr : ¬ Irrational (Erdos270.series f))
+    (α : ℝ) (ha : 0 < α) (ha' : α < 1) :
+    ∀ᶠ n : ℕ in atTop, α*Real.log (n:ℝ)/Real.log (Real.log (n:ℝ)) < ((n-f n:ℕ):ℝ) := by
+  have hn : ¬ ∃ᶠ n : ℕ in atTop,
+      ((n-f n:ℕ):ℝ) ≤ α*Real.log (n:ℝ)/Real.log (Real.log (n:ℝ)) :=
+    fun h => hr (irrational_of_frequent_log_div_loglog f hf hu α ha ha' h)
+  exact (not_frequently.mp hn).mono (fun _ h => lt_of_not_ge h)
+
 end Erdos270NearReturns
 
 #print axioms Erdos270NearReturns.irrational_of_frequent_logarithmic_deficit
+
+#print axioms Erdos270NearReturns.irrational_of_frequent_log_div_loglog
+#print axioms Erdos270NearReturns.eventual_gap_of_rational

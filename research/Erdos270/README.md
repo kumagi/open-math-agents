@@ -21,6 +21,21 @@ $u_0=1$, $u_1=3/2$, and $2u_{c+2}=u_{c+1}+(c+2)u_c$.
 All the coefficients are positive.
 [Lean fixed-deficit proof](Deficits.lean) · [Axiom report](check-deficits.log)
 
+## A necessary gap for a rational sum
+
+Suppose $f$ is nondecreasing and eventually $f(n)\le n$. If $S(f)$
+is rational then for each real $0<\alpha<1$, all sufficiently large
+indices satisfy
+$$
+n-f(n)>\alpha\frac{\log n}{\log\log n}.
+$$
+Equivalently, an infinite subsequence satisfying the opposite weak
+inequality for one such coefficient certifies irrationality.
+The growth of the deficit between these indices is unrestricted.
+The formal statements are <code>eventual_gap_of_rational</code> and
+<code>irrational_of_frequent_log_div_loglog</code>.
+[Lean source](NearReturnLog.lean) · [Kernel axiom report](check-NearReturnLog.log)
+
 ## Repeated returns to within two of the index
 
 Let $f$ be nondecreasing, tend to infinity, and eventually satisfy
