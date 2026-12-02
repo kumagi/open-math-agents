@@ -7,6 +7,12 @@ weighted questions. The results here concern the odd-median question.
 [Sun's conjectures](https://oeis.org/A256587) ·
 [Left to Solve target](https://lefttosolve.com/p/oeis-a256587.R1.H1)
 
+The [growth estimate for the full sequence](AlmostUniversality.md) gives
+$a(n)=n^{1/2+o(1)}$ for all sufficiently large $n$. It uses two fixed
+congruence classes and the angular distribution theorem of Duke and
+Schulze-Pillot. The onset is ineffective. The constructions below give
+additional explicit families and kernel-checked reductions.
+
 ## Every sufficiently large odd integer
 
 Write $p(z)=8z^2-7z$, the generalized 18-gonal polynomial for signed

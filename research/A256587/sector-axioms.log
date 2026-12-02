@@ -1,0 +1,4 @@
+'A256587Centers.sector_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A256587Centers.dyadic_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A256587Centers.odd_prime_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A256587Centers.no_dyadic_square_class' depends on axioms: [propext, Quot.sound]
