@@ -1,0 +1,3 @@
+proofs/GoldbachConjecture.goldbach.R2.H2.R1.H2.R1.H2.R1.H1.lean
+accepted — kernel accepted; axioms within propext, Classical.choice, Quot.sound
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]

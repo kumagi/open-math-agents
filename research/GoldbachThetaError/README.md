@@ -40,4 +40,14 @@ Reproduce the checks with Python 3 and its standard library:
     python3 check-finite.py
     python3 check-blocks.py
 
-The Lean implication uses the standard axioms allowed by the project. The two finite replays run separately from Lean. The PNT input is a published analytic theorem and the odd inverse-totient input is independently proved in Lean above. The parent reduction has an additional, independent prime-progression variation hypothesis.
+## Finite verification in the Lean kernel
+
+The kernel proves the stronger odd-modulus estimate for **all 4,950,000 integers** from 50,001 through 5,000,000. It covers 11,887 contiguous intervals and uses an upper bound on the weight allowing every odd modulus. A primorial through 2,236 identifies every prime in the required blocks by coprimality. For each proposed interval prime product $v$ and proposed integer $k$, Lean checks $2^k\le v^{16}<2^{k+1}$ and derives a rational interval for its logarithm. It propagates Chebyshev bounds between endpoints by monotonicity. The generator proposes data; the kernel checks the coverage, weights, endpoints, logarithms and exact target. [Prime-product lemma](PrimeBlocks.lean) · [Trace checker](FiniteTracePower.lean) · [Kernel report](finite-axioms.log)
+
+From a configured Formal Conjectures checkout at commit `9097e2f90e66`, with its Lean 4.33.1 Mathlib cache available, run the following. The second argument controls the number of concurrent Lean processes.
+
+    bash /path/to/research/GoldbachThetaError/replay-trace.sh "$PWD" 2
+
+The project checker also accepted [the self-contained finite child proof](FiniteChild.lean) and [the self-contained odd-totient child proof](OddChild.lean). Their first import names the new reduction. To reconstruct both files, run the finite replay followed by `python3 assemble-trace.py OUTPUT_DIRECTORY`. [Finite child verdict](finite-official.txt) · [Odd child verdict](odd-official.txt)
+
+The [combined Lean theorem](ConditionalScalar.lean) assumes only the explicit large-argument Chebyshev bound from BKLNW Table 15. The [axiom report](scalar-axioms.log) covers the deduction of the full scalar estimate under that numerical hypothesis. To replay the combined theorem, use a Formal Conjectures environment with the project's accepted parent module `OMAReductions.R_GoldbachConjecture_goldbach_R2_H2_R1_H2_R1` available, compile `OddTotients.lean` and `Reduction.lean`, then compile `ConditionalScalar.lean` with the generated `power` directory and this source directory on `LEAN_PATH`. The parent Goldbach reduction also has an independent hypothesis about primes in arithmetic progressions.
