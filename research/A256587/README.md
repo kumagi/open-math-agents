@@ -3,7 +3,7 @@
 Let $T_i=\lfloor(i+1)(i+2)/4\rfloor$. Sun asks whether each integer
 $n>1$ is the sum of three elements of this set, arranged in increasing
 order with an odd middle element. The source also asks nine separate
-weighted questions. The results here concern the odd-median question.
+weighted questions. Both questions are studied below.
 [Sun's conjectures](https://oeis.org/A256587) ·
 [Left to Solve target](https://lefttosolve.com/p/oeis-a256587.R1.H1)
 
@@ -12,6 +12,8 @@ $a(n)=n^{1/2+o(1)}$ for all sufficiently large $n$. It uses two fixed
 congruence classes and the angular distribution theorem of Duke and
 Schulze-Pillot. The onset is ineffective. The constructions below give
 additional explicit families and kernel-checked reductions.
+
+The [weighted congruence table and argument](WeightedAlmostUniversality.md) also give representations for all sufficiently large inputs in every one of the nine weighted families.
 
 ## Every sufficiently large odd integer
 

@@ -1,0 +1,3 @@
+'A256587Weighted.weighted_bridge' depends on axioms: [propext, Quot.sound]
+'A256587Weighted.table' depends on axioms: [propext]
+'A256587Weighted.periodic_shell' depends on axioms: [propext, Quot.sound]
