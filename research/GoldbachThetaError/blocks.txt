@@ -1,0 +1,3 @@
+covering intervals 11317
+maximum normalized interval bound 172058634188585040615465600 / 227745792000000000000000000
+on inclusive interval 55602 55633

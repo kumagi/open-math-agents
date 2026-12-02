@@ -1,0 +1,3 @@
+even arguments checked 2475000
+maximum normalized enclosure 3387478891044642522696 / 4586864640000000000000
+attained at 69990
