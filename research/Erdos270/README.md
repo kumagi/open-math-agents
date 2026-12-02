@@ -1,5 +1,16 @@
 # Irrationality near the identity in Erdős Problem 270
 
+## Jumps between successive orders
+
+If the series is rational and $f(n)\le n$ eventually, then for every
+$\epsilon>0$ the jumps satisfy
+$(f(n+1)-f(n))\log n+(\log4-1)f(n)\le(1+\epsilon)n$ eventually.
+This gives irrationality examples even when $f(n)=o(n)$. The exact
+integer obstruction and an elementary coefficient-$\log4$ version
+are kernel-checked. The passage to coefficient one uses the usual PNT.
+[Derivation and example](Jumps.md) · [Lean proof](JumpBound.lean)
+
+
 Write $S(f)=\sum_{n\ge1} n!/(n+f(n))!$. If $f(n)=n-c$ for all
 sufficiently large $n$, with any fixed natural number $c$,
 then $S(f)=uS(\mathrm{id})+v$ for rationals $u>0$ and $v$.
