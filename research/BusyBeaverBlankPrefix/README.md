@@ -16,6 +16,38 @@ the convention where a transition can write and then enter the
 halting state.
 [Runtime transfer](Remaining.lean) · [Axiom report](check-remaining.log)
 
+## Finite windows certify more nonhalting branches
+
+Among the 126,812 two-row branches still running at step 96, a
+closed set of tape windows certifies nonhalting for 77,858. A window
+retains the machine state and the head cell with $r$ neighboring
+cells on each side. Both values of the unknown entering bit are
+allowed after every move. A reachable window with a missing or
+halting instruction rejects the certificate. Exhausting the graph
+proves that all completions run forever.
+
+| Smallest radius that certifies a branch | Branches |
+| ---: | ---: |
+| 0 | 64,706 |
+| 1 | 12,744 |
+| 2 | 396 |
+| 3 | 12 |
+
+Radii 4 through 6 add no cases. Of the two-row cutoffs, 48,954
+survive this test. The new certificates cover 1,216,531,250 named
+completions. An independent tuple-based Python traversal confirms
+the C++ counts. The Lean theorem <code>closed_windows_assigned_rows</code>
+proves soundness for any completion of the assigned rows.
+The broader BB(5) literature uses closed-position-set methods with
+more detailed restrictions on the edge symbols.
+[Lean soundness proof](WindowClosure.lean) ·
+[Kernel axiom report](check-WindowClosure.log) ·
+[Background on the Coq BB(5) computation](https://arxiv.org/abs/2509.12337)
+
+    c++ -O3 -std=c++17 check-window-closure.cpp -o check-window-closure
+    ./check-window-closure --two | diff -u window-closure.tsv -
+    python3 check-window-closure.py --two | diff -u window-closure.tsv -
+
 ## Branching on a second read-one instruction
 
 Exactly 596,236 partial tables reach a second unassigned read-one row.
@@ -308,7 +340,7 @@ Lean 4.33.1 and the package cache installed. From this directory:
     export LEAN_PATH="$work"
     for module in BlankPrefix Remaining Five FiveCounts Straight DirectedCounts \
       BlankReads PeriodicReads TraceGeneration BlankHorizon BlankDecision BlankFinite \
-      TightHorizon NineDecision FirstReadOne ObserveSafe PruneMarkedOps PartialRuns HalfTapeCycle; do
+      TightHorizon NineDecision FirstReadOne ObserveSafe PruneMarkedOps PartialRuns HalfTapeCycle WindowClosure; do
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --run "$work/run-directed.lean"

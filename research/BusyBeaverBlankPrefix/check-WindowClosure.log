@@ -1,0 +1,3 @@
+'BlankPrefix.actual_window_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.closed_windows_nonhalting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BlankPrefix.closed_windows_assigned_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
