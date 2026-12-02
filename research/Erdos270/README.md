@@ -4,6 +4,8 @@
 
 ## Unit steps and transcendental values
 
+A closed-form example marks precisely the positions $2^{2^r}$. Its difference from the all-zero series is Liouville, and the all-zero value is an E-value. The Fischler–Rivoal theorem gives transcendence of the marked series. [Explicit order and formal scope](SparseDifference.md)
+
 Fix any finite prefix in the binary half-linear family. Uncountably many extensions have transcendental factorial series, and a rational certificate search constructs one computable extension. [Proof, exact algorithm and Lean replay](BinaryOrders.md)
 
 ## Integer certificates for rational denominators
