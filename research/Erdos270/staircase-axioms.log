@@ -1,0 +1,2 @@
+'Erdos270Staircase.digit_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Staircase.next_block_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
