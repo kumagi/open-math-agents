@@ -1,0 +1,8 @@
+'Erdos270Jumps.eventual_weighted_jump_of_pnt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.irrational_of_frequent_large_jumps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_jump_log_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_jump_one_of_pnt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_psi_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_elementary_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_log_jump_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_tail_den_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
