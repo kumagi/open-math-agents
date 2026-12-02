@@ -41,6 +41,31 @@ which is absent from the partitions of $2n$ and present in the
 partitions of $2n+2$ for infinitely many $n$ in that class.
 [Lean proof](PrescribedPrime.lean) · [Axiom report](check-prescribed.log)
 
+## Least summands at neighboring even numbers
+
+For each given twin-prime pair $(p,p+2)$ there are infinitely many
+consecutive even integers whose least prime summands are precisely $p$
+and $p+2$, in that order. The two representations share a single prime
+partner $q$. Similarly, the least summands **3, 5, 7** occur on three
+consecutive even integers infinitely often. These statements apply to the
+given primes individually and do not require the twin-prime conjecture.
+[Lean proofs](LocalPartitions.lean) · [Axiom report](check-local-partitions.log)
+
+More generally fix a compatible center progression, a prime $p$, a window
+radius $J$ and a summand cap $T$. There are arbitrarily large $n$ in
+that progression and primes $q>T$ with $p+q=2n$ for which, simultaneously
+for every $0\le h\le2J$ and $0\le r\le T$,
+
+$$2(n-J+h)-r\text{ is prime}\quad\Longleftrightarrow\quad r+2J=p+2h.$$
+
+Thus at each position one checks only whether that remaining candidate
+is itself a prime at most $T$. The proof isolates $q$ in a window
+containing every candidate complementary value. Choosing $p>T+2J$
+gives arbitrarily long intervals of consecutive even numbers with no
+prime summand at most $T$ anywhere, and the middle even number has the
+explicit representation $p+q$. One can also prescribe a prime-free
+neighborhood about the middle center.
+
 ## Construction
 
 For a positive modulus $K$, let $t$ be the product of its distinct

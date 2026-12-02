@@ -1,0 +1,4 @@
+'GoldbachCenters.local_partitions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCenters.represented_in_small_summand_desert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCenters.twin_least_summands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCenters.three_five_seven' depends on axioms: [propext, Classical.choice, Quot.sound]
