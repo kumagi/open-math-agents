@@ -8,15 +8,15 @@ mod = runpy.run_path(str(Path(__file__).with_name('periodic-decision.py')))
 
 
 def columns(lo,hi):
-    even, odd = mod['components'](hi+1)
+    even, odd = mod['signed_components'](range(lo,hi+1),range(lo,hi+2))
     pairs = [(c,d) for c in range(lo,hi+1) for d in range(c,hi+2)]
-    depth = max(len(poly) for poly in (*even.values(),*odd.values()))
+    lags = sorted(set().union(*(poly.keys() for poly in (*even.values(),*odd.values()))))
     cols = []
     for j in range(1,4):
         rows = []
-        for h in range(depth):
-            raw = [(even[c][h][j] if h<len(even[c]) else 0)
-                   +(odd[d][h][j] if h<len(odd[d]) else 0) for c,d in pairs]
+        for h in lags:
+            raw = [(even[c][h][j] if h in even[c] else 0)
+                   +(odd[d][h][j] if h in odd[d] else 0) for c,d in pairs]
             rows.append(raw)
         den = lcm(*(v.denominator for row in rows for v in row))
         cols.append([[int(v*den) for v in row] for row in rows])
