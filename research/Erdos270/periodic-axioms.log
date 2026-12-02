@@ -1,0 +1,2 @@
+'Erdos270Binary.periodic_pair_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Binary.riccati_at_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
