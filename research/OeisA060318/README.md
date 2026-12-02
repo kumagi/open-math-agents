@@ -1,17 +1,17 @@
-# Ternary digits of shifted powers of two through one quintillion
+# Ternary digits of shifted powers of two through $10^{19}$
 
-For every integer $0\le n\le10^{18}$, the ternary expansion of
+For every integer $0\le n\le10^{19}$, the ternary expansion of
 $2^n-1$ contains a digit two except at $n=0,1,2,5,8$.
 In particular, for odd $n\ge3$ in this range the only exception is
 5. This is a finite verification of the digit question associated
 with [OEIS A060318](https://oeis.org/A060318) and
 [OEIS A370662](https://oeis.org/A370662).
 
-The 80-digit traversal finds 12,333 exponents with no two among
+The 80-digit traversal finds 122,196 exponents with no two among
 their lowest 80 digits. Python recomputes their residues independently
 by modular exponentiation and checks the low 160 digits. The latest
-first digit two occurs at position 102, indexed from zero at the least
-significant digit, for $n=422{,}881{,}846{,}170{,}517{,}345$.
+first digit two occurs at position 104, indexed from zero at the least
+significant digit, for three exponents, including $n=7{,}821{,}308{,}023{,}157{,}893{,}847$.
 The five exceptions are checked using their full expansions.
 
 ## Exact residue traversal
@@ -96,7 +96,24 @@ uses 16 modules.
 [Kernel axiom report through $10^9$](check-ternary-1b-sharded.log)
 · [Report through $10^8$](check-ternary-100m-sharded.log)
 
-## Replay
+## Verification through $10^{19}$
+
+The 256-shard search handles an extra representative in the final residue class when it fits below the exponent bound.
+It checks the remaining room before unsigned additions. All 122,196 low-digit survivors were audited again by Python.
+The independent Lean theorem covers every exponent through $10^{10}$ and reduces 128 kernel-checked chunks to the same five exceptions.
+To replay the kernel run, use the instructions below with generator arguments
+<code>10000000000 75 12 64</code>. [Kernel axiom report](check-ternary-10b-sharded.log)
+
+    c++ -O3 -std=c++17 shifted-ternary-shards-large.cpp -o shifted-large
+    mkdir -p shards-10qi
+    for i in $(seq 0 255); do
+      ./shifted-large 10000000000000000000 "$i" 256 > "shards-10qi/$i.tsv"
+    done
+    python3 collect-shards.py shards-10qi 10000000000000000000 256 > search-wide-10qi.tsv
+    shasum -a 256 -c search-wide-10qi.sha256
+    python3 audit-survivors.py search-wide-10qi.tsv --digits 80 | diff -u audit-10qi.tsv -
+
+## Earlier replays
 
     c++ -O3 -std=c++17 shifted-ternary-shards.cpp -o shifted-ternary-shards
     mkdir -p shards-1qi
