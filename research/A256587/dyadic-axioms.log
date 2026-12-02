@@ -1,0 +1,2 @@
+'A256587DyadicLaw.permutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A256587DyadicLaw.floor_expansion' depends on axioms: [propext, Quot.sound]

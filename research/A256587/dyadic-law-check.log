@@ -1,0 +1,5 @@
+every (low remainder, dyadic summand) has exactly two roots for k=0..14
+limiting mean of median/n 0.234847912
+n 100000 total 383 odd medians 190 mean odd median/n 0.238337895
+n 1000000 total 1581 odd medians 789 mean odd median/n 0.229671857
+n 1000003 total 1156 odd medians 564 mean odd median/n 0.232775238
