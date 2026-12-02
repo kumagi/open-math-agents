@@ -1,0 +1,7 @@
+block 4096 clock bits 145 width bits 136
+block 4097 clock bits 145 width bits 136
+block 8191 clock bits 169 width bits 160
+block 8192 clock bits 170 width bits 160
+block 16384 clock bits 197 width bits 186
+block 32768 clock bits 226 width bits 214
+exponent 9/10 sufficient log2(block) 304

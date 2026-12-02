@@ -45,3 +45,5 @@ For absolute normality fix an integer base, a finite digit word of length $l$, a
 The step-size and next-block inequalities have [Lean proofs](StaircaseDimension.lean). [Kernel report](staircase-axioms.log) The dimension arguments above are written proofs. When growth oscillates between two exponents the [packing and Hausdorff dimensions can differ](PackingSpectrum.md).
 
 The same monotone setting contains a [residual family of Liouville sums of packing dimension one](LiouvilleCategory.md).
+
+An [effective clock and path selection](ComputableNormal.md) also give a computable order with the stated normality and irrationality exponent. The [prefix lengths](PrefixCoverLaw.md) and [neighborhood entropy](TubeEntropy.md) quantify the measure-zero property.

@@ -1,0 +1,2 @@
+'Erdos270PrefixCover.hull_count_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270PrefixCover.plateau_difference' depends on axioms: [propext, Classical.choice, Quot.sound]

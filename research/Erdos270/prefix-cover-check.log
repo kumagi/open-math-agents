@@ -1,0 +1,6 @@
+disjoint rational prefix hulls and total mass identities checked: 23019
+n 10 n * L(n,2) 1.2577311393
+n 100 n * L(n,2) 1.6564244970
+n 1000 n * L(n,2) 1.7118713330
+n 10000 n * L(n,2) 1.7176384338
+top-height adaptive hull cancellation checked
