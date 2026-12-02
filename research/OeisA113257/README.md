@@ -37,6 +37,19 @@ The two larger divisors are 85,036,321 at index 653 and 111,509,771 at
 index 694. Python modular exponentiation independently checks all 195
 certificate rows against the defining sum.
 
+The base-two Fermat test also proves that the term at index 510 is
+composite. The least nonnegative residue of $2^{a(510)-1}$ modulo
+$a(510)$ is congruent to 697,318,581 modulo 1,000,000,007.
+An independent Python summation matches the 2,404,536-bit input and
+its residue 379,914,787. Combining this result with the proper
+divisors above gives a contiguous computational verification
+of compositeness from index 3 through 605. In the interval from
+501 through 700 the remaining indices are 606, 609, 637 and 678.
+
+    ./check-fermat 510 | diff -u fermat-510.tsv -
+
+[Input fingerprint](term-510.tsv) · [Fermat test output](fermat-510.tsv)
+
 [FiniteNextExtension.lean](FiniteNextExtension.lean) proves compositeness
 at 293 of the 300 indices from 701 through 1000, using proper divisors
 that are also independently checked by Python modular exponentiation.
