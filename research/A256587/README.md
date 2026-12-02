@@ -24,19 +24,41 @@ given polygonal threshold. The analytic almost-universality theorem is
 invoked from the paper and no numerical threshold is asserted.
 [Haensch–Kane](https://arxiv.org/abs/1607.06573) · [Lean bridge](OddPolygonal.lean)
 
-The [project reduction](proposal.lean) uses this conversion directly.
-The two remaining statements ask for the even inputs above 4,096 and the
-odd inputs $2m+9>4096$ for which $m$ is a three-18-gonal exception.
-The second set is finite by the cited theorem. Both statements ask for
-ordered representations in the original set. The reduction passed the
-project's local kernel checker. [Verdict](official-check.log)
-
 For $0\le m\le1048576$, exact bit sets find 743 exceptions to three
 18-gonal numbers, the largest in this interval being 212048. Allowing
 the second family $2(8z^2-5z)+1$, coming from $16z-5$, gives all-odd
 representations except at $m=7,8,9$ in this interval. The calculation
 also checks the mixed formula against direct enumeration through $m=4096$.
 [Exact computation](check-polygons.py) · [Output](check-polygons.log)
+
+## All sufficiently large integers congruent to 10 modulo 18
+
+Take the same three polygonal parameters and write $X=16x-7$, $Y=16y-7$,
+$Z=16z-7$. Their squares sum to $32m+147$. Apply one of three integer
+matrices with $A^t A=9I$. The first matrix has rows $(2,2,1)$, $(1,-2,2)$,
+$(2,-1,-2)$. The other two follow by permuting the input coordinates
+and, where necessary, reversing the sign of an output. For each matrix
+the transformed squares have residues $9,17,17$ modulo 32, respectively.
+Their floors after division by 16 are permitted summands with parities
+even, odd, odd. They sum to $(9(32m+147)-11)/16=18m+82$.
+
+The ordering matters. For every integral triple,
+at least one of the three matrices puts its first row at the minimum
+or maximum absolute output. The odd middle floor then survives sorting.
+The [three-matrix lemma](RotationGeometry.lean) reduces this claim to
+linear inequalities, all checked by Lean. The [even bridge](EvenRotation.lean)
+checks the residues, the exact sum, and the ordered representation.
+Haensch–Kane now also covers every sufficiently large $n\equiv10\pmod{18}$.
+Together with the odd case, the covered residue classes have natural
+density $5/9$ among all positive integers.
+
+The [project reduction](proposal.lean) leaves two obligations above 4,096.
+The even one concerns inputs outside $18m+82$ with $m$ represented by
+three generalized 18-gonal numbers. The odd one concerns the finite
+exceptional inputs $2m+9$ for which $m$ lacks a three-18-gonal representation.
+The source paper gives the qualitative finiteness invoked here. The
+conversion from both complementary assumptions to the parent target
+passed the project's local kernel checker. [Verdict](official-check.log)
 
 ## Centered inputs
 
