@@ -1,0 +1,4 @@
+all coefficients compared individually through 65536
+direct truncated evaluation 1 mod 1000000007 = 997492727
+direct truncated evaluation 147 mod 1000000007 = 593381095
+direct truncated evaluation 683 mod 1000000009 = 874828983
