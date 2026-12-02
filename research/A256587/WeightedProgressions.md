@@ -1,0 +1,19 @@
+# Effective progression selection for arbitrary positive ternary weights
+
+Fix positive integer weights $w_1,w_2,w_3$, a modulus $m\ge1$, and prescribed ordered summand classes $t_1,t_2,t_3\bmod m$. Suppose each class contains at least one value $T_i=\lfloor(i+1)(i+2)/4\rfloor$. There is an explicitly constructible infinite arithmetic progression of integers $n$ such that **every sufficiently large member** admits $\gg_\epsilon n^{1/2-\epsilon}$ representations
+$$
+ n=w_1 x_1+w_2 x_2+w_3 x_3,\qquad x_1<x_2<x_3,\qquad x_i\equiv t_i\bmod m,
+$$
+by allowed summands. The progression is effective; the threshold and implied constant can depend on the fixed data and are ineffective. This statement allows any weights and modulus and asserts positivity on a progression. The earlier [nine-weight result](WeightedAlmostUniversality.md) asserts almost universality for its specific unconditioned families.
+
+Choose positive odd $u_i\ge3$ with $\lfloor u_i^2/16\rfloor\equiv t_i\bmod m$. This test and choice are finite because the floor residues are periodic in $u_i$ modulo $Q=16m$. Put $r_i=u_i^2\bmod16$, $R=\sum_i w_i r_i$, $n_0=\sum_i w_i\lfloor u_i^2/16\rfloor$, and $M_0=16n_0+R=\sum_i w_i u_i^2>0$. Search on the coset of coordinates $u_i\bmod Q$ at norm $M=16n+R$. The diagonal integral form on parameters has level supported on primes dividing $2Qw_1w_2w_3$ (its Gram matrix is $2Q^2\,\mathrm{diag}(w_i)$).
+
+For each prime $p$ in that support, or in the larger list $p\mid2Qw_1w_2w_3$, set
+$$
+ b_p=\max\{2v_p(2w_3 Q u_3)+1,\ v_p(M_0)+1,\ v_p(Q)\}.
+$$
+Require $n\equiv n_0\bmod A$ with $A=\prod p^{b_p}$. The norm then has exactly the fixed valuation $v_p(M_0)$ at these primes. It has positive local coset density: at parameters zero the first partial derivative with respect to the third parameter is $2w_3Q u_3$, while the residual norm difference vanishes to order at least $b_p$. The one-variable strong Hensel lemma supplies a solution; the same applies with the first two parameters varying in a sufficiently small open ball. At the lifted root the derivative has its original finite valuation, so the local density is positive. At every other odd prime the coordinates are unrestricted and the weights are units. A smooth solution modulo $p$ exists with third coordinate one because each of the sets of weighted squares $w_1x^2$ and $M-w_3-w_2y^2$ has size $(p+1)/2$ in the field. Lifting gives positive density there too.
+
+Choose any prime $\ell\nmid 2Qw_1w_2w_3$ and impose the additional congruence $16n+R\equiv\ell\bmod\ell^2$. The Chinese remainder theorem combines it with the first progression. The norm has an odd valuation at the new prime, so it cannot belong to a unary theta square class supported at the level. Thus the spinor-genus coefficient equals the genus coefficient. Valuations at the level primes have been fixed, all anisotropic primes are in that finite list, and the other local conditions have just been checked. The genus lower bound and the angular equidistribution theorem yield $\gg_\epsilon M^{1/2-\epsilon}$ lattice points in any fixed positive-area spherical patch on the ellipsoid inside $0<X_1<X_2<X_3$. Take a compact patch in the interior. For large $M$ the floors of $X_i^2/16$ then increase strictly. Each positive odd coordinate $\ge3$ gives a different floor and the floor sum equals $n$. [Duke–Schulze-Pillot, Lemmas 4–5 and Theorem 3](https://www.math.ucla.edu/~wdduke/preprints/lattice2.pdf)
+
+Without the extra congruence at $\ell$, the same proof works except possibly when $16n+R$ belongs to finitely many fixed square classes. Up to $X$ these account for only $O(\sqrt X)$ integers. Hence the prescribed pattern also occurs for a relative-density-one subset of the original progression modulo $A$. For weights one and modulus three times a power of two there is a [complete all-large-$n$ classification](TernaryDistribution.md).
