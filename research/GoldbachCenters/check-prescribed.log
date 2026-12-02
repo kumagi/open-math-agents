@@ -1,0 +1,4 @@
+'GoldbachCenters.lift_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCenters.prescribed_least_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCenters.every_odd_prime_occurs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachCenters.new_summand_in_every_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
