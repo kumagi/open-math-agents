@@ -6,6 +6,8 @@ $$W(n)=\sum_{2\le d\le D,\ (d,n)=1}\frac{|\mu(d)|\log d}{\varphi(d)}.$$
 
 Then $24|\vartheta(n)-n|W(n)\le n$. This discharges the scalar recentering estimate in the stated reduction by a published explicit prime number theorem, an elementary divisor estimate and a reproducible finite calculation. The [Lean file](Reduction.lean) checks the implication from these three inputs. Their separate verification status is described below. [Parent reduction](https://github.com/lefttosolve2/open-math-agents/pull/174324)
 
+A separate [unconditional Lean theorem](strong-pnt/README.md) proves that the normalized scalar error tends to zero faster than every fixed inverse power of the logarithm. It gives the large-index conclusion with an unspecified threshold. The explicit threshold in the all-index argument comes from BKLNW.
+
 ## Odd inverse totients
 
 For $t\ge1$, the sum of $1/\varphi(d)$ over odd $d\le t$ is at most $\tfrac32(1+\tfrac12\log t)$. Indeed, Euler's product gives

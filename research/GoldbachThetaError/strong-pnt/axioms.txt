@@ -1,0 +1,3 @@
+'GoldbachThetaDecay.theta_log_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachThetaDecay.odd_scalar_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GoldbachThetaDecay.eventual_even_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
