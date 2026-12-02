@@ -1,4 +1,4 @@
-"""Cross-check the first marked row using an absolute tape with no width limit."""
+"""Cross-check successive marked rows using an absolute tape with no width limit."""
 
 import argparse
 from itertools import product
@@ -84,11 +84,14 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--half", action="store_true")
     mode.add_argument("--two", action="store_true")
+    mode.add_argument("--three", action="store_true")
+    parser.add_argument("--shard", type=int, choices=range(25))
     parser.add_argument("--limit", type=int, default=96)
     args = parser.parse_args()
     if args.limit < 8:
         parser.error("limit must include the first marked read")
-    check_half = args.half or args.two
+    two_or_more = args.two or args.three
+    check_half = args.half or two_or_more
     rows = tuple(enumerate(OPERATIONS))
     totals = [[0, 0, 0, 0, 0] for _ in range(9)]
     latest = [0] * 5
@@ -98,7 +101,8 @@ def main():
         totals[start][category] += 1
         latest[category] = max(latest[category], end)
 
-    for free in product(rows, repeat=4):
+    first_codes = rows if args.shard is None else (rows[args.shard],)
+    for free in product(first_codes,rows,rows,rows):
         entries = (rows[6], *free)
         first = first_marked(tuple(op for _, op in entries))
         if first is None:
@@ -108,7 +112,7 @@ def main():
         for code in range(1, 21):
             marked[first_state] = code
             outcome = classify(entries, first, marked, check_half, args.limit)
-            if not args.two:
+            if not two_or_more:
                 record(start, outcome)
             elif outcome[0] == 2:
                 second = outcome[2]
@@ -116,18 +120,30 @@ def main():
                 assert second_state != first_state and marked[second_state] is MISSING
                 for second_code in range(25):
                     marked[second_state] = second_code
-                    record(start, classify(entries, second, marked, True, args.limit))
+                    after_second = classify(entries, second, marked, True, args.limit)
+                    if not args.three:
+                        record(start, after_second)
+                    elif after_second[0] == 2:
+                        third = after_second[2]
+                        third_state = third[2]
+                        assert marked[third_state] is MISSING
+                        for third_code in range(25):
+                            marked[third_state] = third_code
+                            record(start, classify(entries, third, marked, True, args.limit))
+                        marked[third_state] = MISSING
                 marked[second_state] = MISSING
 
-    if not args.two:
+    if args.shard is not None:
+        pass
+    elif not two_or_more:
         assert sum(sum(row) for row in totals) == 20 * 78202
     elif args.limit == 96:
-        assert sum(sum(row) for row in totals) == 25 * 596236
+        assert sum(sum(row) for row in totals) == 25 * (4957350 if args.three else 596236)
     header = "first-one\thalt\trepeats\tneeds-row\tcutoff"
     print(header + ("\tdrifting" if check_half else ""))
     for time in range(3, 9):
         print(time, *totals[time][:5 if check_half else 4], sep="\t")
-    if args.two:
+    if two_or_more:
         print("latest", *latest, sep="\t")
 
 

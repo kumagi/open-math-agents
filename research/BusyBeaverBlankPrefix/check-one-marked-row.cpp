@@ -1,4 +1,4 @@
-// Resolve machines that need at most the first read-one instruction.
+// Classify partial five-state machines at successive first reads of marked rows.
 #include <algorithm>
 #include <array>
 #include <bitset>
@@ -120,7 +120,8 @@ Outcome classify(Config config, unsigned elapsed, const Rows& blank,
 
 int main(int argc, char** argv) {
     const std::string_view mode = argc > 1 ? argv[1] : "";
-    const bool two = mode == "--two";
+    const bool three = mode == "--three";
+    const bool two = three || mode == "--two";
     const bool check_half = two || mode == "--half";
     if (argc > 2 || (argc != 1 && !check_half)) {
         return 2;
@@ -153,7 +154,20 @@ int main(int argc, char** argv) {
                                     }
                                     for (unsigned other = 0; other < 25; ++other) {
                                         marked[first.config.state] = other;
-                                        count(n, classify(first.config, first.time, rows, marked, true));
+                                        const auto second = classify(first.config, first.time, rows, marked, true);
+                                        if (!three) {
+                                            count(n, second);
+                                        } else if (second.result == Result::needs_row) {
+                                            unsigned& next = marked[second.config.state];
+                                            if (next != missing) {
+                                                throw std::logic_error("the third row was already assigned");
+                                            }
+                                            for (unsigned third = 0; third < 25; ++third) {
+                                                next = third;
+                                                count(n, classify(second.config, second.time, rows, marked, true));
+                                            }
+                                            next = missing;
+                                        }
                                     }
                                     marked[first.config.state] = missing;
                                 }

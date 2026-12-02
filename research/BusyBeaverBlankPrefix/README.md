@@ -16,6 +16,30 @@ the convention where a transition can write and then enter the
 halting state.
 [Runtime transfer](Remaining.lean) · [Axiom report](check-remaining.log)
 
+## Branching on a third read-one instruction
+
+At the first read of a third unassigned marked row, the 4,957,350
+two-row branches have 123,933,750 children. Each child stands for
+625 named completions. The C++ enumeration and independent Python
+simulation agree on every entry of the [report](three-marked-rows.tsv).
+
+| Outcome by step 96 | Branches |
+| --- | ---: |
+| Halts | 29,588,145 |
+| Repeats a head-relative configuration | 24,192,429 |
+| Reads a fourth unassigned marked row | 32,036,280 |
+| Reaches the cutoff | 1,951,347 |
+| Satisfies a drifting half-tape cycle | 36,165,549 |
+
+Counting these unresolved children and the 48,954 earlier two-row
+cutoffs left by finite-window closure gives **22,007,173,125** remaining
+named tables in this normalized first-transition family.
+The reported maximum halting time at this stage is 65.
+
+    c++ -O3 -std=c++17 check-one-marked-row.cpp -o check-marked
+    ./check-marked --three | diff -u three-marked-rows.tsv -
+    python3 check-one-marked-row.py --three | diff -u three-marked-rows.tsv -
+
 ## Finite windows certify more nonhalting branches
 
 Among the 126,812 two-row branches still running at step 96, a
