@@ -1,5 +1,13 @@
 # Irrationality near the identity in Erdős Problem 270
 
+
+## Jump rate at a given relative order
+
+If the factorial series is rational and the monotone unbounded order is eventually at most its index, the normalized jump is eventually at most
+$C(f(n)/n)+\varepsilon$, where $C(x)=1+x-(1+x)\log(1+x)+x\log x$.
+This excludes a half-linear staircase with jumps of order $0.624n/\log n$.
+[Proof and example](Entropy.md) · [Lean source](EntropyJump.lean) · [Axiom report](check-EntropyJump.log)
+
 ## Jumps between successive orders
 
 If the series is rational and $f(n)\le n$ eventually, then for every

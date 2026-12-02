@@ -1,0 +1,4 @@
+'Erdos270Jumps.jump_cost_on_subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_jump_cost_of_pnt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.entropy_binomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.eventual_entropy_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
