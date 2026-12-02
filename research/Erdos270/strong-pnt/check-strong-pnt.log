@@ -1,0 +1,2 @@
+'Erdos270Jumps.verified_psi_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Jumps.unconditional_jump_cost' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -7,6 +7,8 @@ $$
 $$
 Use $0\log0=0$. Along any subsequence on which $f(n)/n\to x$, one may replace $C(f(n)/n)$ with $C(x)$. Both bounds use the prime number theorem in its ordinary Chebyshev form. The [Lean source](EntropyJump.lean) takes this analytic input explicitly and proves the finite entropy estimate, the uniform bound and the subsequence statement. [Axiom report](check-EntropyJump.log)
 
+The [standalone Lean proof](strong-pnt/README.md) supplies this analytic input and checks the jump bound with no PNT hypothesis.
+
 ## A necessary finite inequality
 
 The [integer obstruction](Jumps.md) supplies a lower bound for the least common multiple through $N$ in terms of $\binom{N}{m}$ and a power of $N+2$. For positive $n,m$, the terms $T_j=\binom Nj m^j n^{N-j}$ have a maximum at $j=m$. Indeed $(j+1)n T_{j+1}=(N-j)mT_j$, and the right-hand multiplier is larger up to $j=m-1$ and smaller thereafter. Summing the binomial expansion gives $(n+m)^{n+m}\le(N+1)T_m$. Taking logarithms and restoring the one missing power in the integer obstruction gives, for every sufficiently large $n$,

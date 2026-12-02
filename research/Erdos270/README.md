@@ -6,7 +6,7 @@
 If the factorial series is rational and the monotone unbounded order is eventually at most its index, the normalized jump is eventually at most
 $C(f(n)/n)+\varepsilon$, where $C(x)=1+x-(1+x)\log(1+x)+x\log x$.
 This excludes a half-linear staircase with jumps of order $0.624n/\log n$.
-[Proof and example](Entropy.md) · [Lean source](EntropyJump.lean) · [Axiom report](check-EntropyJump.log)
+[Unconditional Lean proof with the formal PNT](strong-pnt/README.md) · [Proof and example](Entropy.md) · [Lean source](EntropyJump.lean) · [Axiom report](check-EntropyJump.log)
 
 ## Jumps between successive orders
 
