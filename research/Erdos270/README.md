@@ -21,6 +21,28 @@ $u_0=1$, $u_1=3/2$, and $2u_{c+2}=u_{c+1}+(c+2)u_c$.
 All the coefficients are positive.
 [Lean fixed-deficit proof](Deficits.lean) · [Axiom report](check-deficits.log)
 
+## A second-order lower bound
+
+Write $L=\log n$ and $U=\log L$. For a nondecreasing $f$ with
+$f(n)\le n$ eventually, rationality of $S(f)$ forces
+$$
+n-f(n)>\frac{L}{U-\log U+50}
+$$
+at every sufficiently large index. In particular, for **each fixed
+real** $A$, the deficit eventually exceeds $L/(U-A)$.
+Taking $A=0$ gives the full leading coefficient one. The constant
+50 is an explicit choice from the estimates.
+
+To see where the third logarithm enters, put $c=n-f(n)$. At a return
+$c\le L/(U-\log U+50)$ one has $c+2\le4L/U$ for large $n$.
+Thus $\log(c+2)\le U-\log U+\log 4$. The previously proved bound
+on the logarithm of the window cost is at most $c\log(c+2)+18(c+1)+2$.
+For $c\ge1$ this puts the logarithm strictly below $L-\log 2$.
+Bounded $c=0$ also satisfies that inequality for large $n$.
+The existing integer-window criterion now applies.
+
+[Lean proof](IteratedLogGap.lean) · [Axiom report](check-IteratedLogGap.log)
+
 ## A necessary gap for a rational sum
 
 Suppose $f$ is nondecreasing and eventually $f(n)\le n$. If $S(f)$
@@ -90,7 +112,8 @@ Run this from the research directory.
       lake env lean --root="$work" -o "$work/$module.olean" "$work/$module.lean" || exit
     done
     lake env lean --root="$work" "$work/Deficits.lean"
-    lake env lean --root="$work" "$work/NearReturnLog.lean"
+    lake env lean --root="$work" -o "$work/NearReturnLog.olean" "$work/NearReturnLog.lean"
+    lake env lean --root="$work" "$work/IteratedLogGap.lean"
 
 ## Slowly growing variable deficits
 

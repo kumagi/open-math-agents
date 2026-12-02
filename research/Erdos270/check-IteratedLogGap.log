@@ -1,0 +1,3 @@
+'Erdos270NearReturns.irrational_of_frequent_iterated_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270NearReturns.eventual_iterated_gap_of_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270NearReturns.eventual_shifted_log_gap' depends on axioms: [propext, Classical.choice, Quot.sound]

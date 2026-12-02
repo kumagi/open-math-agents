@@ -35,7 +35,7 @@ private theorem window_cost_le (J : ℕ) :
   rw [pow_succ]
   exact h.trans_eq (by ring)
 
-private theorem window_log_linear (c : ℕ) :
+theorem window_log_linear (c : ℕ) :
     Real.log (nearWindowCost (c+1)) ≤
       (c:ℝ)*Real.log ((c:ℝ)+2)+
         ((c:ℝ)+1)*(4+4*Real.log 2+2*Real.log 5+2)+Real.log 3 := by
