@@ -1,0 +1,23 @@
+Gaussian transfer verified on all 512 odd-norm residue pairs modulo 32
+X=1024 H=1 pair_sums=2 low=53 high=18
+X=1024 H=3 pair_sums=5 low=131 high=36
+X=1024 H=4 pair_sums=5 low=131 high=45
+X=1024 H=8 pair_sums=11 low=287 high=63
+X=1024 largest_least=217 largest_doubled_defect=541
+X=4096 H=1 pair_sums=2 low=106 high=38
+X=4096 H=3 pair_sums=5 low=265 high=78
+X=4096 H=8 pair_sums=11 low=583 high=138
+X=4096 H=16 pair_sums=11 low=583 high=198
+X=4096 largest_least=495 largest_doubled_defect=1894
+X=16384 H=1 pair_sums=2 low=212 high=74
+X=16384 H=3 pair_sums=5 low=530 high=148
+X=16384 H=8 pair_sums=11 low=1166 high=259
+X=16384 H=16 pair_sums=11 low=1166 high=370
+X=16384 H=32 pair_sums=21 low=2226 high=555
+X=16384 largest_least=1463 largest_doubled_defect=5197
+X=65536 H=1 pair_sums=2 low=424 high=152
+X=65536 H=3 pair_sums=5 low=1060 high=304
+X=65536 H=8 pair_sums=11 low=2332 high=532
+X=65536 H=32 pair_sums=21 low=4452 high=1140
+X=65536 H=64 pair_sums=48 low=10176 high=1672
+X=65536 largest_least=3751 largest_doubled_defect=16604
