@@ -1,0 +1,5 @@
+all ordered patterns up to permutation, unit weights, moduli 1..8
+density one for all nine Sun weight triples
+(1, 3, 9) 3 (2, 2, 2) density 13/216 finite upper densities 5/81,5/81,44/729,44/729
+(1, 3, 3) 3 (2, 2, 2) density 5/72 finite upper densities 2/27,17/243,17/243,152/2187
+(1, 13, 169) 1 (0, 0, 0) density 139/169 finite upper densities 139/169,139/169
