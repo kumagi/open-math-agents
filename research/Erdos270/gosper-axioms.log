@@ -1,0 +1,2 @@
+'Erdos270Gosper.four_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos270Gosper.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -86,7 +86,7 @@ def signed_components(c_values,d_values):
     return tables
 
 
-def decide(even_offsets, odd_offsets):
+def coordinate_vector(even_offsets, odd_offsets):
     p = len(even_offsets)
     if not p or p != len(odd_offsets):
         raise ValueError("supply equal nonempty periods of integer offsets")
@@ -98,12 +98,18 @@ def decide(even_offsets, odd_offsets):
                 row = rows[(r+h) % p]
                 for i, entry in enumerate(v):
                     row[i] += entry
-    for n,row in enumerate(rows):
-        for i,name in enumerate(('J','T','B1'),1):
-            if row[i]:
-                return ('transcendental', n, name, row[i])
     c0 = even_offsets[0]
-    return ('rational', rows[0][0] - (Q(1, factorial(c0)) if c0>=0 else 0))
+    constant = rows[0][0] - (Q(1, factorial(c0)) if c0>=0 else 0)
+    return [constant] + [v for row in rows for v in row[1:]]
+
+
+def decide(even_offsets, odd_offsets):
+    vector = coordinate_vector(even_offsets,odd_offsets)
+    for i, entry in enumerate(vector[1:]):
+        if entry:
+            lag, component = divmod(i,3)
+            return ('transcendental', lag, ('J','T','B1')[component], entry)
+    return ('rational', vector[0])
 
 
 def offsets(word):
