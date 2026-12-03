@@ -1,0 +1,3 @@
+1 <= m <= 524288. Neither, exactly one, both: [240, 21, 524027]
+Off-square failures for z^2=1 mod 16: [9, 12, 17, 18, 24, 27, 72, 99, 199, 342]
+Off-square failures for z^2=9 mod 16: [2, 4, 7, 22, 42, 69, 77, 147, 168]
