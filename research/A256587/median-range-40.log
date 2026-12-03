@@ -1,0 +1,27 @@
+direct 2 32767
+checked 32768 65535 pair_limit 16384 max_shifts 12 individual 0
+checked 65536 131071 pair_limit 32768 max_shifts 13 individual 0
+checked 131072 262143 pair_limit 65408 max_shifts 18 individual 0
+checked 262144 524287 pair_limit 92672 max_shifts 15 individual 0
+checked 524288 1048575 pair_limit 130944 max_shifts 17 individual 0
+checked 1048576 2097151 pair_limit 185344 max_shifts 18 individual 0
+checked 2097152 4194303 pair_limit 262016 max_shifts 20 individual 0
+checked 4194304 8388607 pair_limit 370688 max_shifts 24 individual 0
+checked 8388608 16777215 pair_limit 524160 max_shifts 24 individual 0
+checked 16777216 33554431 pair_limit 741376 max_shifts 24 individual 0
+checked 33554432 67108863 pair_limit 1048448 max_shifts 27 individual 0
+checked 67108864 134217727 pair_limit 1482880 max_shifts 25 individual 0
+checked 134217728 268435455 pair_limit 2097024 max_shifts 26 individual 0
+checked 268435456 536870911 pair_limit 2965760 max_shifts 28 individual 0
+checked 536870912 1073741823 pair_limit 4194176 max_shifts 32 individual 0
+checked 1073741824 2147483647 pair_limit 5931520 max_shifts 31 individual 0
+checked 2147483648 4294967295 pair_limit 8388480 max_shifts 32 individual 0
+checked 4294967296 8589934591 pair_limit 11863168 max_shifts 36 individual 0
+checked 8589934592 17179869183 pair_limit 16777088 max_shifts 41 individual 0
+checked 17179869184 34359738367 pair_limit 23726464 max_shifts 40 individual 0
+checked 34359738368 68719476735 pair_limit 33554304 max_shifts 43 individual 0
+checked 68719476736 137438953471 pair_limit 47453056 max_shifts 42 individual 0
+checked 137438953472 274877906943 pair_limit 67108736 max_shifts 43 individual 0
+checked 274877906944 549755813887 pair_limit 94906240 max_shifts 44 individual 0
+checked 549755813888 1099511627775 pair_limit 134217600 max_shifts 45 individual 0
+checked 1099511627776 1099511627839 pair_limit 134217728 max_shifts 12 individual 0

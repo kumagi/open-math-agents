@@ -1,0 +1,4 @@
+width=1 depth=4 forms=1 tests=12 primes=5 n_bits=71 sha256_unsigned_big_endian=8ae6ba3efc8d7a0c5ad132c2d40e5aa2d44b48e8213779d12addf8365d347119
+first_input=1661474384908916272753
+width=4 depth=24 forms=1 tests=288 primes=148 n_bits=5420 sha256_unsigned_big_endian=742439d5728164ad8132ad0475287012494edfdce817d39240f24c6051eb396e
+width=3 depth=16 forms=10 tests=1824 primes=697 n_bits=29952 sha256_unsigned_big_endian=b9e79ec622504b0324e23813230bd4271175385fee3ff746c042aa1dbccbf6a2

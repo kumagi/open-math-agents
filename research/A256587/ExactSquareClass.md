@@ -6,7 +6,7 @@ $$
 $$
 **if and only if** $q\ne3$ and some prime divisor of $q$ is $3\bmod4$. The positions are labeled, and the theorem allows any size ordering. In particular $q=3$, giving $n=27$, is the unique additional failure outside the infinite obstructed family on this square class. The finite possible exceptional set away from the square class and the corresponding strictly ordered classification are treated in [the angular result](SquareExceptions.md).
 
-The necessity for $q$ having only split factors follows from the odd-square obstruction proved there, also underlying Oh and Sun's theorem. For $q=3$ the last summand alone would be at least $8\cdot4>27$. We give an explicit construction for the converse. [Oh and Sun, Theorem 1.1(ii)](https://arxiv.org/abs/0804.3750)
+The necessity for $q$ having only split factors follows from the odd-square obstruction proved there, also underlying Oh and Sun's theorem. For $q=3$ the last summand alone would be at least $8\cdot4>27$. The construction below refines their quaternion identity (Lemma 3.1) and the three-square argument in their proof of Theorem 1.1(ii). The choice $d=4$ and the two residue systems distinguish the original floor congruences. [Oh and Sun, Theorem 1.1(ii)](https://arxiv.org/abs/0804.3750)
 
 ## Constructing both dyadic residue systems
 
