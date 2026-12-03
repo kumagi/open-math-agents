@@ -1,0 +1,8 @@
+weight 3 base 70 density 691/840 period 51030 classes 41924 missed even residues 4553
+weight 6 base 32 density 1049/1152 period 23328 classes 21230 missed even residues 0
+period 4082400 all nine weights 104470 with either mod-81 median class 8208
+all ten density bound 62767/29495340
+joint complete progression counts by parity 7200 1008
+smallest divisor period contained in the mod-81 certificate 5670 classes 10 first [1148, 1958, 2282, 2768, 3092, 3578, 3902, 4388, 4712, 5522]
+single-parity example 0 residue 1148 period 5670
+single-parity example 1 residue 5927 period 56700
