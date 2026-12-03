@@ -1,0 +1,4 @@
+scale 9 grid 16 matrices 17 valid shifts [11, 19]
+scale 17 grid 4 matrices 19 valid shifts [19]
+scale 27 grid 1 matrices 53 valid shifts [11, 19]
+scale 45 grid 4 matrices 119 valid shifts [3, 11, 19, 27]

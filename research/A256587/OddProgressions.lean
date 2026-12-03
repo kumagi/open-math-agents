@@ -69,7 +69,7 @@ private theorem finite_tables : ∀ small : Bool, ∀ x y z : ZMod 32,
     wanted small r=true → (matrices small).any (fun A => fits r (image A x y z))=true := by
   decide +kernel
 
-private theorem odd_coordinate (x : ℤ) (h : oddCode (x:ZMod 32)=true) :
+theorem odd_coordinate (x : ℤ) (h : oddCode (x:ZMod 32)=true) :
     ∃ i, Odd (term i) ∧ x^2=16*(term i:ℤ)+(lowCode (x:ZMod 32):ℕ) := by
   have a : (x.natAbs:ℤ)^2=x^2 := by rw [Int.natCast_natAbs,sq_abs]
   have cs : (x:ZMod 32)^2=((x.natAbs^2:ℕ):ZMod 32) := by
@@ -97,7 +97,7 @@ private theorem odd_coordinate (x : ℤ) (h : oddCode (x:ZMod 32)=true) :
     have hv : lowCode (x:ZMod 32)=9 := by simp [lowCode,h]
     rw [hv]; omega
 
-private theorem cast_image (A : Mat) (x y z : ℤ) :
+theorem cast_image (A : Mat) (x y z : ℤ) :
     A256587WeightNine.castVec 32 (image A x y z)=image A (x:ZMod 32) y z := by
   simp [A256587WeightNine.castVec,image,dot]
 
