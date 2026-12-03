@@ -14,6 +14,8 @@ $$
 $$
 In particular, the exponent $1/2$ in the [general weighted error bound](WeightedDensity.md) cannot be decreased by a fixed positive amount.
 
+The [exact square-shell criterion](ExactSquareClass.md) now determines every unordered exception on the displayed square class, including the single additional parameter $q=3$.
+
 ## Reduction and exact obstruction
 
 The first and third residues force a low square remainder 1 and divisibility of the odd square root by 5. The middle residue forces remainder 9 and the same divisibility (check squares modulo 5). Dividing all square roots by 5 reduces the norm to

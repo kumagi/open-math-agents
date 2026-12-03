@@ -1,0 +1,3 @@
+'A256587SquareConstruction.square_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A256587SquareConstruction.three_fails' depends on axioms: [propext, Classical.choice, Quot.sound]
+'A256587SquareConstruction.exact_floor_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
