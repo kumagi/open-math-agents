@@ -1,0 +1,34 @@
+# The least successful first index
+
+Let $I(n)$ be the least original index passing the binary norm screen, taking $I(n)=+\infty$ if none does. It is finite for all sufficiently large inputs by the [triangular reduction](ScreenTriangles.md). For every fixed $L\ge1$ there are infinitely many even $n$ for which **each** of $I(n),\ldots,I(n+L-1)$ is at least $c_L\log n$ with $c_L>0$. In the opposite direction, for each $\epsilon>0$ every sufficiently large $n$ satisfies
+$$
+ I(n)\ll_\epsilon n^{1/2-1/175+\epsilon}.
+$$
+
+## Fixed prefixes and typical inputs
+
+Put $s_i=2\lfloor(i+1)(i+2)/4\rfloor$ and use the constant $C$ from [the norm mean-value formula](ScreenMoments.md). For fixed $h\ge1$, among even inputs through $X$ the number satisfying $I(n)<h$ is asymptotic to $hCX/\sqrt{\log X}$. Among odd inputs the multiplier of $CX/\sqrt{\log X}$ is $3h-\mathbf1_{h\ge2}$. Indeed apply the distinct-shift overlap estimate to the affine targets $4n+d-4s_i$ with $d=7$ on even inputs and $d\in\{1,3,9\}$ on odd inputs. Each distinct shift contributes the same leading constant. The odd channels overlap identically once: $9-4s_1=1-4s_0$. This is the only collision since the $s_i$ are distinct even numbers, and $s_1-s_0=2$ is the only gap of two (directly from the floor formula). Boundary inputs $n<s_i$ do not affect a fixed-prefix asymptotic.
+
+For any $h(X)=o(\sqrt{\log X})$, the proportion of all $n\le X$ with $I(n)<h(X)$ tends to zero. Each of the at most $3h(X)$ channels has at most $O(X/\sqrt{\log X})$ hits uniformly, by counting all odd norms through $4X+9$. This argument does not require a uniform version of the fixed-shift overlap estimate.
+
+## A logarithmic lower bound for an entire block
+
+Fix $L$ and write the block as $n+j$, $0\le j<L$, with $n$ even. Its affine targets for each $i<H$ are $4n-4s_i+d$, with $d$ drawn from the fixed finite set of $4j+7$ for even $j$ and $4j+1,4j+3,4j+9$ for odd $j$. Set $y=2i+3$ and $r=y^2\bmod16\in\{1,9\}$. Twice such a target is
+$$
+ 8n+2d+r-y^2 .
+$$
+For all sufficiently large primes $p\equiv2\pmod3$, choose $n\bmod p$ so that every $8n+2d+r$ is a nonzero square. A long enough fixed run of consecutive nonzero quadratic residues modulo $p$ contains a translate of all the constants. Such runs exist for every sufficiently large prime by Davenport's distribution theorem. Lift to any residue of $n\bmod p^2$. [Davenport, Section 9](https://doi.org/10.1007/BF02547751)
+
+Use every such inert prime from a fixed lower limit through $D=\lfloor H^{1/20}\rfloor$. Fix $d$ and one residue $i\bmod8$, so that $r$ is fixed. Writing $i=8j+b$, the variable $y$ is a unit-affine function of $j$ modulo every odd $p^2$. There are two simple square roots modulo $p$. Each has $p$ lifts and exactly one is a square root of the prescribed value modulo $p^2$. Therefore exactly $2(p-1)$ residue classes of $j\bmod p^2$ enforce valuation one of the target at $p$, ruling out a norm. Write $g(p)=2(p-1)/p^2$. For squarefree products $k$ of selected primes, CRT counts simultaneous exclusions in a length-$Y$ interval as $Yg(k)+O(k^2)$, with $g$ multiplicative.
+
+Here are details of the upper sieve. Over squarefree products $d\le D$ of selected primes put $h(d)=\prod_{p\mid d}g(p)/(1-g(p))$ and $G=\sum_{d\le D}h(d)$ over that support. For weights $\lambda_1=1$ supported there, the square of the sum of weights over products whose exclusions occur majorizes the survivor indicator. Its summed main term is $Y\sum_{d,e}\lambda_d\lambda_e g([d,e])$. Put $z_r=\sum_{r\mid d}\lambda_d g(d)$ on that support. Since $1/g((d,e))=\sum_{r\mid(d,e)}1/h(r)$, the quadratic expression is $\sum_r z_r^2/h(r)$. Choose $z_r=\mu(r)h(r)/G$ and invert to obtain the weights. They give $\lambda_1=1$, main term $Y/G$, and $|\lambda_d|\le h(d)/g(d)=\prod_{p\mid d}(1-g(p))^{-1}\le d$. The total absolute remainder is $O(D^8)$ since $[d,e]\le D^2$.
+
+One has $G\gg\log D$. To see this, use primes up to $D^\eta$ with a fixed sufficiently small $\eta>0$. The unrestricted product of $1+h(p)$ over them is comparable to $\log D$, by Mertens' theorem in the inert prime class. In the corresponding product probability measure the expected logarithm of a selected product is $\sum g(p)\log p=O(\eta\log D)$ by partial summation or Chebyshev's bound. Choose $\eta$ small so at least half the mass has product at most $D$. Thus the survivors number $O(H/\log H)$ across all fixed offsets and index classes. [Williams, Mertens' theorem for arithmetic progressions](https://doi.org/10.1016/0022-314X(74)90032-8)
+
+For each surviving index and offset, select a distinct further inert prime $p$ in $(H,2H^2]$ and prescribe $4n-4s_i+d\equiv p\pmod{p^2}$. The prime number theorem in the class supplies enough primes. Now use CRT also with $n\equiv0\pmod2$. The combined modulus has logarithm $O_L(D)+O_L((H/\log H)\log H)=O_L(H)$. Choose its representative at least $H^2$ and below $H^2$ plus that modulus. All tested residuals are nonnegative for large $H$, and every target has an inert prime of exact valuation one. Thus $I(n+j)\ge H$ throughout the block, while $\log n=O_L(H)$ and $n\to\infty$.
+
+## A power-saving upper bound
+
+Put $t=2\lfloor n/2\rfloor$ and $M=8t+15$. In the two-lattice subtraction from [the multiplicity proof](ScreenMultiplicity.md), count signed solutions with $|x|/\sqrt M\le u$. This belt is the complement of two convex polar caps, each of the type allowed in Duke–Schulze-Pillot Theorem 3(ii). Their normalized areas give the fraction $u$; the theorem's error constant depends only on the level and $\epsilon$, uniformly in the cap. Endpoints can also be approached by nearby open caps because each finite shell is discrete. The subtracted odd-coordinate count has main term $u$ times a quantity $\gg_\delta M^{1/2-\delta}$ with error $O_\delta(M^{1/2-1/175+\delta})$. Take $u=M^{-1/175+3\delta}$ with $0<3\delta<1/175$. For all sufficiently large $M$ the main term dominates. The resulting positive first coordinate $|x|=2a+1$ gives an original first index at most $a$, proving the bound. The same subtraction of two caps gives a witness in every band in $|x|/\sqrt M$ of this width. [Duke and Schulze-Pillot, Lemma 1 and Theorem 3(ii)](https://www.math.ucla.edu/~wdduke/preprints/lattice2.pdf)
+
+For a small explicit pair, both 980,554 and 980,555 have first successful index 13. Lean verifies a direct norm witness at 13 and excludes all smaller indices with explicit prime divisors and Legendre symbols. [Kernel proof](LeastScreen.lean) · [Axiom report](least-screen-axioms.log) A separate constructive check produces entire certified arithmetic progressions of blocks, including eight successive inputs with their first 128 indices all excluded. Every exclusion is rechecked against an inert prime to exact valuation one. [Certificate generator](check-least-screen.py) · [Outputs](least-screen-check.log)
