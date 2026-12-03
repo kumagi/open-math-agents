@@ -1,2 +1,3 @@
+'A256587WeightNine.weight_nine_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
 'A256587WeightNine.weight_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
 'A256587WeightNine.unweighted' depends on axioms: [propext, Classical.choice, Quot.sound]

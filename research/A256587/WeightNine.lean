@@ -77,7 +77,7 @@ private theorem homo_cycle (x y z : ZMod 16) (h : homogeneous x y z=true) :
   simp only [homogeneous,Bool.and_eq_true,beq_iff_eq] at h ⊢
   exact ⟨⟨h.2,(h.1.trans h.2).symm⟩,⟨(h.1.trans h.2).symm,h.1⟩⟩
 
-private theorem mixed_shell (M : ℕ) (h8 : M%8=3)
+theorem mixed_shell (M : ℕ) (h8 : M%8=3)
     (h5 : (M:ZMod 5)=0 ∨ (M:ZMod 5)=1 ∨ (M:ZMod 5)=4) :
     ∃ x y z : ℤ, x^2+y^2+z^2=(M:ℤ) ∧ homogeneous x y z=false := by
   obtain ⟨x,y,z,h⟩ := A256587WeightedLegendre.three_squares_of_squarefree
@@ -195,9 +195,9 @@ private theorem natural_mixed (M : ℕ) (h8 : M%8=3)
     contradiction
   exact ⟨a,b,c,norm,mix'⟩
 
-private def shift (n other : ℕ) := if n%5≤2 then 19 else other
+def shift (n other : ℕ) := if n%5≤2 then 19 else other
 
-private theorem shift_mod_five (n other : ℕ) (ho : other%5=1) :
+theorem shift_mod_five (n other : ℕ) (ho : other%5=1) :
     let M := 16*n+shift n other
     (M:ZMod 5)=0 ∨ (M:ZMod 5)=1 ∨ (M:ZMod 5)=4 := by
   dsimp only
@@ -257,6 +257,71 @@ theorem unweighted (n : ℕ) :
   dsimp [M] at hn
   unfold low at hR
   omega
+
+private def tripledLow (x : ℕ) := 9 * low x % 16
+
+private theorem low_triple (x : ℕ) : low (3*x) = tripledLow x := by
+  unfold tripledLow low
+  rw [mul_pow]
+  simp [Nat.mul_mod]
+
+private def fitsLift (a b c R : ℕ) : Prop :=
+  tripledLow a + tripledLow b + 9*low c = R
+
+private instance (a b c R : ℕ) : Decidable (fitsLift a b c R) := by
+  unfold fitsLift; infer_instance
+
+private theorem lifted (n R m : ℕ) (hr : R=11 ∨ R=19 ∨ R=91)
+    (h : 9*m=16*n+R) (h5 : m%5=0 ∨ m%5=1 ∨ m%5=4) :
+    ∃ i j k, n=A256587Centers.term i+A256587Centers.term j+9*A256587Centers.term k := by
+  have hz : (m:ZMod 5)=0 ∨ (m:ZMod 5)=1 ∨ (m:ZMod 5)=4 := by
+    rw [←ZMod.natCast_mod m 5]
+    rcases h5 with e|e|e <;> rw [e] <;> decide
+  have rr : R%8=3 := by rcases hr with e|e|e <;> rw [e]
+  obtain ⟨a,b,c,hn,hm⟩ := natural_mixed m (by omega) hz
+  have table : ∀ a b c : Fin 8, ∀ u : Fin 3,
+      let R := [11,19,91][u.val]?.getD 0
+      9*(low a+low b+low c)%16=R%16 → ¬(low a=low b ∧ low b=low c) →
+      fitsLift a b c R ∨ fitsLift b c a R ∨ fitsLift c a b R := by decide +kernel
+  obtain ⟨u,hr'⟩ : ∃ u : Fin 3, ([11,19,91][u.val]?.getD 0 : ℕ)=R := by
+    rcases hr with rfl|rfl|rfl
+    · exact ⟨0,rfl⟩
+    · exact ⟨1,rfl⟩
+    · exact ⟨2,rfl⟩
+  have red (t : ℕ) : low (t%8)=low t := by
+    have hh := low_shift (t%8) (t/8)
+    rw [Nat.mod_add_div] at hh
+    exact hh.symm
+  have e : 9*(low a+low b+low c)%16=R%16 := by
+    have eq : 9*(a^2+b^2+c^2)%16=R%16 := by rw [hn]; omega
+    simpa only [low,Nat.mul_mod,Nat.add_mod,Nat.mod_mod] using eq
+  have tab := table ⟨a%8,by omega⟩ ⟨b%8,by omega⟩ ⟨c%8,by omega⟩ u
+  dsimp only at tab
+  simp only [hr',fitsLift,tripledLow,red] at tab
+  have fits (x y z : ℕ) (ht : fitsLift x y z R) : usable (3*x) (3*y) (3*z) R := by
+    simpa [usable,low_triple,fitsLift] using ht
+  have norm : (3*a)^2+(3*b)^2+(3*c)^2=16*n+R := by
+    calc
+      _ = 9*(a^2+b^2+c^2) := by ring
+      _ = _ := by rw [hn,h]
+  rcases tab e hm with eq|eq|eq
+  · exact convert_floor norm (fits a b c eq) rr
+  · exact convert_floor (by linarith only [norm] : (3*b)^2+(3*c)^2+(3*a)^2=16*n+R) (fits b c a eq) rr
+  · exact convert_floor (by linarith only [norm] : (3*c)^2+(3*a)^2+(3*b)^2=16*n+R) (fits c a b eq) rr
+
+theorem weight_nine_classes (n : ℕ)
+    (hc : n%3=0 ∨ n%9=5 ∨ (n%9=1 ∧ (n%5=0 ∨ n%5=3 ∨ n%5=4))) :
+    ∃ i j k, n=A256587Centers.term i+A256587Centers.term j+9*A256587Centers.term k := by
+  rcases hc with h|h|⟨h,h'⟩
+  · exact weight_nine n h
+  · by_cases r : n%5≤2
+    · have hx : n%5=0 ∨ n%5=1 ∨ n%5=2 := by omega
+      exact lifted n 19 ((16*n+19)/9) (by decide) (by omega) (by omega)
+    · have hx : n%5=3 ∨ n%5=4 := by omega
+      exact lifted n 91 ((16*n+91)/9) (by decide) (by omega) (by omega)
+  · exact lifted n 11 ((16*n+11)/9) (by decide) (by omega) (by omega)
+
+#print axioms weight_nine_classes
 
 #print axioms weight_nine
 #print axioms unweighted
