@@ -1,0 +1,1 @@
+'A256587OddProgressions.explicit_classes' depends on axioms: [propext, Classical.choice, Quot.sound]

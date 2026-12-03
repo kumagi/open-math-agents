@@ -1,0 +1,15 @@
+# The weighted (1,1,9) equation on every multiple of three
+
+For every nonnegative $n$ divisible by 3 there are $r,s,t\in V$ with $n=r+s+9t$. Here $V=\{\lfloor(i+1)(i+2)/4\rfloor:i\ge0\}$. This covers one third of the inputs of Sun's $(1,9)$ weighted clause with no lower threshold. The same argument gives a representation of every nonnegative $n$ as an unweighted sum of three elements of $V$ if the parity of the median is unrestricted. Both statements have complete Lean proofs. [Source](WeightNine.lean) · [Kernel output](weight-nine-axioms.log)
+
+**A mixed three-square representation.** Suppose $M\equiv3\bmod8$ and $M\bmod5\in\{0,1,4\}$. There is an integral representation $M=a^2+b^2+c^2$ in which the three low squares modulo 16 are not all equal. Start with Legendre's three-square theorem. The coordinates are odd, so each low square is 1 or 9. If these low squares agree, select two coordinates $b,c$ and a sign on $c$ so that $b^2+c^2\equiv0\bmod5$ and $3b+4c\equiv0\bmod5$. Such a pair exists because the square residues modulo 5 are $0,1,-1$: a triple with square or zero sum has either two zeros or a pair of opposite nonzero squares. In either case $-4b+3c$ is divisible by 5 as well. Replace the pair by
+$$
+ \left(\frac{3b+4c}{5},\frac{-4b+3c}{5}\right).
+$$
+The squared norm stays fixed. Modulo 8 the respective outputs are $3b$ and $3c$, since $b,c$ are odd. This switches the low square $1\leftrightarrow9$ in those two positions while leaving the third one fixed. The Legendre proof used by the kernel is the project contribution of @amurthy04, as extracted by @ivillar. [Credited source](weight-legendre.lean)
+
+**Selecting the coefficient-nine coordinate.** If $n\bmod5\in\{0,1,2\}$ set $R=19$, otherwise set $R=91$. Then $M=16n+R$ satisfies the preceding hypotheses. When $3\mid n$ we also have $M\equiv1\bmod3$, so exactly two of the three coordinates are divisible by 3. For $R=19$, the norm is 3 modulo 16 and a mixed representation has two low squares 9 and one low square 1. Pick one of the two 9's divisible by 3. For $R=91$, the norm is 11 modulo 16 and the mixed representation has two 1's and one 9. Pick a 1 divisible by 3. In either case the choice is possible since two subsets of size two in a three-element set intersect.
+
+Move the selected coordinate to the last position and divide it by 3. Then $M=x^2+y^2+9z^2$. Division by 3 switches that coordinate's low square type. Consequently the sum of the low remainders with weights $(1,1,9)$ is exactly 19 in the first case and 91 in the second. Subtract and divide by 16 to obtain the required floor sum. The square floor of each positive odd absolute coordinate is in $V$; the exceptional coordinate 1 has floor 0, which is also in $V$.
+
+**The unweighted consequence.** Use $R=19$ in the same first three residue classes modulo 5 and $R=11$ in the other two. The mixed representation has respective unweighted low-square sums $9+9+1=19$ and $1+1+9=11$. Taking the three floors therefore gives $n$ for every input. The original odd-median condition is an additional requirement. [Sun's floor-sum questions](https://arxiv.org/abs/1504.01608)
